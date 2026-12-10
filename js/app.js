@@ -2,6 +2,7 @@ import {
   CATEGORY_KEYWORDS,
   TRANSACTION_TYPES,
   monthlyCashflowSummary,
+  cashflowTransactions,
   expensesByCategory,
   cashflowSankeyData,
   analyzeCategoryTrends,
@@ -21,7 +22,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 
 const state = {
   transactions: [],
@@ -209,10 +210,10 @@ function renderOverview() {
 
   const kpis = `
     <div class="kpis">
-      <div class="kpi"><div class="label">Income</div><div class="value">${money(row.income)}</div>${delta(row.income, prev?.income, true)}</div>
-      <div class="kpi"><div class="label">Spending</div><div class="value">${money(row.expenses)}</div>${delta(row.expenses, prev?.expenses, false)}</div>
-      <div class="kpi"><div class="label">Net</div><div class="value ${row.net < 0 ? "neg" : ""}">${money(row.net)}</div>${delta(row.net, prev?.net, true)}</div>
-      <div class="kpi"><div class="label">Savings rate</div><div class="value">${row.income > 0 ? pct0.format(row.savingsRate) + "%" : "–"}</div><div class="delta">Net ÷ income</div></div>
+      <button class="kpi kpi-btn" data-kpi="income" aria-label="Income: see what it is made of"><div class="label">Income <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.income)}</div>${delta(row.income, prev?.income, true)}</button>
+      <button class="kpi kpi-btn" data-kpi="spending" aria-label="Spending: see what it is made of"><div class="label">Spending <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.expenses)}</div>${delta(row.expenses, prev?.expenses, false)}</button>
+      <button class="kpi kpi-btn" data-kpi="net" aria-label="Net: see how it is calculated"><div class="label">Net <span class="chev" aria-hidden="true">›</span></div><div class="value ${row.net < 0 ? "neg" : ""}">${money(row.net)}</div>${delta(row.net, prev?.net, true)}</button>
+      <button class="kpi kpi-btn" data-kpi="rate" aria-label="Savings rate: see how it is calculated"><div class="label">Savings rate <span class="chev" aria-hidden="true">›</span></div><div class="value">${row.income > 0 ? pct0.format(row.savingsRate) + "%" : "–"}</div><div class="delta">Net ÷ income</div></button>
     </div>`;
 
   // Last six months, income vs spending.
@@ -325,6 +326,84 @@ function txButton(r, meta) {
         <span class="meta">${esc(meta)}${r.demo ? " · example" : ""}</span>
         <span class="tag">${r.category ? `<span class="pill">${esc(r.category)}</span>` : `<span class="muted">Uncategorized</span>`}</span>
       </button>`;
+}
+
+/** Transactions grouped by category, each group tappable to list its transactions. */
+function groupedTransactions(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const cat = (r.category || "").trim() || "Uncategorized";
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(r);
+  }
+  return [...groups.entries()]
+    .map(([category, txs]) => ({ category, txs, total: txs.reduce((s, r) => s + r.amount, 0) }))
+    .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
+    .map(
+      (g) => `
+      <details class="cat-tx">
+        <summary><div class="cat-sum"><span>${esc(g.category)} <span class="muted small">${g.txs.length}</span><span class="chev" aria-hidden="true">›</span></span><span class="num">${money(Math.abs(g.total))}</span></div></summary>
+        <div class="tx-list">${g.txs.map((t) => txButton(t, `${dayLabel(t.date)} · ${t.account}`)).join("")}</div>
+      </details>`,
+    )
+    .join("");
+}
+
+/** What makes up one of the Overview tiles for the selected month. */
+function showKpi(kind) {
+  const month = state.month;
+  const summary = monthlyCashflowSummary(state.transactions);
+  const row = summary.find((s) => s.month === month) || { income: 0, expenses: 0, net: 0, savingsRate: 0 };
+  const prevMonth = addMonths(month, -1);
+  const prev = summary.find((s) => s.month === prevMonth);
+  const { income, spending } = cashflowTransactions(state.transactions, month);
+  const line = (label, value, cls = "") => `<li><span>${label}</span><span class="num ${cls}">${value}</span></li>`;
+  const prevLine = (key, label) =>
+    prev ? `<p class="small muted">${esc(monthLabel(prevMonth))}: ${label} ${key === "rate" ? (prev.income > 0 ? pct0.format(prev.savingsRate) + "%" : "–") : money(prev[key])}</p>` : "";
+  let html;
+  if (kind === "income") {
+    html = `
+      <h2>Income · ${esc(monthLabel(month))}</h2>
+      <p class="kpi-total num">${money(row.income)}</p>
+      <p class="muted small">Money in, in ${income.length} transaction${income.length === 1 ? "" : "s"}. Transfers between your own accounts are left out; refunds count here.</p>
+      ${groupedTransactions(income) || `<p class="muted">No income this month.</p>`}
+      ${prevLine("income", "income")}`;
+  } else if (kind === "spending") {
+    html = `
+      <h2>Spending · ${esc(monthLabel(month))}</h2>
+      <p class="kpi-total num">${money(row.expenses)}</p>
+      <p class="muted small">Money out, in ${spending.length} transaction${spending.length === 1 ? "" : "s"}. Transfers between your own accounts and the Salary category are left out.</p>
+      ${groupedTransactions(spending) || `<p class="muted">No spending this month.</p>`}
+      ${prevLine("expenses", "spending")}`;
+  } else if (kind === "net") {
+    html = `
+      <h2>Net · ${esc(monthLabel(month))}</h2>
+      <p class="muted small">What was left after spending: income minus spending.</p>
+      <ul class="list-plain calc">
+        ${line(`<button class="link-btn" data-kpi="income">Income ›</button>`, money(row.income))}
+        ${line(`<button class="link-btn" data-kpi="spending">Spending ›</button>`, `− ${money(row.expenses)}`)}
+        ${line("<strong>Net</strong>", `<strong>${money(row.net)}</strong>`, row.net < 0 ? "neg" : "")}
+      </ul>
+      ${prevLine("net", "net")}`;
+  } else {
+    html = `
+      <h2>Savings rate · ${esc(monthLabel(month))}</h2>
+      <p class="muted small">The share of income left after spending: net divided by income.</p>
+      ${
+        row.income > 0
+          ? `<ul class="list-plain calc">
+        ${line(`<button class="link-btn" data-kpi="net">Net ›</button>`, money(row.net), row.net < 0 ? "neg" : "")}
+        ${line(`<button class="link-btn" data-kpi="income">÷ Income ›</button>`, money(row.income))}
+        ${line("<strong>Savings rate</strong>", `<strong>${pct0.format(row.savingsRate)}%</strong>`, row.net < 0 ? "neg" : "")}
+      </ul>
+      ${row.net < 0 ? `<p class="small">Negative because spending (${money(row.expenses)}) was more than income this month.</p>` : ""}`
+          : `<p class="muted">No income this month, so there is no savings rate.</p>`
+      }
+      ${prevLine("rate", "savings rate")}`;
+  }
+  openSheet(`${html}<button class="btn block" type="button" id="kpi-close" data-style="margin-top:14px">Close</button>`, (dlg) => {
+    $("#kpi-close", dlg).addEventListener("click", closeSheet);
+  });
 }
 
 function filteredTransactions() {
@@ -1506,6 +1585,7 @@ document.addEventListener("click", async (event) => {
   const d = target.dataset;
   if (d.view) return show(d.view);
   if (d.tx) return editTransaction(d.tx);
+  if (d.kpi) return showKpi(d.kpi);
   if (d.filter) {
     state.txFilter = d.filter;
     return renderTransactions();

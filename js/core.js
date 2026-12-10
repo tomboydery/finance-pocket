@@ -83,6 +83,21 @@ export function monthlyCashflowSummary(rows) {
   });
 }
 
+/**
+ * The transactions behind one month of monthlyCashflowSummary, newest first:
+ * income (money in, transfers excluded) and spending (money out, except the
+ * categories Transfer and Salary). Their totals are that month's income and
+ * expenses.
+ */
+export function cashflowTransactions(rows, month) {
+  const valid = validRows(rows).filter((r) => yearMonth(r.date) === month);
+  const newestFirst = (a, b) => byKey(b.date, a.date) || Math.abs(b.amount) - Math.abs(a.amount);
+  return {
+    income: valid.filter((r) => r.amount > 0 && !isTransfer(r)).sort(newestFirst),
+    spending: valid.filter((r) => r.amount < 0 && !isNonExpense(r.category)).sort(newestFirst),
+  };
+}
+
 /** Spending per category (absolute), largest first; blank becomes "Uncategorized". */
 export function expensesByCategory(rows) {
   const spending = validRows(rows).filter((r) => r.amount < 0 && !isNonExpense(r.category));
