@@ -34,11 +34,20 @@ your laptop. Use a sync file to move it (below).
 The phone and the desktop Finance app (Finance-App) exchange transactions
 through one password-encrypted file; there is no server in between.
 
-- **Phone → desktop:** Settings → Export backup / sync file. Move the file to
-  the computer (AirDrop, email to yourself, a cloud drive). In the desktop app,
-  Transactions tab → Sync with Finance Pocket → Import into history.
-- **Desktop → phone:** in the same panel, Prepare sync file and download it.
-  On the phone, Settings → Import sync file.
+**Automatic, through a Google Drive folder** (set up once; steps in
+Finance-App's README):
+
+- **Phone → desktop:** Settings → Export backup / sync file → share to Google
+  Drive, into the sync folder. The desktop app imports the newest phone file
+  there when it starts or refreshes.
+- **Desktop → phone:** the desktop keeps `finance-desktop-sync.json` in the same
+  folder. On the phone, Settings → Import sync file → pick it from Google Drive.
+- The password is asked once each time the app is opened and kept in memory
+  only, never saved.
+
+**By hand:** move the exported file to the computer any way you like (AirDrop,
+email to yourself) and use Transactions tab → Sync with Finance Pocket → Import
+into history; in the same panel, Prepare sync file makes one for the phone.
 
 Rules, the same on both sides:
 
@@ -47,7 +56,8 @@ Rules, the same on both sides:
 - New transactions are added; nothing is deleted by a sync.
 - When both sides have categorized a transaction, the most recent edit wins. An
   unreviewed suggestion never replaces a category someone chose. Desktop rows
-  confirmed without a category arrive on the phone as suggestions to review.
+  confirmed without a category arrive on the phone as suggestions to review, and
+  a phone suggestion not yet reviewed stays to review after a round trip.
 - Comparable home sales are added both ways (matched on address, sale date and
   price). Editing or deleting a sale on one side does not carry over.
 - Budgets, bills, accounts and loan details are not synced.

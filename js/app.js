@@ -17,7 +17,7 @@ import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.3.1";
+const VERSION = "0.4.0";
 
 const state = {
   transactions: [],
@@ -29,6 +29,8 @@ const state = {
   txFilter: "all",
   budgetScope: "All",
   persisted: false,
+  // The sync password, kept in memory only until the app is closed.
+  syncPassword: null,
 };
 
 // ---------- helpers ----------
@@ -1090,9 +1092,9 @@ function renderSettings() {
     <div class="card">
       <h2>Backup and sync</h2>
       <p class="sub">${state.transactions.length} transactions stored on this device${state.persisted ? ", protected from automatic clean-up" : ""}.</p>
-      <p class="small muted">Export makes a password-protected file of everything. Keep it as a backup, or open it in the desktop Finance app (Sync with Finance Pocket) to move your transactions and categories there.</p>
+      <p class="small muted">Export makes a password-protected file of everything. Keep it as a backup, or save it to your Google Drive sync folder (or open it in the desktop app's Sync with Finance Pocket) to move your transactions, categories and comparable sales there. The password is remembered until you close the app.</p>
       <button class="btn primary block" data-action="export">Export backup / sync file</button>
-      <p class="small muted" data-style="margin:14px 0 8px">Import a sync file from the desktop app or another phone. New transactions are added and the most recently edited categories win; nothing is deleted.</p>
+      <p class="small muted" data-style="margin:14px 0 8px">Import the desktop's file (finance-desktop-sync.json in your sync folder) or one from another phone. New transactions are added and the most recently edited categories win; nothing is deleted.</p>
       <button class="btn block" data-action="import-sync">Import sync file</button>
       <p class="small muted" data-style="margin:14px 0 8px">Restore replaces everything on this device with a backup.</p>
       <button class="btn block" data-action="restore">Restore backup</button>
@@ -1165,6 +1167,13 @@ async function readSyncFile() {
     throw new Error("the file is not valid JSON");
   }
   if (!isEncrypted(data)) return data;
+  if (state.syncPassword) {
+    try {
+      return await decryptBackup(data, state.syncPassword);
+    } catch (err) {
+      if (!/Wrong password/.test(err.message)) throw err;
+    }
+  }
   for (let attempt = 0; attempt < 3; attempt++) {
     const password = await askPassword({
       title: "Enter the file's password",
@@ -1173,7 +1182,9 @@ async function readSyncFile() {
     if (password === null) return null;
     toast("Decrypting…");
     try {
-      return await decryptBackup(data, password);
+      const out = await decryptBackup(data, password);
+      state.syncPassword = password;
+      return out;
     } catch (err) {
       if (!/Wrong password/.test(err.message)) throw err;
     }
@@ -1202,15 +1213,19 @@ async function importSync() {
 }
 
 async function exportBackup() {
-  const password = await askPassword({
+  const password = state.syncPassword || await askPassword({
     title: "Protect the file with a password",
     text: "You will need this password to open the file in the desktop app or to restore it. It cannot be recovered if forgotten.",
     confirm: true,
   });
   if (password === null) return;
+  state.syncPassword = password;
   toast("Encrypting…");
   const data = await encryptBackup(makeBackup(state.transactions, state.settings, undefined, state.comps), password);
-  const name = `finance-pocket-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  // Local date and time, so the desktop can tell several exports on one day apart.
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const name = `finance-pocket-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.json`;
   const file = new File([JSON.stringify(data, null, 1)], name, { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
     try {
