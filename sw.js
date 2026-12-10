@@ -2,7 +2,7 @@
 // cache afterwards. Only this site's own files are handled; requests to Google
 // (sign-in and Drive, only when connected) go straight to the network.
 // Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v11";
+const VERSION = "finance-pocket-v12";
 const FILES = [
   "./",
   "index.html",
@@ -25,7 +25,14 @@ const FILES = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser's HTTP cache (GitHub Pages lets it keep files
+  // for 10 minutes), so a new version never stores the previous version's files.
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {
