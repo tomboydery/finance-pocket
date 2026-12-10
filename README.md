@@ -48,7 +48,9 @@ Rules, the same on both sides:
 - When both sides have categorized a transaction, the most recent edit wins. An
   unreviewed suggestion never replaces a category someone chose. Desktop rows
   confirmed without a category arrive on the phone as suggestions to review.
-- Budgets, bills and accounts are not synced.
+- Comparable home sales are added both ways (matched on address, sale date and
+  price). Editing or deleting a sale on one side does not carry over.
+- Budgets, bills, accounts and loan details are not synced.
 
 The file is encrypted with AES-256-GCM using a key derived from your password
 (PBKDF2-SHA256, 600,000 iterations). Without the password it cannot be read,
@@ -67,7 +69,14 @@ and a changed file is rejected. The password cannot be recovered.
    Transfers between your own accounts are not counted as income or spending.
 4. **Budget** compares each category's spending with its monthly budget, per
    account if you like, and forecasts fixed bills.
-5. **Settings** holds accounts, fixed bills (or import them from Finance-App's
+5. **Home** projects your Totalkredit and BoligPrioritet loans month by month,
+   shows your loan-to-value (LTV) today and the month it reaches 80%, with a
+   choice of yearly home-price growth (flat by default). Add sales of similar
+   homes by hand or by pasting Boliga's sold-homes list to estimate the value
+   and the chance your LTV is already 80% or less, P(LTV ≤ 80%). Loan details
+   can be imported from Finance-App's `personal_settings.json`; the BoligPrioritet
+   interest uses your Offset account balance from your transactions.
+6. **Settings** holds accounts, fixed bills (or import them from Finance-App's
    `personal_settings.json`; only the bills are read), theme, backup and delete.
 
 "Try example data" on the first screen loads fictional transactions; remove them
@@ -75,8 +84,9 @@ from Settings.
 
 ## How the numbers are calculated
 
-`js/core.js` is a port of `finance_core/budget.py` from Finance-App, and
-`js/csv.js` of the bank-export loader in `utils/categorizer.py`:
+`js/core.js` is a port of `finance_core/budget.py` from Finance-App,
+`js/mortgage.js` of `finance_core/mortgage.py`, and `js/csv.js` of the
+bank-export loader in `utils/categorizer.py`:
 
 - Income: positive amounts that are not transfers (category or type "Transfer").
 - Spending: negative amounts outside the Transfer and Salary categories.
@@ -91,6 +101,26 @@ Known differences from the Python app, all in input handling:
   reads it as 1250. Danish formats are read the same way by both.
 - Rows whose date is written differently from the first row (`03.10.2026` after
   `01-10-2026`) are kept; the Python loader drops them.
+- A Boliga price like `850.000 kr` is read as 850,000; the desktop reads it as 850.
+- The extra-payment estimate uses the Totalkredit loan's years left; the desktop
+  assumes 30 years.
+
+Loans and LTV:
+
+- Totalkredit is an annuity loan. BoligPrioritet charges interest on its balance
+  minus your offset savings and is interest-only until the date you enter, then
+  an annuity over the years left.
+- Value from comparable sales: a weighted average kr/m² times your living area.
+  Each sale's weight is e^(−months ago/24) × e^(−km away/5) × (0.2 + 0.8 × how
+  similar it is), lowered when its price is far from its public assessment
+  compared with the other sales.
+- P(LTV ≤ 80%) treats the value as normally distributed around that estimate,
+  with a spread of the weighted spread of the sales' kr/m² (at least 5%).
+- The calibrated value blends your own estimate with the sales value, giving the
+  sales 10% weight per sale up to 75%.
+- The LTV forecast divides each month's projected loan balance by the home value
+  grown at the chosen yearly rate. It assumes the rates and payments stay as
+  entered.
 
 ## Development
 

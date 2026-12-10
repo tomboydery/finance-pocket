@@ -53,8 +53,9 @@ export async function loadAll() {
     // Issue both requests before awaiting, so the transaction stays active.
     const transactionsRequest = asPromise(tx.objectStore("transactions").getAll());
     const settingsRequest = asPromise(tx.objectStore("settings").get("app"));
-    const [transactions, saved] = await Promise.all([transactionsRequest, settingsRequest]);
-    return { transactions, settings: { ...DEFAULT_SETTINGS, ...(saved || {}) } };
+    const compsRequest = asPromise(tx.objectStore("settings").get("comps"));
+    const [transactions, saved, comps] = await Promise.all([transactionsRequest, settingsRequest, compsRequest]);
+    return { transactions, settings: { ...DEFAULT_SETTINGS, ...(saved || {}) }, comps: comps || [] };
   });
 }
 
@@ -78,13 +79,21 @@ export function saveSettings(settings) {
   });
 }
 
+/** Comparable home sales, kept beside the settings. */
+export function saveComps(comps) {
+  return run(["settings"], "readwrite", (tx) => {
+    tx.objectStore("settings").put(comps, "comps");
+  });
+}
+
 /** Replace everything (used by backup restore and delete-all). */
-export function replaceAll(transactions, settings) {
+export function replaceAll(transactions, settings, comps = []) {
   return run(["transactions", "settings"], "readwrite", (tx) => {
     const store = tx.objectStore("transactions");
     store.clear();
     for (const row of transactions) store.put(row);
     tx.objectStore("settings").put(settings, "app");
+    tx.objectStore("settings").put(comps, "comps");
   });
 }
 

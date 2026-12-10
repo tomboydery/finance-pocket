@@ -1,0 +1,403 @@
+// Loan projection, home valuation from comparable sales and LTV, ported from
+// Finance-App finance_core/mortgage.py (tests/parity.test.mjs checks they agree).
+// Pure functions; anything that depends on today's date takes `today` (yyyy-mm-dd).
+
+import { parseAmount } from "./csv.js";
+
+const DAY_MS = 86400000;
+
+/** yyyy-mm-dd for the phone's local today. */
+export function localToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+/** Valid yyyy-mm-dd to a UTC timestamp, or null. */
+function isoToTime(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? "").trim().slice(0, 10));
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = Date.UTC(y, mo - 1, d);
+  const date = new Date(t);
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
+  return t;
+}
+
+const daysBetween = (fromIso, toIso) => Math.round((isoToTime(toIso) - isoToTime(fromIso)) / DAY_MS);
+
+export function monthlyAnnuityPayment(principal, annualRatePct, years) {
+  if (principal <= 0 || years <= 0) return 0;
+  const r = annualRatePct / 100 / 12;
+  if (r < 1e-10) return principal / (years * 12);
+  const n = years * 12;
+  const g = (1 + r) ** n;
+  return Math.max(0, principal * ((r * g) / (g - 1)));
+}
+
+/** Payoff time and interest saved by paying extra each month. */
+export function overpaymentScenario(principal, ratePct, years, monthlyOverpayment) {
+  const r = ratePct / 100 / 12;
+  if (r < 1e-10) return { monthsSaved: 0, interestSaved: 0 };
+  const standard = monthlyAnnuityPayment(principal, ratePct, years);
+  const payment = standard + monthlyOverpayment;
+  let balance = principal;
+  let totalInterest = 0;
+  let months = 0;
+  while (balance > 0 && months < 500) {
+    const interest = balance * r;
+    balance -= Math.min(payment - interest, balance);
+    totalInterest += interest;
+    months++;
+  }
+  const standardMonths = years * 12;
+  const monthsSaved = Math.max(0, standardMonths - months);
+  const standardInterest = standard * standardMonths - principal;
+  return {
+    monthsSaved,
+    interestSaved: Math.max(0, standardInterest - totalInterest),
+    newPayoffMonths: months,
+    yearsSaved: monthsSaved / 12,
+  };
+}
+
+/**
+ * Month-by-month balances of a Totalkredit annuity loan and a BoligPrioritet
+ * loan that is interest-only (on balance minus offset savings) until a date,
+ * then amortizes. Starts with the month that contains `today`.
+ */
+export function buildMortgageProjection({
+  tkBalance,
+  tkRatePct,
+  tkYears,
+  bpBalance,
+  bpRatePct,
+  bpYears,
+  bpInterestOnlyUntil,
+  offsetBalance,
+  months,
+  today = localToday(),
+}) {
+  const count = Math.max(1, Math.trunc(Number(months) || 0));
+  let tk = Math.max(0, Number(tkBalance) || 0);
+  let bp = Math.max(0, Number(bpBalance) || 0);
+  const offset = Math.max(0, Number(offsetBalance) || 0);
+  const tkRate = Math.max(0, Number(tkRatePct) || 0) / 100;
+  const bpRate = Math.max(0, Number(bpRatePct) || 0) / 100;
+  const tkYrs = Math.max(1, Math.trunc(Number(tkYears) || 0));
+  const bpYrs = Math.max(0.1, Number(bpYears) || 0);
+  const cutoff = isoToTime(bpInterestOnlyUntil) === null ? null : String(bpInterestOnlyUntil).trim().slice(0, 10);
+
+  const tkPaymentFixed = monthlyAnnuityPayment(tk, Number(tkRatePct) || 0, tkYrs);
+  let bpYearsAtAmortStart = bpYrs;
+  if (cutoff) bpYearsAtAmortStart = bpYrs - daysBetween(today, cutoff) / 30.44 / 12;
+  const bpPaymentAmort = monthlyAnnuityPayment(bp, Number(bpRatePct) || 0, Math.max(0.1, bpYearsAtAmortStart));
+
+  const [y0, m0] = today.split("-").map(Number);
+  const rows = [];
+  for (let i = 0; i < count; i++) {
+    const t = y0 * 12 + (m0 - 1) + i;
+    const month = `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+
+    const tkInterest = (tk * tkRate) / 12;
+    const tkPayment = Math.min(tkPaymentFixed, tk + tkInterest);
+    const tkPrincipal = Math.max(0, tkPayment - tkInterest);
+    tk = Math.max(0, tk - tkPrincipal);
+
+    const bpEffective = Math.max(0, bp - offset);
+    const bpInterest = (bpEffective * bpRate) / 12;
+    let bpPayment;
+    let bpPrincipal = 0;
+    if (cutoff && `${month}-01` >= cutoff) {
+      bpPayment = Math.min(bpPaymentAmort, bp + bpInterest);
+      bpPrincipal = Math.max(0, bpPayment - bpInterest);
+      bp = Math.max(0, bp - bpPrincipal);
+    } else {
+      bpPayment = bpInterest;
+    }
+    rows.push({
+      month,
+      tkBalance: tk,
+      tkPayment,
+      tkInterest,
+      tkPrincipal,
+      bpBalance: bp,
+      bpEffective,
+      bpPayment,
+      bpInterest,
+      bpPrincipal,
+      totalInterest: tkInterest + bpInterest,
+      totalBalance: tk + bp,
+    });
+  }
+  return rows;
+}
+
+/** Suggested offset savings: the latest Offset-account balance, else the net Offset flow. */
+export function estimateOffsetBalance(transactions) {
+  const offset = (transactions || []).filter((r) => String(r.account ?? "").trim().toLowerCase() === "offset");
+  if (!offset.length) return { available: false };
+  let latestBalance = null;
+  let latestMonth = null;
+  const withBalance = offset.filter((r) => typeof r.balance === "number" && Number.isFinite(r.balance));
+  const dated = withBalance.filter((r) => isoToTime(r.date) !== null);
+  if (dated.length) {
+    const last = dated.reduce((a, b) => (b.date >= a.date ? b : a));
+    latestBalance = last.balance;
+    latestMonth = last.date.slice(0, 7);
+  } else if (withBalance.length) {
+    latestBalance = withBalance[withBalance.length - 1].balance;
+  }
+  const netFlow = offset.reduce((s, r) => s + (Number.isFinite(r.amount) ? r.amount : 0), 0);
+  const fromBalance = latestBalance !== null;
+  return {
+    available: true,
+    suggestedBalance: Math.max(0, fromBalance ? latestBalance : netFlow),
+    source: fromBalance ? "latest_offset_balance" : "net_offset_flow",
+    latestBalance,
+    latestBalanceMonth: latestMonth,
+    netFlow,
+    rowsUsed: offset.length,
+  };
+}
+
+const num = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+const clip = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+function median(values) {
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/**
+ * Premium ratio (sale price / public assessment) and a match score lowered for
+ * comps whose premium is far from the group's median premium.
+ */
+export function assessmentAdjustedScoring(comps) {
+  const rows = (comps || []).map((c) => {
+    const price = num(c.salePrice);
+    const assessment = num(c.assessment);
+    const ratio = price !== null && assessment !== null && assessment > 0 ? price / assessment : null;
+    const base = clip(num(c.matchScore) ?? 0.7, 0.1, 1);
+    return { comp: c, ratio, base };
+  });
+  const valid = rows.filter((r) => r.ratio !== null).map((r) => clip(r.ratio, 0.25, 4));
+  const center = valid.length ? median(valid) : null;
+  return rows.map(({ comp, ratio, base }) => {
+    let adjusted = base;
+    if (center !== null && ratio !== null) {
+      const deviation = Math.abs(ratio - center) / Math.max(center, 1e-6);
+      adjusted = base * clip(1 - deviation, 0.4, 1);
+    }
+    return { ...comp, premiumRatio: ratio, matchAdjusted: clip(adjusted, 0.1, 1) };
+  });
+}
+
+/** erf to double precision: power series for small x, continued fraction for erfc beyond. */
+export function erf(x) {
+  if (x < 0) return -erf(-x);
+  if (x < 2.5) {
+    let term = x;
+    let sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= (-x * x) / n;
+      const add = term / (2 * n + 1);
+      sum += add;
+      if (Math.abs(add) < 1e-17 * Math.abs(sum)) break;
+    }
+    return (2 / Math.sqrt(Math.PI)) * sum;
+  }
+  // erfc(x) = exp(-x²)/√π · 1/(x + (1/2)/(x + 1/(x + (3/2)/(x + …))))
+  let f = x;
+  for (let k = 120; k >= 1; k--) f = x + k / 2 / f;
+  return 1 - Math.exp(-x * x) / Math.sqrt(Math.PI) / f;
+}
+
+const normalCdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+
+/**
+ * Market value from comparable sales (weighted kr/m² × your size) and the
+ * probability that the loan-to-value is 80% or less.
+ * Weights favour recent (24-month scale), nearby (5 km scale) and well-matched sales.
+ */
+export function estimateValueFromComps(comps, subjectSizeSqm, totalMortgage, statedHomeValue, today = localToday()) {
+  if (!comps || !comps.length || !(subjectSizeSqm > 0)) {
+    return { available: false, reason: "Add comparable sales and your home's size to estimate its value." };
+  }
+  const scored = assessmentAdjustedScoring(comps);
+  const todayTime = isoToTime(today);
+  const work = [];
+  for (const c of scored) {
+    const saleTime = isoToTime(c.saleDate);
+    const price = num(c.salePrice);
+    const area = num(c.areaSqm);
+    if (saleTime === null || price === null || area === null || !(price > 0) || !(area > 0)) continue;
+    const distance = num(c.distanceKm) ?? 3;
+    const monthsAgo = Math.max(0, Math.round((todayTime - saleTime) / DAY_MS)) / 30.44;
+    const weight = Math.exp(-(monthsAgo / 24)) * Math.exp(-(Math.max(0, distance) / 5)) * (0.2 + 0.8 * clip(c.matchAdjusted, 0.1, 1));
+    work.push({ ...c, monthsAgo, ppm2: price / area, weight });
+  }
+  if (!work.length) return { available: false, reason: "No usable comparable sales (each needs a date, price and size)." };
+  const totalWeight = work.reduce((s, r) => s + r.weight, 0);
+  if (!(totalWeight > 0)) return { available: false, reason: "Comparable sales weights could not be calculated." };
+
+  const ppm2 = work.reduce((s, r) => s + r.ppm2 * r.weight, 0) / totalWeight;
+  const value = ppm2 * subjectSizeSqm;
+  const variance = work.reduce((s, r) => s + (r.ppm2 - ppm2) ** 2 * r.weight, 0) / totalWeight;
+  const stdValue = Math.max(value * 0.05, Math.sqrt(Math.max(0, variance)) * subjectSizeSqm);
+  const confidence = Math.min(0.75, work.length / 10);
+  const calibrated = statedHomeValue > 0 ? (1 - confidence) * statedHomeValue + confidence * value : value;
+  const valueFor80 = totalMortgage > 0 ? totalMortgage / 0.8 : 0;
+  const probability = stdValue > 0 ? clip(1 - normalCdf((valueFor80 - value) / stdValue), 0, 1) : null;
+  return {
+    available: true,
+    comps: work,
+    compCount: work.length,
+    estimatedPpm2: ppm2,
+    subjectSizeSqm,
+    estimatedValue: value,
+    stdValue,
+    lowValue: Math.max(0, value - stdValue),
+    highValue: value + stdValue,
+    calibratedValue: calibrated,
+    ltvOnCalibrated: calibrated > 0 ? totalMortgage / calibrated : null,
+    valueNeededFor80: valueFor80,
+    probabilityLtv80: probability,
+  };
+}
+
+/**
+ * LTV month by month: projected loan balance against a home value that grows
+ * by `growthPct` a year (0 = flat). With a comps valuation, also the chance
+ * the LTV is 80% or less each month (the value range grows with the value).
+ * `reaches80` is the first month at or below 80% (null if never in the horizon).
+ */
+export function ltvForecast(projection, homeValue, growthPct = 0, valuation = null) {
+  const g = 1 + (Number(growthPct) || 0) / 100;
+  const points = projection.map((row, i) => {
+    const factor = g ** ((i + 1) / 12);
+    const value = homeValue * factor;
+    let probability = null;
+    if (valuation && valuation.available && valuation.stdValue > 0) {
+      const mean = valuation.estimatedValue * factor;
+      const sd = valuation.stdValue * factor;
+      probability = clip(1 - normalCdf((row.totalBalance / 0.8 - mean) / sd), 0, 1);
+    }
+    return { month: row.month, balance: row.totalBalance, value, ltv: value > 0 ? row.totalBalance / value : null, probability };
+  });
+  const hit = points.find((p) => p.ltv !== null && p.ltv <= 0.8);
+  return { points, reaches80: hit ? hit.month : null };
+}
+
+// ---------- comparable sales ----------
+
+/** Identifies a sale, the same as Finance-App sync.comp_key: address|yyyy-mm-dd|price. */
+export function compKey(address, saleDate, salePrice) {
+  const price = num(salePrice);
+  return `${String(address ?? "").trim().toLowerCase()}|${saleDate}|${price === null ? "" : price.toFixed(0)}`;
+}
+
+/** A comp with the fields the app uses, or null when it lacks a date, price or size. */
+export function normalizeComp(c) {
+  const saleDate = isoToTime(c?.saleDate) === null ? "" : String(c.saleDate).trim().slice(0, 10);
+  const salePrice = num(c?.salePrice);
+  const areaSqm = num(c?.areaSqm);
+  if (!saleDate || !(salePrice > 0) || !(areaSqm > 0)) return null;
+  const key = compKey(c.address, saleDate, salePrice);
+  return {
+    id: String(c.id || key),
+    key,
+    address: String(c.address ?? "").trim(),
+    saleDate,
+    salePrice,
+    areaSqm,
+    distanceKm: num(c.distanceKm) ?? 2,
+    matchScore: num(c.matchScore) ?? 0.8,
+    assessment: num(c.assessment),
+    source: String(c.source ?? ""),
+  };
+}
+
+/** Add incoming comps whose sale is not stored yet; stored ones are kept as they are. */
+export function mergeComps(local, incoming) {
+  const known = new Set((local || []).map((c) => compKey(c.address, c.saleDate, c.salePrice)));
+  const added = [];
+  for (const raw of incoming || []) {
+    const c = normalizeComp(raw);
+    if (!c || known.has(c.key)) continue;
+    known.add(c.key);
+    added.push(c);
+  }
+  return { comps: [...(local || []), ...added], added: added.length };
+}
+
+/** Living area from a Boliga URL's sizeMin/sizeMax filters (their midpoint), or null. */
+function areaFromUrl(url) {
+  const query = String(url ?? "").split("#")[0].split("?").slice(1).join("?");
+  if (!query) return null;
+  const params = new URLSearchParams(query);
+  const read = (name) => {
+    const v = parseAmount(params.get(name) ?? "");
+    return Number.isFinite(v) && v !== 0 ? v : null;
+  };
+  const lo = read("sizeMin");
+  const hi = read("sizeMax");
+  if (lo && hi) return (lo + hi) / 2;
+  return lo || hi || null;
+}
+
+/**
+ * Sales from text copied off Boliga's sold-homes results page
+ * ("<address> Salgsdato dd-mm-yyyy Købesum 1.234.567 kr"). Living area comes
+ * from the page URL's size filters, else `defaultAreaSqm`.
+ */
+export function parseBoligaText(rawText, sourceUrl = "", defaultMatchScore = 0.8, defaultAreaSqm = 0) {
+  if (!String(rawText ?? "").trim()) return { ok: false, error: "Nothing was pasted." };
+  const area = areaFromUrl(sourceUrl) ?? defaultAreaSqm;
+  const pattern = /([^\n\r]{5,120})\s+Salgsdato\s*(\d{2}-\d{2}-\d{4})\s+K(?:ø|ö|o)besum\s*([0-9.,\s]+)\s*kr/giu;
+  const comps = [];
+  const seen = new Set();
+  for (const m of String(rawText).matchAll(pattern)) {
+    const address = m[1].replace(/\s+/g, " ").trim();
+    const [d, mo, y] = m[2].split("-");
+    const saleDate = `${y}-${mo}-${d}`;
+    const salePrice = parseAmount(m[3].trim());
+    if (isoToTime(saleDate) === null || !Number.isFinite(salePrice)) continue;
+    const dedupe = [address, saleDate, salePrice, area].join("|");
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    comps.push({
+      address,
+      saleDate,
+      salePrice,
+      areaSqm: area,
+      distanceKm: 2,
+      matchScore: Math.max(0.1, defaultMatchScore - 0.1),
+      assessment: null,
+      source: String(sourceUrl ?? "").trim(),
+    });
+  }
+  return comps.length ? { ok: true, comps } : { ok: false, error: "No sales found. Copy the whole results list, including “Salgsdato” and “Købesum”." };
+}
+
+/** Property and loan details from a Finance-App personal_settings.json. */
+export function homeFromSettingsFile(data) {
+  const p = data?.property || {};
+  const tk = data?.totalkredit || {};
+  const bp = data?.boligprioritet || {};
+  if (!data || (!data.property && !data.totalkredit && !data.boligprioritet)) {
+    throw new Error("No property or loan details found in this file.");
+  }
+  const out = {};
+  if (num(p.size_sqm)) out.sizeSqm = num(p.size_sqm);
+  if (data.totalkredit) out.tk = { balance: num(tk.balance) ?? 0, ratePct: num(tk.interest_pct) ?? 0, years: num(tk.years) ?? 30 };
+  if (data.boligprioritet) {
+    out.bp = {
+      balance: num(bp.balance) ?? 0,
+      ratePct: num(bp.interest_pct) ?? 0,
+      years: num(bp.years) ?? 30,
+      interestOnlyUntil: isoToTime(bp.interest_only_until) === null ? "" : String(bp.interest_only_until).slice(0, 10),
+    };
+  }
+  return out;
+}

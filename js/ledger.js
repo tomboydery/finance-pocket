@@ -64,8 +64,11 @@ export function withCategory(row, category, updatedAt = new Date().toISOString()
 
 const BACKUP_FORMAT = "finance-pocket-backup";
 
-export function makeBackup(transactions, settings, exportedAt = new Date().toISOString()) {
-  return { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
+/** A backup or sync file. Comparable sales travel at the top level, as the desktop app reads them. */
+export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null) {
+  const backup = { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
+  if (comps) backup.comps = comps;
+  return backup;
 }
 
 /** Validate a backup before it replaces anything; throws with a readable message. */
@@ -78,7 +81,9 @@ export function readBackup(data) {
       throw new Error("The backup contains a malformed transaction.");
     }
   }
-  return { transactions: data.transactions, settings: data.settings || {} };
+  // Older files have no comps; malformed ones are skipped when merged.
+  const comps = Array.isArray(data.comps) ? data.comps.filter((c) => c && typeof c === "object") : [];
+  return { transactions: data.transactions, settings: data.settings || {}, comps };
 }
 
 /** Bills from a Finance-App personal_settings.json, or from a plain list. */

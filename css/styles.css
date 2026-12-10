@@ -101,14 +101,14 @@ main { padding: 12px 16px 24px; max-width: 640px; margin: 0 auto; outline: none;
 /* Tab bar */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface); border-top: 1px solid var(--line);
 }
 .tabbar button {
   position: relative; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; font-size: 0.72rem; color: var(--ink-2); cursor: pointer;
+  gap: 3px; font-size: 0.7rem; color: var(--ink-2); cursor: pointer; min-width: 0;
 }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar button[aria-current="page"] { color: var(--accent); font-weight: 600; }
@@ -237,3 +237,22 @@ details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; marg
 @media (forced-colors: active) {
   .meter > span, .stack > span, .history .bars span, .legend .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
 }
+
+/* Home: LTV chart, notices and forms */
+.chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--ink-2); font-size: 10px; font-variant-numeric: tabular-nums; }
+.chart .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .ref-label { fill: var(--ink-2); font-size: 10px; font-weight: 600; }
+.chart .ltv-line { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ltv-dot { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+.chart .cursor { stroke: var(--ink-2); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.readout { min-height: 2.6em; margin: 4px 0 6px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.notice.good { box-shadow: inset 3px 0 0 var(--good); }
+.notice.warn { box-shadow: inset 3px 0 0 var(--warn-fill); }
+.sheet-body h3 { margin: 16px 0 8px; font-size: 0.95rem; }
+.field textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px; resize: vertical; }
+.field.check { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.field.check input { width: 22px; min-height: 22px; }
+.chip:disabled { opacity: 0.45; }

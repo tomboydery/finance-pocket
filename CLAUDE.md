@@ -7,6 +7,9 @@ of the transactions/budget part of the Finance-App repository. See README.md.
 
 - `index.html`, `css/styles.css`, `js/app.js`: UI (no framework, no build step).
 - `js/core.js`: pure calculations ported from Finance-App `finance_core/budget.py`.
+- `js/mortgage.js`: loan projection, comps valuation, P(LTV<=80%), LTV forecast and
+  Boliga paste, ported from Finance-App `finance_core/mortgage.py` (the LTV forecast
+  is phone-only). Comps are keyed like `finance_core/sync.py` `comp_key`.
 - `js/csv.js`: bank-export parsing ported from Finance-App `utils/categorizer.py`.
 - `js/ledger.js`: import/dedupe, transaction keys, backups, bills import (pure).
 - `js/sync.js`: encrypted sync files and merging; mirrors Finance-App

@@ -1,0 +1,122 @@
+// Hand-checked loan, valuation and LTV results (synthetic numbers).
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as m from "../js/mortgage.js";
+import { makeBackup, readBackup } from "../js/ledger.js";
+
+const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+
+test("annuity: 1,000,000 at 6% over 30 years is 5,995.51 a month", () => {
+  near(m.monthlyAnnuityPayment(1000000, 6, 30), 5995.51);
+  near(m.monthlyAnnuityPayment(120000, 0, 10), 1000);
+  assert.equal(m.monthlyAnnuityPayment(0, 5, 30), 0);
+});
+
+test("erf matches tabulated values", () => {
+  near(m.erf(0), 0, 1e-15);
+  near(m.erf(0.5), 0.5204998778130465, 1e-14);
+  near(m.erf(1), 0.8427007929497149, 1e-14);
+  near(m.erf(-2), -0.9953222650189527, 1e-14);
+  near(m.erf(3), 0.9999779095030014, 1e-14);
+});
+
+test("projection: interest-only on balance minus offset until the cutoff", () => {
+  const rows = m.buildMortgageProjection({
+    tkBalance: 120000, tkRatePct: 0, tkYears: 10,
+    bpBalance: 100000, bpRatePct: 6, bpYears: 10, bpInterestOnlyUntil: "2026-03-01",
+    offsetBalance: 20000, months: 3, today: "2026-01-15",
+  });
+  assert.deepEqual(rows.map((r) => r.month), ["2026-01", "2026-02", "2026-03"]);
+  // 80,000 × 6% / 12 = 400 interest, no principal, in January and February.
+  near(rows[0].bpPayment, 400);
+  near(rows[1].bpBalance, 100000);
+  near(rows[0].tkPayment, 1000);
+  near(rows[1].tkBalance, 118000);
+  // From March: annuity on 100,000 over 10 − (45 days / 30.44)/12 years.
+  near(rows[2].bpPayment, m.monthlyAnnuityPayment(100000, 6, 10 - 45 / 30.44 / 12), 1e-9);
+});
+
+test("valuation: two comps at 50k and 60k kr/m² give 5.5M and P(LTV≤80%) = 50%", () => {
+  const comps = [
+    { address: "A", saleDate: "2026-12-10", salePrice: 5000000, areaSqm: 100, distanceKm: 0, matchScore: 1 },
+    { address: "B", saleDate: "2026-12-10", salePrice: 6000000, areaSqm: 100, distanceKm: 0, matchScore: 1 },
+  ];
+  const v = m.estimateValueFromComps(comps, 100, 4400000, 5000000, "2026-12-10");
+  near(v.estimatedValue, 5500000);
+  near(v.lowValue, 5000000); // std 5,000 kr/m² × 100 m² beats 5% of value
+  near(v.highValue, 6000000);
+  near(v.calibratedValue, 5100000); // 2 comps → 20% weight on the comps value
+  near(v.ltvOnCalibrated, 4.4 / 5.1, 1e-12);
+  near(v.valueNeededFor80, 5500000);
+  near(v.probabilityLtv80, 0.5, 1e-12);
+  assert.equal(m.estimateValueFromComps([], 100, 1, 1).available, false);
+});
+
+test("LTV forecast: month the loan reaches 80%, flat and with 12% growth", () => {
+  const projection = m.buildMortgageProjection({
+    tkBalance: 900000, tkRatePct: 0, tkYears: 10, bpBalance: 0, bpRatePct: 0, bpYears: 10,
+    bpInterestOnlyUntil: "", offsetBalance: 0, months: 24, today: "2026-12-10",
+  });
+  // 7,500 a month off 900,000: 800,000 (80% of 1M) after 13⅓ months, so the 14th month.
+  const flat = m.ltvForecast(projection, 1000000, 0);
+  assert.equal(flat.reaches80, "2028-01");
+  near(flat.points[0].ltv, 0.8925, 1e-12);
+  // 12% a year: after 7 months 847,500 ≤ 0.8 × 1.12^(7/12) M = 854,674; after 6, 855,000 > 846,641.
+  const growing = m.ltvForecast(projection, 1000000, 12);
+  assert.equal(growing.reaches80, "2027-06");
+  near(growing.points[11].value, 1120000, 1e-6);
+  // With comps: balance / 0.8 equal to the comps value gives 50%.
+  const v = { available: true, estimatedValue: 5500000, stdValue: 500000 };
+  near(m.ltvForecast([{ month: "2027-01", totalBalance: 4400000 }], 5000000, 0, v).points[0].probability, 0.5, 1e-12);
+  assert.equal(m.ltvForecast(projection.slice(0, 3), 1000000, 0).reaches80, null);
+});
+
+test("Boliga paste reads Danish thousands correctly", () => {
+  const out = m.parseBoligaText("Eksempelvej 9, 2100 København Ø\nSalgsdato 01-02-2026 Købesum 850.000 kr", "", 0.8, 40);
+  assert.ok(out.ok);
+  assert.equal(out.comps[0].salePrice, 850000); // the desktop's clean_amount reads 850
+  assert.equal(out.comps[0].areaSqm, 40);
+  near(out.comps[0].matchScore, 0.7, 1e-12);
+  assert.equal(m.parseBoligaText("nothing here", "").ok, false);
+});
+
+test("comps merge by address, date and price; backups carry them", () => {
+  const a = m.normalizeComp({ address: "Eksempelvej 3", saleDate: "2026-09-05", salePrice: 3450000, areaSqm: 90 });
+  assert.equal(a.key, "eksempelvej 3|2026-09-05|3450000");
+  assert.equal(m.normalizeComp({ address: "x", saleDate: "2026-02-30", salePrice: 1, areaSqm: 1 }), null);
+  const { comps, added } = m.mergeComps([a], [
+    { address: " EKSEMPELVEJ 3 ", saleDate: "2026-09-05", salePrice: 3450000, areaSqm: 95 },
+    { address: "Prøvegade 10", saleDate: "2026-06-20", salePrice: 2995000, areaSqm: 85, distanceKm: 1.2 },
+    { address: "Bad", saleDate: "", salePrice: 1, areaSqm: 1 },
+  ]);
+  assert.equal(added, 1);
+  assert.equal(comps.length, 2);
+  assert.equal(comps[0].areaSqm, 90); // the stored one is kept
+  assert.equal(comps[1].matchScore, 0.8);
+
+  const backup = makeBackup([], {}, "2026-12-10T00:00:00Z", comps);
+  assert.equal(readBackup(backup).comps.length, 2);
+  assert.deepEqual(readBackup(makeBackup([], {})).comps, []);
+});
+
+test("offset estimate and personal_settings import", () => {
+  const rows = [
+    { date: "2026-03-01", amount: 5000, balance: 45000, account: "Offset" },
+    { date: "2026-04-01", amount: 5000, balance: 52000, account: "Offset" },
+  ];
+  assert.equal(m.estimateOffsetBalance(rows).suggestedBalance, 52000);
+  assert.equal(m.estimateOffsetBalance(rows.map((r) => ({ ...r, balance: null }))).suggestedBalance, 10000);
+  assert.equal(m.estimateOffsetBalance([{ date: "2026-03-01", amount: 1, account: "Personal" }]).available, false);
+
+  const home = m.homeFromSettingsFile({
+    property: { size_sqm: 100 },
+    totalkredit: { balance: 2500000, interest_pct: 3, years: 30 },
+    boligprioritet: { balance: 500000, interest_pct: 4.5, years: 30, interest_only_until: "2035-01-01" },
+  });
+  assert.deepEqual(home, {
+    sizeSqm: 100,
+    tk: { balance: 2500000, ratePct: 3, years: 30 },
+    bp: { balance: 500000, ratePct: 4.5, years: 30, interestOnlyUntil: "2035-01-01" },
+  });
+  assert.throws(() => m.homeFromSettingsFile({ fixed_bills: [] }));
+});

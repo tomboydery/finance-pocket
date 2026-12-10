@@ -14,12 +14,14 @@ import { parseBankExport } from "./csv.js";
 import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile } from "./ledger.js";
 import { encryptBackup, decryptBackup, isEncrypted, mergeTransactions, MIN_PASSWORD_LENGTH } from "./sync.js";
 import * as store from "./store.js";
+import * as mortgage from "./mortgage.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 const state = {
   transactions: [],
+  comps: [],
   settings: { ...store.DEFAULT_SETTINGS },
   view: "overview",
   month: "",
@@ -116,7 +118,7 @@ function applyTheme() {
 
 // ---------- navigation ----------
 
-const TITLES = { overview: "Overview", transactions: "Transactions", budget: "Budget", settings: "Settings" };
+const TITLES = { overview: "Overview", transactions: "Transactions", budget: "Budget", home: "Home", settings: "Settings" };
 
 function show(view) {
   state.view = view;
@@ -136,7 +138,7 @@ function renderMonthPicker() {
   if (!list.includes(state.month)) state.month = list[0];
   const select = $("#month-picker");
   select.innerHTML = list.map((m) => `<option value="${m}"${m === state.month ? " selected" : ""}>${esc(monthLabel(m, "short"))}</option>`).join("");
-  $("#month-picker-wrap").hidden = state.view === "settings" || !state.transactions.length;
+  $("#month-picker-wrap").hidden = state.view === "settings" || state.view === "home" || !state.transactions.length;
 }
 
 /** The page's security policy blocks style attributes in markup; set them through the DOM instead. */
@@ -153,7 +155,7 @@ function render() {
   const badge = $("#review-badge");
   badge.hidden = n === 0;
   badge.textContent = n > 99 ? "99+" : String(n);
-  ({ overview: renderOverview, transactions: renderTransactions, budget: renderBudget, settings: renderSettings })[state.view]();
+  ({ overview: renderOverview, transactions: renderTransactions, budget: renderBudget, home: renderHome, settings: renderSettings })[state.view]();
 }
 
 // ---------- empty state ----------
@@ -646,6 +648,398 @@ function editBudgets() {
   );
 }
 
+// ---------- home: loans, value and LTV ----------
+
+const DEFAULT_HOME = {
+  homeValue: 0,
+  sizeSqm: 100,
+  tk: { balance: 2500000, ratePct: 3, years: 30 },
+  bp: { balance: 500000, ratePct: 4.5, years: 30, interestOnlyUntil: "2035-01-01" },
+  offsetBalance: 0,
+  useOffsetFromTx: true,
+  projectionYears: 30,
+  growthPct: 0,
+  valueBasis: "stated",
+  overpayment: 5000,
+};
+const GROWTH_CHOICES = [0, 1, 2, 3, 5];
+const pct1 = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const asPct = (x) => `${pct1.format(x * 100)}%`;
+const fullDate = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+};
+
+function homeSettings() {
+  const h = state.settings.home || {};
+  return { ...DEFAULT_HOME, ...h, tk: { ...DEFAULT_HOME.tk, ...(h.tk || {}) }, bp: { ...DEFAULT_HOME.bp, ...(h.bp || {}) } };
+}
+
+function homeModel() {
+  const h = homeSettings();
+  const today = mortgage.localToday();
+  const offsetEstimate = mortgage.estimateOffsetBalance(state.transactions);
+  const offset = h.useOffsetFromTx && offsetEstimate.available ? offsetEstimate.suggestedBalance : Number(h.offsetBalance) || 0;
+  const projection = mortgage.buildMortgageProjection({
+    tkBalance: h.tk.balance, tkRatePct: h.tk.ratePct, tkYears: h.tk.years,
+    bpBalance: h.bp.balance, bpRatePct: h.bp.ratePct, bpYears: h.bp.years, bpInterestOnlyUntil: h.bp.interestOnlyUntil,
+    offsetBalance: offset, months: Math.round(h.projectionYears * 12), today,
+  });
+  const total = (Number(h.tk.balance) || 0) + (Number(h.bp.balance) || 0);
+  const valuation = mortgage.estimateValueFromComps(state.comps, h.sizeSqm, total, h.homeValue, today);
+  const calibrated = h.valueBasis === "calibrated" && valuation.available;
+  const value = calibrated ? valuation.calibratedValue : Number(h.homeValue) || 0;
+  const forecast = value > 0 ? mortgage.ltvForecast(projection, value, h.growthPct, valuation) : null;
+  return { h, today, offset, offsetEstimate, projection, total, valuation, calibrated, value, forecast };
+}
+
+/** LTV over time as an SVG line with the 80% line; tap or drag to read a month. */
+function ltvChart(points) {
+  const W = 340, H = 190, L = 34, R = 10, T = 10, B = 24;
+  const maxLtv = Math.max(...points.map((p) => p.ltv));
+  const top = Math.max(0.9, Math.ceil(maxLtv * 10) / 10);
+  const x = (i) => L + (i / Math.max(1, points.length - 1)) * (W - L - R);
+  const y = (v) => T + (1 - v / top) * (H - T - B);
+  const ticks = [];
+  for (let v = 0; v <= top + 1e-9; v += top > 1.2 ? 0.4 : 0.2) ticks.push(v);
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.ltv).toFixed(1)}`).join("");
+  const years = Math.round(points.length / 12);
+  const step = years > 20 ? 10 : years > 8 ? 5 : years > 3 ? 2 : 1;
+  const xTicks = [];
+  for (let i = 0; i < points.length; i++) {
+    const [yy, mm] = points[i].month.split("-").map(Number);
+    if (mm === 1 && yy % step === 0) xTicks.push([i, yy]);
+  }
+  const hit = points.findIndex((p) => p.ltv <= 0.8);
+  return `
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Loan-to-value by month, from ${asPct(points[0].ltv)} to ${asPct(points[points.length - 1].ltv)}">
+      ${ticks.map((v) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`).join("")}
+      ${xTicks.map(([i, yy]) => `<text class="axis" x="${x(i)}" y="${H - 6}" text-anchor="middle">${yy}</text>`).join("")}
+      <line class="ref" x1="${L}" x2="${W - R}" y1="${y(0.8)}" y2="${y(0.8)}"/>
+      <text class="ref-label" x="${W - R}" y="${y(0.8) - 5}" text-anchor="end">80%</text>
+      <path class="ltv-line" d="${path}"/>
+      ${hit >= 0 ? `<circle class="ltv-dot" cx="${x(hit)}" cy="${y(points[hit].ltv)}" r="4.5"/>` : ""}
+      <line class="cursor" id="ltv-cursor" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>
+      <circle class="ltv-dot" id="ltv-cursor-dot" r="4.5" visibility="hidden"/>
+      <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" data-l="${L}" data-w="${W - L - R}" data-vw="${W}"/>
+    </svg>`;
+}
+
+function readoutText(p, calibrated) {
+  const parts = [`${monthLabel(p.month, "short")}: LTV ${asPct(p.ltv)}`, `loan ${money(p.balance)}`, `value ${money(p.value)}${calibrated ? " (calibrated)" : ""}`];
+  if (p.probability !== null) parts.push(`P(≤80%) ${pct0.format(p.probability * 100)}%`);
+  return parts.join(" · ");
+}
+
+function wireLtvChart(root, model) {
+  const svg = $("svg.chart", root);
+  if (!svg || !model.forecast) return;
+  const points = model.forecast.points;
+  const rect = $("rect.hit", svg);
+  const L = Number(rect.dataset.l), Wd = Number(rect.dataset.w), VW = Number(rect.dataset.vw);
+  const top = Math.max(0.9, Math.ceil(Math.max(...points.map((p) => p.ltv)) * 10) / 10);
+  const readout = $("#ltv-readout", root);
+  const initial = readout.textContent;
+  const move = (event) => {
+    const box = svg.getBoundingClientRect();
+    const vx = ((event.clientX - box.left) / box.width) * VW;
+    const i = Math.round(Math.min(1, Math.max(0, (vx - L) / Wd)) * (points.length - 1));
+    const cx = L + (i / Math.max(1, points.length - 1)) * Wd;
+    const cy = 10 + (1 - points[i].ltv / top) * (190 - 10 - 24);
+    for (const el of [$("#ltv-cursor", svg)]) { el.setAttribute("x1", cx); el.setAttribute("x2", cx); el.setAttribute("visibility", "visible"); }
+    const dot = $("#ltv-cursor-dot", svg);
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
+    readout.textContent = readoutText(points[i], model.calibrated);
+  };
+  const leave = () => {
+    $("#ltv-cursor", svg).setAttribute("visibility", "hidden");
+    $("#ltv-cursor-dot", svg).setAttribute("visibility", "hidden");
+    readout.textContent = initial;
+  };
+  rect.addEventListener("pointermove", move);
+  rect.addEventListener("pointerdown", move);
+  rect.addEventListener("pointerleave", leave);
+}
+
+function renderHome() {
+  const root = $("#view-home");
+  if (!state.settings.home) {
+    root.innerHTML = `
+      <div class="card">
+        <h2>Your loans and home</h2>
+        <p class="muted">Enter your Totalkredit and BoligPrioritet loans and your home's value to see how the loans pay down, your loan-to-value (LTV), and the month it reaches 80%. Add sales of similar homes to estimate the value and the chance your LTV is already 80% or less.</p>
+        <div class="btn-row">
+          <button class="btn primary" data-action="edit-home">Enter details</button>
+          <button class="btn" data-action="import-home">Import from personal_settings.json</button>
+        </div>
+        <p class="small muted" data-style="margin-top:10px">Everything stays on this phone, like your transactions.</p>
+      </div>`;
+    return;
+  }
+  const model = homeModel();
+  const { h, valuation, forecast, projection, total, value } = model;
+  const ltvNow = value > 0 ? total / value : null;
+  const prob = valuation.available ? valuation.probabilityLtv80 : null;
+  let reaches = "Add your home value";
+  let reachesNote = "";
+  if (forecast) {
+    if (ltvNow <= 0.8) reaches = "Already there";
+    else if (forecast.reaches80) {
+      reaches = monthLabel(forecast.reaches80, "short");
+      const n = forecast.points.findIndex((p) => p.month === forecast.reaches80) + 1;
+      reachesNote = `in ${n >= 24 ? `${pct1.format(n / 12)} years` : `${n} months`}`;
+    } else reaches = `Not within ${h.projectionYears} years`;
+  }
+  const probNotice = prob === null ? "" : prob >= 0.7
+    ? `<p class="notice good">Comparable sales suggest a high chance your LTV is at or below 80%.</p>`
+    : prob >= 0.4
+      ? `<p class="notice">Comparable sales suggest a moderate chance of 80% LTV; check with a formal valuation.</p>`
+      : `<p class="notice warn">Comparable sales currently suggest a low chance your LTV is at or below 80%.</p>`;
+
+  const first = projection[0];
+  const in12 = projection.slice(0, 12).reduce((s, r) => s + r.totalInterest, 0);
+  const at = (years) => projection[Math.min(projection.length, years * 12) - 1];
+  const yearly = forecast ? forecast.points.filter((_, i) => i % 12 === 11 || i === 0) : [];
+  const over = h.overpayment > 0 && h.tk.balance > 0 ? mortgage.overpaymentScenario(h.tk.balance, h.tk.ratePct, Math.max(1, Math.trunc(h.tk.years)), h.overpayment) : null;
+  const comps = [...state.comps].sort((a, b) => b.saleDate.localeCompare(a.saleDate));
+
+  root.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">Mortgage today</div><div class="value num">${money(total)}</div><div class="delta">Totalkredit and BoligPrioritet</div></div>
+      <div class="kpi"><div class="label">LTV today</div><div class="value num">${ltvNow === null ? "–" : asPct(ltvNow)}</div><div class="delta">${value > 0 ? `on ${money(value)}${model.calibrated ? " (calibrated)" : ""}` : "add your home value"}</div></div>
+      <div class="kpi"><div class="label">P(LTV ≤ 80%)</div><div class="value num">${prob === null ? "–" : `${pct1.format(prob * 100)}%`}</div><div class="delta">${valuation.available ? `from ${valuation.compCount} comparable sale${valuation.compCount === 1 ? "" : "s"}` : "add comparable sales"}</div></div>
+      <div class="kpi"><div class="label">Reaches 80% LTV</div><div class="value">${esc(reaches)}</div><div class="delta">${esc(reachesNote || (h.growthPct ? `home prices +${h.growthPct}%/yr` : "home value flat"))}</div></div>
+    </div>
+    ${probNotice}
+
+    <div class="card">
+      <h2>LTV forecast</h2>
+      <p class="sub">Projected loan balance ÷ home value. The dot marks the first month at or below 80%.</p>
+      <div class="chips" role="group" aria-label="Home price growth per year" data-style="margin-bottom:8px">
+        ${GROWTH_CHOICES.map((g) => `<button class="chip" data-growth="${g}" aria-pressed="${Number(h.growthPct) === g}">${g ? `+${g}%` : "Flat"}/yr</button>`).join("")}
+      </div>
+      <div class="chips" role="group" aria-label="Home value used" data-style="margin-bottom:8px">
+        <button class="chip" data-basis="stated" aria-pressed="${!model.calibrated}">Your value</button>
+        <button class="chip" data-basis="calibrated" aria-pressed="${model.calibrated}" ${valuation.available ? "" : "disabled"}>Calibrated with sales</button>
+      </div>
+      ${forecast ? `
+        <p class="small readout" id="ltv-readout" aria-live="polite">${esc(readoutText(forecast.points[0], model.calibrated))}</p>
+        ${ltvChart(forecast.points)}
+        <details><summary>Show as table</summary>
+          <table class="data"><thead><tr><th>Month</th><th>Loan</th><th>Value</th><th>LTV</th>${valuation.available ? "<th>P(≤80%)</th>" : ""}</tr></thead><tbody>
+          ${yearly.map((p) => `<tr><td>${esc(monthLabel(p.month, "short"))}</td><td class="num">${money(p.balance)}</td><td class="num">${money(p.value)}</td><td class="num">${asPct(p.ltv)}</td>${valuation.available ? `<td class="num">${p.probability === null ? "–" : `${pct0.format(p.probability * 100)}%`}</td>` : ""}</tr>`).join("")}
+          </tbody></table>
+        </details>` : `<p class="muted">Add your home value to see the forecast.</p>`}
+      <button class="btn block" data-action="edit-home" data-style="margin-top:10px">Edit loans and home</button>
+    </div>
+
+    <div class="card">
+      <h2>Loans</h2>
+      <table class="data"><thead><tr><th></th><th>Totalkredit</th><th>BoligPrioritet</th></tr></thead><tbody>
+        <tr><td>Balance</td><td class="num">${money(h.tk.balance)}</td><td class="num">${money(h.bp.balance)}</td></tr>
+        <tr><td>Rate</td><td class="num">${pct1.format(h.tk.ratePct)}%</td><td class="num">${pct1.format(h.bp.ratePct)}%</td></tr>
+        <tr><td>Payment ${esc(shortMonth(first.month))}</td><td class="num">${money(first.tkPayment)}</td><td class="num">${money(first.bpPayment)}</td></tr>
+        <tr><td>of which interest</td><td class="num">${money(first.tkInterest)}</td><td class="num">${money(first.bpInterest)}</td></tr>
+        <tr><td>In 10 years</td><td class="num">${at(10) ? money(at(10).tkBalance) : "–"}</td><td class="num">${at(10) ? money(at(10).bpBalance) : "–"}</td></tr>
+      </tbody></table>
+      <p class="small muted" data-style="margin:10px 0 0">BoligPrioritet interest is charged on the balance minus your offset savings (${money(model.offset)}${h.useOffsetFromTx && model.offsetEstimate.available ? ", from your Offset account" : ""})${h.bp.interestOnlyUntil ? `, interest-only until ${esc(fullDate(h.bp.interestOnlyUntil))}` : ""}. Interest over the next 12 months: <span class="num">${money(in12)}</span></p>
+    </div>
+
+    <div class="card">
+      <h2>Pay extra on Totalkredit</h2>
+      <label class="inline-input"><span>Extra each month (kr.)</span><input id="overpay" type="number" inputmode="decimal" min="0" step="500" value="${esc(h.overpayment)}"></label>
+      <p class="small" id="overpay-result">${over ? `Paid off ${pct1.format(over.yearsSaved)} years sooner (${over.newPayoffMonths} months in all), saving <span class="num">${money(over.interestSaved)}</span> in interest.` : "Enter an amount to see the effect."}</p>
+    </div>
+
+    <div class="card">
+      <h2>Comparable sales</h2>
+      <p class="sub">Recent sales of similar homes nearby. Recent, close and well-matched sales count most.</p>
+      ${valuation.available ? `
+        <table class="data"><tbody>
+          <tr><td>Weighted price</td><td class="num">${money(valuation.estimatedPpm2)}/m²</td></tr>
+          <tr><td>Value at ${esc(pct0.format(h.sizeSqm))} m²</td><td class="num">${money(valuation.estimatedValue)}</td></tr>
+          <tr><td>Likely range</td><td class="num">${money(valuation.lowValue)} – ${money(valuation.highValue)}</td></tr>
+          <tr><td>Calibrated value</td><td class="num">${money(valuation.calibratedValue)}</td></tr>
+          <tr><td>LTV on calibrated</td><td class="num">${valuation.ltvOnCalibrated === null ? "–" : asPct(valuation.ltvOnCalibrated)}</td></tr>
+          <tr><td>Value needed for 80%</td><td class="num">${money(valuation.valueNeededFor80)}</td></tr>
+        </tbody></table>` : `<p class="muted small">${esc(valuation.reason)}</p>`}
+      <div class="tx-list" data-style="margin-top:10px">
+        ${comps.map((c) => `<button class="tx" data-comp="${esc(c.id)}"><span class="desc">${esc(c.address || "Unnamed sale")}</span><span class="amt num">${money(c.salePrice)}</span><span class="meta">${esc(fullDate(c.saleDate))} · ${esc(pct0.format(c.areaSqm))} m² · ${esc(String(c.distanceKm))} km</span><span class="tag num muted">${money(c.salePrice / c.areaSqm)}/m²</span></button>`).join("") || `<p class="muted small" data-style="padding:12px">No sales yet.</p>`}
+      </div>
+      <div class="btn-row" data-style="margin-top:10px">
+        <button class="btn" data-action="add-comp">Add a sale</button>
+        <button class="btn" data-action="paste-boliga">Paste from Boliga</button>
+      </div>
+    </div>`;
+  wireLtvChart(root, model);
+}
+
+function numField(name, label, value, attrs = "") {
+  return `<label class="field"><span>${label}</span><input name="${name}" type="number" inputmode="decimal" step="any" value="${esc(value)}" ${attrs}></label>`;
+}
+
+function editHome() {
+  const h = homeSettings();
+  const est = mortgage.estimateOffsetBalance(state.transactions);
+  openSheet(
+    `
+    <h2>Loans and home</h2>
+    <form id="home-form">
+      ${numField("homeValue", "Your estimate of the home's value (kr.)", h.homeValue || "", 'min="0" required')}
+      ${numField("sizeSqm", "Living area (m²)", h.sizeSqm, 'min="1" required')}
+      <h3>Totalkredit</h3>
+      ${numField("tkBalance", "Balance (kr.)", h.tk.balance, 'min="0"')}
+      ${numField("tkRate", "Interest rate (% a year)", h.tk.ratePct, 'min="0"')}
+      ${numField("tkYears", "Years left", h.tk.years, 'min="1" step="1"')}
+      <h3>BoligPrioritet</h3>
+      ${numField("bpBalance", "Balance (kr.)", h.bp.balance, 'min="0"')}
+      ${numField("bpRate", "Interest rate (% a year)", h.bp.ratePct, 'min="0"')}
+      ${numField("bpYears", "Years left", h.bp.years, 'min="0.1"')}
+      <label class="field"><span>Interest-only until (blank if it already amortizes)</span><input name="bpUntil" type="date" value="${esc(h.bp.interestOnlyUntil)}"></label>
+      <h3>Offset savings</h3>
+      <label class="field check"><input type="checkbox" name="useOffsetFromTx" ${h.useOffsetFromTx ? "checked" : ""} ${est.available ? "" : "disabled"}><span>Use the Offset account balance from your transactions${est.available ? ` (${money(est.suggestedBalance)})` : " (no Offset transactions yet)"}</span></label>
+      ${numField("offsetBalance", "Otherwise, offset savings (kr.)", h.offsetBalance, 'min="0"')}
+      ${numField("projectionYears", "Years to project", h.projectionYears, 'min="1" max="40" step="1"')}
+      <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="home-cancel">Cancel</button></div>
+      <button class="btn block" type="button" data-action="import-home" data-style="margin-top:10px">Import from personal_settings.json</button>
+    </form>`,
+    (dlg) => {
+      $("#home-cancel", dlg).addEventListener("click", closeSheet);
+      $("#home-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const n = (k) => Math.max(0, Number(f.get(k)) || 0);
+        await saveSettings({
+          home: {
+            ...h,
+            homeValue: n("homeValue"),
+            sizeSqm: n("sizeSqm") || DEFAULT_HOME.sizeSqm,
+            tk: { balance: n("tkBalance"), ratePct: n("tkRate"), years: Math.max(1, Math.round(n("tkYears"))) },
+            bp: { balance: n("bpBalance"), ratePct: n("bpRate"), years: Math.max(0.1, n("bpYears")), interestOnlyUntil: String(f.get("bpUntil") || "") },
+            useOffsetFromTx: f.get("useOffsetFromTx") === "on",
+            offsetBalance: n("offsetBalance"),
+            projectionYears: Math.min(40, Math.max(1, Math.round(n("projectionYears")) || 30)),
+          },
+        });
+        closeSheet();
+        render();
+        toast("Saved");
+      });
+    },
+  );
+}
+
+async function importHome() {
+  const file = await pickFile($("#file-json"));
+  if (!file) return;
+  try {
+    const found = mortgage.homeFromSettingsFile(JSON.parse(await file.text()));
+    const h = homeSettings();
+    await saveSettings({ home: { ...h, ...found, tk: { ...h.tk, ...(found.tk || {}) }, bp: { ...h.bp, ...(found.bp || {}) } } });
+    closeSheet();
+    render();
+    toast(`Imported loan details${h.homeValue ? "" : ". Add your home's value to see LTV."}`);
+  } catch (err) {
+    toast(`Could not import: ${err instanceof SyntaxError ? "the file is not valid JSON" : err.message}`);
+  }
+}
+
+async function saveComps(comps) {
+  state.comps = comps;
+  await store.saveComps(comps);
+}
+
+function editComp(id) {
+  const c = state.comps.find((x) => x.id === id) || { address: "", saleDate: "", salePrice: "", areaSqm: homeSettings().sizeSqm, distanceKm: 1, matchScore: 0.8, assessment: null };
+  const isNew = !state.comps.some((x) => x.id === id);
+  openSheet(
+    `
+    <h2>${isNew ? "Add a sale" : "Edit sale"}</h2>
+    <form id="comp-form">
+      <label class="field"><span>Address</span><input name="address" value="${esc(c.address)}" autocomplete="off"></label>
+      <label class="field"><span>Sale date</span><input name="saleDate" type="date" value="${esc(c.saleDate)}" required></label>
+      ${numField("salePrice", "Price (kr.)", c.salePrice, 'min="1" required')}
+      ${numField("areaSqm", "Living area (m²)", c.areaSqm, 'min="1" required')}
+      ${numField("distanceKm", "Distance from your home (km)", c.distanceKm, 'min="0"')}
+      <label class="field"><span>How similar is it?</span><select name="matchScore">
+        ${[[1, "Very similar"], [0.8, "Similar"], [0.6, "Somewhat"], [0.4, "Not very"], [0.2, "Hardly"]].map(([v, l]) => `<option value="${v}"${Math.abs(c.matchScore - v) < 0.1 ? " selected" : ""}>${l}</option>`).join("")}
+      </select></label>
+      ${numField("assessment", "Public assessment, offentlig vurdering (optional, kr.)", c.assessment ?? "", 'min="0"')}
+      <p class="small neg" id="comp-error" hidden></p>
+      <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="comp-cancel">Cancel</button></div>
+      ${isNew ? "" : `<button class="btn danger block" type="button" id="comp-delete" data-style="margin-top:10px">Delete sale</button>`}
+    </form>`,
+    (dlg) => {
+      $("#comp-cancel", dlg).addEventListener("click", closeSheet);
+      $("#comp-delete", dlg)?.addEventListener("click", async () => {
+        await saveComps(state.comps.filter((x) => x.id !== id));
+        closeSheet();
+        render();
+      });
+      $("#comp-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const assessment = String(f.get("assessment") || "").trim();
+        const next = mortgage.normalizeComp({
+          address: f.get("address"), saleDate: f.get("saleDate"), salePrice: f.get("salePrice"), areaSqm: f.get("areaSqm"),
+          distanceKm: f.get("distanceKm"), matchScore: f.get("matchScore"), assessment: assessment ? assessment : null,
+          source: isNew ? "manual" : c.source,
+        });
+        const error = $("#comp-error", dlg);
+        if (!next) {
+          error.textContent = "A sale needs a date, a price and a living area.";
+          error.hidden = false;
+          return;
+        }
+        const others = state.comps.filter((x) => x.id !== id);
+        if (others.some((x) => x.key === next.key)) {
+          error.textContent = "That sale is already in the list.";
+          error.hidden = false;
+          return;
+        }
+        await saveComps([...others, next]);
+        closeSheet();
+        render();
+      });
+    },
+  );
+}
+
+function pasteBoliga() {
+  openSheet(
+    `
+    <h2>Paste from Boliga</h2>
+    <p class="muted small">On boliga.dk, open sold homes (Salg → Solgte boliger) with your area and size filters, select the list of results and copy it. Paste it here. Boliga's lists don't show each home's size, so the size comes from the page address's size filter, or the number below.</p>
+    <form id="paste-form">
+      <label class="field"><span>Copied text</span><textarea name="text" rows="6" required></textarea></label>
+      <label class="field"><span>Page address (optional, for the size filter)</span><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.boliga.dk/salg/resultater?…"></label>
+      ${numField("area", "Otherwise, living area for these sales (m²)", homeSettings().sizeSqm, 'min="1"')}
+      <p class="small" id="paste-result" hidden></p>
+      <div class="btn-row"><button class="btn primary" type="submit">Add sales</button><button class="btn" type="button" id="paste-cancel">Cancel</button></div>
+    </form>`,
+    (dlg) => {
+      $("#paste-cancel", dlg).addEventListener("click", closeSheet);
+      $("#paste-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const out = mortgage.parseBoligaText(String(f.get("text")), String(f.get("url") || ""), 0.8, Number(f.get("area")) || 0);
+        const result = $("#paste-result", dlg);
+        if (!out.ok) {
+          result.textContent = out.error;
+          result.className = "small neg";
+          result.hidden = false;
+          return;
+        }
+        const { comps, added } = mortgage.mergeComps(state.comps, out.comps);
+        await saveComps(comps);
+        closeSheet();
+        render();
+        toast(`Added ${added} sale${added === 1 ? "" : "s"}${out.comps.length > added ? ` (${out.comps.length - added} already listed)` : ""}`);
+      });
+    },
+  );
+}
+
 // ---------- settings ----------
 
 function renderSettings() {
@@ -779,15 +1173,17 @@ async function importSync() {
   try {
     const data = await readSyncFile();
     if (!data) return;
-    const { transactions } = readBackup(data);
+    const { transactions, comps } = readBackup(data);
     const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
+    const compMerge = mortgage.mergeComps(state.comps, comps);
+    if (compMerge.added) await saveComps(compMerge.comps);
     await store.putTransactions(changed);
     const byId = new Map(changed.map((r) => [r.id, r]));
     const known = new Set(state.transactions.map((r) => r.id));
     state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
     if (added) state.month = months()[0];
     render();
-    toast(`Synced: ${added} added, ${updated} recategorized, ${unchanged} already up to date`);
+    toast(`Synced: ${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}`);
   } catch (err) {
     toast(`Could not import: ${err.message}`);
   }
@@ -801,7 +1197,7 @@ async function exportBackup() {
   });
   if (password === null) return;
   toast("Encrypting…");
-  const data = await encryptBackup(makeBackup(state.transactions, state.settings), password);
+  const data = await encryptBackup(makeBackup(state.transactions, state.settings, undefined, state.comps), password);
   const name = `finance-pocket-backup-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([JSON.stringify(data, null, 1)], name, { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
@@ -827,11 +1223,13 @@ async function restoreBackup() {
   try {
     const data = await readSyncFile();
     if (!data) return;
-    const { transactions, settings } = readBackup(data);
+    const { transactions, settings, comps: backupComps } = readBackup(data);
     if (!confirm(`Replace the ${state.transactions.length} transactions on this device with the ${transactions.length} in the backup?`)) return;
     const merged = { ...store.DEFAULT_SETTINGS, ...settings };
-    await store.replaceAll(transactions, merged);
+    const comps = mortgage.mergeComps([], backupComps).comps;
+    await store.replaceAll(transactions, merged, comps);
     state.transactions = transactions;
+    state.comps = comps;
     state.settings = merged;
     applyTheme();
     render();
@@ -901,6 +1299,15 @@ document.addEventListener("click", async (event) => {
     state.month = d.month;
     return render();
   }
+  if (d.comp) return editComp(d.comp);
+  if (d.growth !== undefined) {
+    await saveSettings({ home: { ...homeSettings(), growthPct: Number(d.growth) } });
+    return renderHome();
+  }
+  if (d.basis) {
+    await saveSettings({ home: { ...homeSettings(), valueBasis: d.basis } });
+    return renderHome();
+  }
   if (d.themeChoice) {
     await saveSettings({ theme: d.themeChoice });
     applyTheme();
@@ -937,6 +1344,14 @@ document.addEventListener("click", async (event) => {
     }
     case "add-bill":
       return addBill();
+    case "edit-home":
+      return editHome();
+    case "import-home":
+      return importHome();
+    case "add-comp":
+      return editComp("");
+    case "paste-boliga":
+      return pasteBoliga();
     case "import-bills":
       return importBills();
     case "export":
@@ -953,14 +1368,21 @@ document.addEventListener("click", async (event) => {
       return toast("Example data removed");
     }
     case "delete-all":
-      if (!confirm("Delete every transaction, budget and setting on this device? This cannot be undone without a backup.")) return;
-      await store.replaceAll([], { ...store.DEFAULT_SETTINGS });
+      if (!confirm("Delete every transaction, budget, setting, loan detail and comparable sale on this device? This cannot be undone without a backup.")) return;
+      await store.replaceAll([], { ...store.DEFAULT_SETTINGS }, []);
       state.transactions = [];
+      state.comps = [];
       state.settings = { ...store.DEFAULT_SETTINGS };
       applyTheme();
       render();
       return toast("All data deleted");
   }
+});
+
+document.addEventListener("change", async (event) => {
+  if (event.target.id !== "overpay") return;
+  await saveSettings({ home: { ...homeSettings(), overpayment: Math.max(0, Number(event.target.value) || 0) } });
+  renderHome();
 });
 
 $("#month-picker").addEventListener("change", (e) => {
@@ -980,8 +1402,9 @@ new MutationObserver(() => applyStyles()).observe(document.body, { childList: tr
 
 async function start() {
   try {
-    const { transactions, settings } = await store.loadAll();
+    const { transactions, settings, comps } = await store.loadAll();
     state.transactions = transactions;
+    state.comps = comps;
     state.settings = settings;
   } catch (err) {
     toast(`Storage is unavailable: ${err.message}`);

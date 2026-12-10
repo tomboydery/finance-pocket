@@ -1,7 +1,7 @@
 // Offline support: the app files are cached on first visit and served from the
 // cache afterwards. Only this site's own files are handled; the app makes no
 // other requests. Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v2";
+const VERSION = "finance-pocket-v3";
 const FILES = [
   "./",
   "index.html",
@@ -13,6 +13,7 @@ const FILES = [
   "js/store.js",
   "js/demo.js",
   "js/sync.js",
+  "js/mortgage.js",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-180.png",

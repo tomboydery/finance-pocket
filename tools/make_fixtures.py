@@ -56,6 +56,127 @@ def synthetic_transactions(seed: int, n: int) -> list[dict]:
     return rows
 
 
+def synthetic_comps(seed: int, n: int) -> list[dict]:
+    rng = random.Random(seed)
+    comps = []
+    for i in range(n):
+        area = rng.choice([55, 68, 74, 81, 90, 96, 104, 120])
+        price = round(area * rng.uniform(28000, 52000), -3)
+        comps.append({
+            "address": f"Eksempelvej {i + 1}",
+            "saleDate": f"20{rng.randint(23, 26)}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
+            "salePrice": price,
+            "areaSqm": float(area),
+            "distanceKm": round(rng.uniform(0.1, 6.0), 2) if rng.random() > 0.1 else None,
+            "matchScore": round(rng.uniform(0.3, 1.0), 2) if rng.random() > 0.1 else None,
+            "assessment": round(price / rng.uniform(0.8, 1.6), -3) if rng.random() > 0.4 else None,
+        })
+    # Rows the valuation must skip: no date, no price, zero area.
+    comps.append({"address": "Mangler dato", "saleDate": "", "salePrice": 3000000.0, "areaSqm": 80.0,
+                  "distanceKm": 1.0, "matchScore": 0.8, "assessment": None})
+    comps.append({"address": "Ingen pris", "saleDate": "2026-02-01", "salePrice": None, "areaSqm": 80.0,
+                  "distanceKm": 1.0, "matchScore": 0.8, "assessment": 2500000.0})
+    comps.append({"address": "Nul areal", "saleDate": "2026-02-01", "salePrice": 2000000.0, "areaSqm": 0.0,
+                  "distanceKm": 1.0, "matchScore": 0.8, "assessment": None})
+    return comps
+
+
+def mortgage_cases(pd) -> dict:
+    """Loan projection, valuation and Boliga paste results from finance_core.mortgage."""
+    from finance_core import mortgage, sync
+
+    def num(x):
+        return None if x is None or (isinstance(x, float) and math.isnan(x)) or x is pd.NA else float(x)
+
+    projections = []
+    for cfg in [
+        dict(tkBalance=2500000.0, tkRatePct=3.0, tkYears=30, bpBalance=500000.0, bpRatePct=4.5, bpYears=30.0,
+             bpInterestOnlyUntil="2035-01-01", offsetBalance=60000.0, months=360, today="2026-12-10"),
+        dict(tkBalance=120000.0, tkRatePct=0.0, tkYears=10, bpBalance=100000.0, bpRatePct=6.0, bpYears=10.0,
+             bpInterestOnlyUntil="2026-03-01", offsetBalance=20000.0, months=60, today="2026-01-15"),
+        dict(tkBalance=1800000.0, tkRatePct=4.25, tkYears=20, bpBalance=300000.0, bpRatePct=5.0, bpYears=15.5,
+             bpInterestOnlyUntil="", offsetBalance=400000.0, months=240, today="2027-05-31"),
+    ]:
+        df = mortgage.build_mortgage_projection(
+            cfg["tkBalance"], cfg["tkRatePct"], cfg["tkYears"], cfg["bpBalance"], cfg["bpRatePct"], cfg["bpYears"],
+            cfg["bpInterestOnlyUntil"], cfg["offsetBalance"], cfg["months"], today=cfg["today"])
+        projections.append({"input": cfg, "rows": [
+            {"month": r["Month"], "tkBalance": r["Totalkredit Balance"], "tkPayment": r["Totalkredit Payment"],
+             "tkInterest": r["Totalkredit Interest"], "bpBalance": r["BoligPrioritet Balance"],
+             "bpEffective": r["BoligPrioritet Effective Balance"], "bpPayment": r["BoligPrioritet Payment"],
+             "bpInterest": r["BoligPrioritet Interest"], "totalBalance": r["Total Mortgage Balance"]}
+            for _, r in df.iterrows()]})
+
+    overpayments = []
+    for principal, rate, years, extra in [(2500000.0, 3.0, 30, 2000.0), (500000.0, 4.5, 20, 0.0), (1000.0, 12.0, 1, 1000.0)]:
+        out = mortgage.mortgage_overpayment_scenario(principal, rate, years, extra)
+        overpayments.append({"input": [principal, rate, years, extra], "monthsSaved": out["months_saved"],
+                             "interestSaved": out["interest_saved"], "newPayoffMonths": out["new_payoff_months"]})
+
+    valuations = []
+    for seed, n, size, total, stated, today in [(11, 6, 90.0, 3000000.0, 3800000.0, "2026-12-10"),
+                                                (12, 14, 104.0, 2500000.0, 0.0, "2026-06-01"),
+                                                (13, 3, 68.0, 2600000.0, 2900000.0, "2027-01-31")]:
+        comps = synthetic_comps(seed, n)
+        df = pd.DataFrame({
+            "Address": [c["address"] for c in comps],
+            "Sale Date": [c["saleDate"] for c in comps],
+            "Sale Price": [c["salePrice"] for c in comps],
+            "Living Area m2": [c["areaSqm"] for c in comps],
+            "Distance km": [c["distanceKm"] for c in comps],
+            "Match Score": [c["matchScore"] for c in comps],
+            "Offentlig vurdering (latest)": [c["assessment"] for c in comps],
+        })
+        scored = mortgage.calculate_assessment_adjusted_scoring(df)
+        v = mortgage.estimate_value_from_comparable_sales(df, size, total, stated, today=today)
+        valuations.append({
+            "comps": comps, "size": size, "totalMortgage": total, "stated": stated, "today": today,
+            "scoring": [{"premiumRatio": num(r["Premium Ratio"]), "matchAdjusted": num(r["Match Score (Adjusted)"])}
+                        for _, r in scored.iterrows()],
+            "expected": {"compCount": v["comp_count"], "estimatedPpm2": v["estimated_ppm2"], "estimatedValue": v["estimated_value"],
+                         "lowValue": v["low_value"], "highValue": v["high_value"], "calibratedValue": v["calibrated_value"],
+                         "ltvOnCalibrated": v["ltv_on_calibrated"], "valueNeededFor80": v["value_needed_for_80_ltv"],
+                         "probabilityLtv80": v["probability_ltv_80_or_less"]},
+            "keys": [sync.comp_key(c["address"], c["saleDate"], c["salePrice"]) for c in comps],
+        })
+
+    boliga_text = (
+        "Solgte boliger\n"
+        "Eksempelvej 3, 2. tv, 2100 København Ø\nSalgsdato 05-09-2026 Købesum 3.450.000 kr\n"
+        "Prøvegade 10, st. th, 2100 København Ø\nSalgsdato 20-06-2026\nKøbesum 2.995.000 kr\n"
+        "Testallé 7, 1. mf, 2100 København Ø Salgsdato 01-11-2026 Kobesum 3.800.000kr\n"
+        "Eksempelvej 3, 2. tv, 2100 København Ø\nSalgsdato 05-09-2026 Købesum 3.450.000 kr\n"
+        "Ugyldig dato 9, 2100 København Ø\nSalgsdato 31-02-2026 Købesum 1.000.000 kr\n"
+    )
+    boliga = []
+    for url, default_area in [("https://www.boliga.dk/salg/resultater?zipcodeFrom=2100&sizeMin=80&sizeMax=100", 75.0),
+                              ("https://www.boliga.dk/salg/resultater?zipcodeFrom=2100&sizeMax=70", 75.0),
+                              ("", 82.0)]:
+        out = mortgage.parse_boliga_results_text(boliga_text, url, 0.8, default_area)
+        boliga.append({"url": url, "defaultArea": default_area, "comps": [
+            {"address": r["Address"], "saleDate": r["Sale Date"], "salePrice": r["Sale Price"],
+             "areaSqm": r["Living Area m2"], "distanceKm": r["Distance km"], "matchScore": r["Match Score"]}
+            for _, r in out["rows"].iterrows()]})
+
+    offset_rows = [
+        {"date": "2026-03-01", "description": "Transfer", "amount": 5000.0, "balance": 45000.0, "account": "Offset"},
+        {"date": "2026-04-01", "description": "Transfer", "amount": 5000.0, "balance": 52000.0, "account": " offset "},
+        {"date": "2026-02-01", "description": "Transfer", "amount": -3000.0, "balance": 40000.0, "account": "Offset"},
+        {"date": "2026-04-03", "description": "Netto", "amount": -300.0, "balance": 9000.0, "account": "Personal"},
+    ]
+    no_balance = [{**r, "balance": None} for r in offset_rows]
+    offsets = []
+    for rows in (offset_rows, no_balance):
+        df = pd.DataFrame({"Date": [f"{r['date'][8:10]}-{r['date'][5:7]}-{r['date'][0:4]}" for r in rows],
+                           "Amount": [r["amount"] for r in rows], "Balance": [r["balance"] for r in rows],
+                           "Account": [r["account"] for r in rows]})
+        out = mortgage.estimate_offset_balance_from_transactions(df)
+        offsets.append({"rows": rows, "suggestedBalance": out["suggested_balance"], "source": out["source"]})
+
+    return {"projections": projections, "overpayments": overpayments, "valuations": valuations,
+            "boliga": {"text": boliga_text, "cases": boliga}, "offsets": offsets}
+
+
 def main(finance_app: Path) -> None:
     sys.path.insert(0, str(finance_app))
     import pandas as pd
@@ -196,6 +317,8 @@ def main(finance_app: Path) -> None:
     encrypted = {"password": sync_password, "backup": plain_backup,
                  "file": sync.encrypt_backup(plain_backup, sync_password, iterations=100_000)}
 
+    mortgage_fixture = mortgage_cases(pd)
+
     OUT.mkdir(parents=True, exist_ok=True)
     payload = {
         "keys": keys,
@@ -205,6 +328,7 @@ def main(finance_app: Path) -> None:
         "bills": {"bills": bills, "cases": bill_cases},
         "autoTag": {"descriptions": descs, "bills": tag_bills, "expected": budget.auto_tag_bills(descs, tag_bills)},
         "csv": csv_cases,
+        "mortgage": mortgage_fixture,
     }
     (OUT / "parity.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {OUT / 'parity.json'}: {len(cases)} transaction sets, {len(csv_cases)} CSV files")

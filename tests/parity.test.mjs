@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as core from "../js/core.js";
 import { parseBankExport } from "../js/csv.js";
+import * as mortgage from "../js/mortgage.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/parity.json", import.meta.url), "utf8"));
 const CENT = 1e-6;
@@ -53,3 +54,47 @@ for (const c of fixtures.csv) {
     close(parseBankExport(c.text), c.rows, c.name);
   });
 }
+
+// ---------- loans, valuation and LTV (finance_core/mortgage.py) ----------
+
+const m = fixtures.mortgage;
+
+test("parity: mortgage projections", () => {
+  for (const p of m.projections) {
+    close(mortgage.buildMortgageProjection(p.input), p.rows, `projection ${p.input.today}`);
+  }
+});
+
+test("parity: overpayment scenarios", () => {
+  for (const o of m.overpayments) {
+    const out = mortgage.overpaymentScenario(...o.input);
+    close(out.monthsSaved, o.monthsSaved, "monthsSaved");
+    close(out.interestSaved, o.interestSaved, "interestSaved");
+    if (o.newPayoffMonths !== undefined) close(out.newPayoffMonths, o.newPayoffMonths, "newPayoffMonths");
+  }
+});
+
+test("parity: comps scoring, valuation, P(LTV<=80%) and keys", () => {
+  for (const v of m.valuations) {
+    const scored = mortgage.assessmentAdjustedScoring(v.comps);
+    close(scored.map((s) => ({ premiumRatio: s.premiumRatio, matchAdjusted: s.matchAdjusted })), v.scoring, `scoring ${v.today}`);
+    close(mortgage.estimateValueFromComps(v.comps, v.size, v.totalMortgage, v.stated, v.today), v.expected, `valuation ${v.today}`);
+    assert.deepEqual(v.comps.map((c) => mortgage.compKey(c.address, c.saleDate, c.salePrice)), v.keys);
+  }
+});
+
+test("parity: Boliga paste", () => {
+  for (const c of m.boliga.cases) {
+    const out = mortgage.parseBoligaText(m.boliga.text, c.url, 0.8, c.defaultArea);
+    assert.ok(out.ok, out.error);
+    close(out.comps, c.comps, `boliga ${c.url}`);
+  }
+});
+
+test("parity: offset balance from transactions", () => {
+  for (const o of m.offsets) {
+    const out = mortgage.estimateOffsetBalance(o.rows);
+    close(out.suggestedBalance, o.suggestedBalance, "suggestedBalance");
+    assert.equal(out.source, o.source);
+  }
+});
