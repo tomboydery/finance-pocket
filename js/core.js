@@ -225,6 +225,23 @@ export function autoTagBills(descriptions, bills) {
 
 /** Expense categories a budget can be set for: seen in data or budgeted. */
 /**
+ * The transactions behind one row of monthlyBudgetComparison: "Expense"-type
+ * rows in that month, category and account scope, newest first. Their amounts
+ * add up to the row's actual (refunds are positive and reduce it).
+ */
+export function budgetTransactions(rows, month, category, accountScope = "All") {
+  return validRows(rows)
+    .filter(
+      (r) =>
+        str(r.type) === "Expense" &&
+        yearMonth(r.date) === month &&
+        str(r.category) === str(category) &&
+        (accountScope === "All" || str(r.account) === accountScope),
+    )
+    .sort((a, b) => byKey(b.date, a.date) || a.amount - b.amount);
+}
+
+/**
  * The monthly budgets that apply to a scope ("All" or an account name).
  * Each account can have its own budgets (settings.accountBudgets). Once any
  * account has budgets, "All" is the sum of the accounts' budgets per category;

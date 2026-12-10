@@ -9,6 +9,7 @@ import {
   calculateExpectedBillsByMonth,
   budgetCategories,
   budgetsForScope,
+  budgetTransactions,
   hasAccountBudgets,
   suggestTransactionType,
 } from "./core.js";
@@ -20,7 +21,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 
 const state = {
   transactions: [],
@@ -35,6 +36,8 @@ const state = {
   // The sync password, kept in memory only until the app is closed.
   syncPassword: null,
   driveBusy: false,
+  // Budget rows opened to show their transactions ("scope|month|category").
+  openBudgetRows: new Set(),
 };
 
 // ---------- helpers ----------
@@ -313,6 +316,17 @@ function renderOverview() {
 
 // ---------- transactions ----------
 
+/** One transaction as a tappable row; meta is the small grey line under it. */
+function txButton(r, meta) {
+  return `
+      <button class="tx ${r.reviewed ? "" : "unreviewed"}" data-tx="${esc(r.id)}">
+        <span class="desc">${esc(r.description)}</span>
+        <span class="amt num ${r.amount > 0 ? "pos" : ""}">${money2(r.amount)}</span>
+        <span class="meta">${esc(meta)}${r.demo ? " · example" : ""}</span>
+        <span class="tag">${r.category ? `<span class="pill">${esc(r.category)}</span>` : `<span class="muted">Uncategorized</span>`}</span>
+      </button>`;
+}
+
 function filteredTransactions() {
   const q = state.txQuery.trim().toLowerCase();
   let rows = state.txFilter === "review" ? toReview() : inMonth(state.transactions, state.month);
@@ -350,13 +364,7 @@ function renderTransactions() {
       open = true;
       currentDay = r.date;
     }
-    list += `
-      <button class="tx ${r.reviewed ? "" : "unreviewed"}" data-tx="${esc(r.id)}">
-        <span class="desc">${esc(r.description)}</span>
-        <span class="amt num ${r.amount > 0 ? "pos" : ""}">${money2(r.amount)}</span>
-        <span class="meta">${esc(r.account)} · ${esc(r.type)}${r.demo ? " · example" : ""}</span>
-        <span class="tag">${r.category ? `<span class="pill">${esc(r.category)}</span>` : `<span class="muted">Uncategorized</span>`}</span>
-      </button>`;
+    list += txButton(r, `${r.account} · ${r.type}`);
   }
   if (open) list += "</div>";
 
@@ -558,15 +566,28 @@ function renderBudget() {
   const unbudgeted = rows.filter((r) => !(r.budget > 0));
   const unbudgetedTotal = unbudgeted.reduce((s, r) => s + r.actual, 0);
 
+  // Tap a category to see the transactions that make up its total.
+  const expandable = (category, summaryHtml) => {
+    const key = `${scope}|${state.month}|${category}`;
+    const txs = budgetTransactions(state.transactions, state.month, category, scope);
+    const items = txs.map((t) => txButton(t, `${dayLabel(t.date)}${scope === "All" ? ` · ${t.account}` : ""}`)).join("");
+    return `
+      <details class="cat-tx" data-budget-row="${esc(key)}" ${state.openBudgetRows.has(key) ? "open" : ""}>
+        <summary>${summaryHtml}</summary>
+        ${txs.length ? `<div class="tx-list">${items}</div>` : `<p class="muted small cat-empty">No transactions this month.</p>`}
+      </details>`;
+  };
+  const chev = `<span class="chev" aria-hidden="true">›</span>`;
+
   const meter = (r) => {
     const over = r.actual > r.budget;
     const scale = Math.max(r.actual, r.budget, 1);
-    return `
+    return expandable(r.category, `
       <div class="meter-row">
-        <span class="name">${esc(r.category || "Uncategorized")}</span><span class="amount num">${money(r.actual)} <span class="muted">/ ${money(r.budget)}</span></span>
+        <span class="name">${esc(r.category || "Uncategorized")}${chev}</span><span class="amount num">${money(r.actual)} <span class="muted">/ ${money(r.budget)}</span></span>
         <div class="meter ${over ? "over" : ""}"><span data-style="width:${(r.actual / scale) * 100}%"></span>${over ? `<i class="marker" data-style="left:calc(${(r.budget / scale) * 100}% - 1px)"></i>` : ""}</div>
         <span class="note">${over ? `<span class="status-over">▲ ${money(r.actual - r.budget)} over budget</span>` : `<span class="status-ok">✓</span> ${money(r.budget - r.actual)} left`}</span>
-      </div>`;
+      </div>`);
   };
 
   const scopeChips = `
@@ -606,7 +627,7 @@ function renderBudget() {
     <div class="card">
       <h2>Without a budget</h2>
       <p class="sub">${money(unbudgetedTotal)} this month</p>
-      <ul class="list-plain">${unbudgeted.map((r) => `<li><span>${esc(r.category || "Uncategorized")}</span><span class="num">${money(r.actual)}</span></li>`).join("")}</ul>
+      ${unbudgeted.map((r) => expandable(r.category, `<div class="cat-sum"><span>${esc(r.category || "Uncategorized")}${chev}</span><span class="num">${money(r.actual)}</span></div>`)).join("")}
     </div>`
     : "";
 
@@ -1594,6 +1615,18 @@ $("#month-picker").addEventListener("change", (e) => {
   if (state.txFilter === "review") state.txFilter = "all";
   render();
 });
+
+// Remember which budget rows are open, so editing a transaction keeps them open.
+document.addEventListener(
+  "toggle",
+  (e) => {
+    const key = e.target.dataset?.budgetRow;
+    if (!key) return;
+    if (e.target.open) state.openBudgetRows.add(key);
+    else state.openBudgetRows.delete(key);
+  },
+  true,
+);
 
 sheet().addEventListener("click", (e) => {
   if (e.target === sheet()) closeSheet(); // tap on the backdrop

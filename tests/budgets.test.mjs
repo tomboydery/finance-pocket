@@ -1,7 +1,7 @@
 // Per-account budgets (hand-checked values).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { budgetsForScope, hasAccountBudgets, monthlyBudgetComparison } from "../js/core.js";
+import { budgetsForScope, budgetTransactions, hasAccountBudgets, monthlyBudgetComparison } from "../js/core.js";
 
 test("without account budgets, every scope falls back sensibly", () => {
   const settings = { budgets: { Groceries: 3000 } };
@@ -38,4 +38,23 @@ test("an account's spending is compared with that account's budgets", () => {
   assert.deepEqual(common, [{ month: "2026-11", category: "Groceries", actual: 1500, budget: 4000, overUnder: 2500 }]);
   const all = monthlyBudgetComparison(rows, budgetsForScope(settings, "All"), "All").comparison;
   assert.deepEqual(all, [{ month: "2026-11", category: "Groceries", actual: 1900, budget: 5500, overUnder: 3600 }]);
+});
+
+test("a budget row's transactions add up to its total", () => {
+  const rows = [
+    { date: "2026-11-03", account: "Personal", category: "Clothing", type: "Expense", amount: -1200 },
+    { date: "2026-11-20", account: "Personal", category: "Clothing", type: "Expense", amount: -548 },
+    { date: "2026-11-22", account: "Personal", category: "Clothing", type: "Expense", amount: 200 }, // refund
+    { date: "2026-11-21", account: "Common", category: "Clothing", type: "Expense", amount: -999 }, // other account
+    { date: "2026-10-30", account: "Personal", category: "Clothing", type: "Expense", amount: -50 }, // other month
+    { date: "2026-11-25", account: "Personal", category: "Clothing", type: "Transfer", amount: -75 }, // not an expense
+  ];
+  const txs = budgetTransactions(rows, "2026-11", "Clothing", "Personal");
+  assert.deepEqual(txs.map((t) => t.date), ["2026-11-22", "2026-11-20", "2026-11-03"]);
+  // -1200 - 548 + 200 = -1548, the 1,548 kr. shown for the category
+  const total = Math.abs(txs.reduce((s, t) => s + t.amount, 0));
+  assert.equal(total, 1548);
+  const row = monthlyBudgetComparison(rows, {}, "Personal").comparison.find((r) => r.month === "2026-11");
+  assert.equal(row.actual, total);
+  assert.equal(budgetTransactions(rows, "2026-11", "Clothing", "All").length, 4);
 });
