@@ -22,7 +22,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 
 const state = {
   transactions: [],
@@ -269,6 +269,8 @@ function renderOverview() {
   const cats = expensesByCategory(monthRows);
   const allBudgets = budgetsForScope(state.settings, "All");
   const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, allBudgets[c.category] || 0)));
+  // The same transactions as the Spending tile, so each row lists exactly what makes up its total.
+  const spendingRows = cashflowTransactions(state.transactions, month).spending;
   const byCategory = cats.length
     ? `
     <div class="card">
@@ -277,12 +279,19 @@ function renderOverview() {
         .map((c) => {
           const budget = allBudgets[c.category] || 0;
           const over = budget > 0 && c.amount > budget;
+          const key = `overview|${month}|${c.category}`;
+          const txs = spendingRows.filter((r) => ((r.category || "").trim() || "Uncategorized") === c.category);
           return `
+          <details class="cat-tx" data-budget-row="${esc(key)}" ${state.openBudgetRows.has(key) ? "open" : ""}>
+          <summary>
           <div class="meter-row">
-            <span class="name">${esc(c.category)}</span><span class="amount num">${money(c.amount)}</span>
+            <span class="name">${esc(c.category)} <span class="muted small">${txs.length}</span><span class="chev" aria-hidden="true">›</span></span><span class="amount num">${money(c.amount)}</span>
             <div class="meter ${over ? "over" : ""}"><span data-style="width:${(c.amount / maxCat) * 100}%"></span>${budget ? `<i class="marker" data-style="left:calc(${(budget / maxCat) * 100}% - 1px)" title="Budget ${money(budget)}"></i>` : ""}</div>
             ${budget ? `<span class="note">${over ? `<span class="status-over">▲ ${money(c.amount - budget)} over</span>` : `${money(budget - c.amount)} left`} of ${money(budget)} budget</span>` : ""}
-          </div>`;
+          </div>
+          </summary>
+          <div class="tx-list">${txs.map((t) => txButton(t, `${dayLabel(t.date)} · ${t.account}`)).join("")}</div>
+          </details>`;
         })
         .join("")}
     </div>`
