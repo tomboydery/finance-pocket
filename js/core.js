@@ -224,6 +224,32 @@ export function autoTagBills(descriptions, bills) {
 }
 
 /** Expense categories a budget can be set for: seen in data or budgeted. */
+/**
+ * The monthly budgets that apply to a scope ("All" or an account name).
+ * Each account can have its own budgets (settings.accountBudgets). Once any
+ * account has budgets, "All" is the sum of the accounts' budgets per category;
+ * until then it is the single set in settings.budgets.
+ */
+export function budgetsForScope(settings, scope = "All") {
+  const perAccount = (settings && settings.accountBudgets) || {};
+  if (scope !== "All") return { ...(perAccount[scope] || {}) };
+  if (!hasAccountBudgets(settings)) return { ...((settings && settings.budgets) || {}) };
+  const total = {};
+  for (const budgets of Object.values(perAccount)) {
+    for (const [category, amount] of Object.entries(budgets || {})) {
+      const value = Number(amount) || 0;
+      if (value > 0) total[category] = Math.round(((total[category] || 0) + value) * 100) / 100;
+    }
+  }
+  return total;
+}
+
+/** Whether any account has budgets of its own. */
+export function hasAccountBudgets(settings) {
+  const perAccount = (settings && settings.accountBudgets) || {};
+  return Object.values(perAccount).some((b) => Object.values(b || {}).some((v) => Number(v) > 0));
+}
+
 export function budgetCategories(rows, budgets = {}) {
   const seen = new Set(Object.keys(budgets));
   for (const r of rows || []) {

@@ -8,6 +8,8 @@ import {
   monthlyBudgetComparison,
   calculateExpectedBillsByMonth,
   budgetCategories,
+  budgetsForScope,
+  hasAccountBudgets,
   suggestTransactionType,
 } from "./core.js";
 import { parseBankExport } from "./csv.js";
@@ -18,7 +20,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 
 const state = {
   transactions: [],
@@ -78,6 +80,7 @@ function allCategories() {
   set.add("Bills");
   for (const r of state.transactions) if (r.category) set.add(r.category);
   for (const c of Object.keys(state.settings.budgets || {})) set.add(c);
+  for (const b of Object.values(state.settings.accountBudgets || {})) for (const c of Object.keys(b || {})) set.add(c);
   return [...set].sort((a, b) => a.localeCompare(b));
 }
 
@@ -260,14 +263,15 @@ function renderOverview() {
 
   // Spending by category with the budget as a marker.
   const cats = expensesByCategory(monthRows);
-  const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, state.settings.budgets[c.category] || 0)));
+  const allBudgets = budgetsForScope(state.settings, "All");
+  const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, allBudgets[c.category] || 0)));
   const byCategory = cats.length
     ? `
     <div class="card">
       <h2>Spending by category</h2>
       ${cats
         .map((c) => {
-          const budget = state.settings.budgets[c.category] || 0;
+          const budget = allBudgets[c.category] || 0;
           const over = budget > 0 && c.amount > budget;
           return `
           <div class="meter-row">
@@ -533,9 +537,11 @@ function renderBudget() {
     root.innerHTML = emptyState();
     return;
   }
-  const budgets = state.settings.budgets || {};
-  const accounts = [...new Set(state.transactions.map((r) => r.account))].sort();
+  const accounts = budgetAccounts();
   if (state.budgetScope !== "All" && !accounts.includes(state.budgetScope)) state.budgetScope = "All";
+  const scope = state.budgetScope;
+  const perAccount = hasAccountBudgets(state.settings);
+  const budgets = budgetsForScope(state.settings, scope);
   const { comparison, byAccount } = monthlyBudgetComparison(state.transactions, budgets, state.budgetScope);
   const thisMonth = comparison.filter((c) => c.month === state.month);
 
@@ -574,14 +580,25 @@ function renderBudget() {
       <div class="kpi"><div class="label">Budgeted</div><div class="value">${money(totalBudget)}</div></div>
       <div class="kpi"><div class="label">Spent in budgets</div><div class="value ${spentBudgeted > totalBudget ? "neg" : ""}">${money(spentBudgeted)}</div><div class="delta">${spentBudgeted > totalBudget ? `▲ ${money(spentBudgeted - totalBudget)} over` : `${money(totalBudget - spentBudgeted)} left`}</div></div>
     </div>`
-    : `<div class="notice">No budgets yet. Set a monthly amount per category to track it here.</div>`;
+    : `<div class="notice">${scope === "All" ? "No budgets yet. Set a monthly amount per category to track it here." : `No budgets for ${esc(scope)} yet. Tap Edit budgets to set them.`}</div>`;
+
+  const budgetHint =
+    scope !== "All"
+      ? `Budgets for ${esc(scope)}: its expense-type transactions per category; refunds reduce the total.`
+      : perAccount
+        ? "Totals of each account's budgets. Choose an account above to change them."
+        : "Expense-type transactions per category; refunds reduce the total. Choose an account above to give it budgets of its own.";
+  const editButton =
+    scope === "All" && perAccount
+      ? ""
+      : `<button class="btn block" data-action="edit-budgets" data-style="margin-top:10px">Edit ${scope === "All" ? "" : `${esc(scope)} `}budgets</button>`;
 
   const budgetCard = `
     <div class="card">
       <h2>${esc(monthLabel(state.month))}</h2>
-      <p class="sub">Expense-type transactions per category; refunds reduce the total.</p>
+      <p class="sub">${budgetHint}</p>
       ${budgeted.map(meter).join("") || `<p class="muted">No budgeted categories.</p>`}
-      <button class="btn block" data-action="edit-budgets" data-style="margin-top:10px">Edit budgets</button>
+      ${editButton}
     </div>`;
 
   const unbudgetedCard = unbudgeted.length
@@ -613,19 +630,31 @@ function renderBudget() {
   root.innerHTML = scopeChips + summaryCard + budgetCard + unbudgetedCard + accountCard + billsCard;
 }
 
+/** Accounts to offer on the Budget tab: those in Settings and any with transactions. */
+function budgetAccounts() {
+  return [...new Set([...(state.settings.accounts || []), ...state.transactions.map((r) => r.account)])].filter(Boolean).sort();
+}
+
 function editBudgets() {
-  const budgets = state.settings.budgets || {};
-  const categories = budgetCategories(state.transactions, budgets);
+  const scope = state.budgetScope;
+  const budgets = budgetsForScope(state.settings, scope);
+  const shared = state.settings.budgets || {};
+  // The first account budgets replace the single all-accounts set; offer it as a starting point.
+  const offerCopy = scope !== "All" && !Object.keys(budgets).length && Object.keys(shared).length;
+  const categories = budgetCategories(state.transactions, offerCopy ? { ...shared, ...budgets } : budgets);
+  const firstSplit = scope !== "All" && !hasAccountBudgets(state.settings) && Object.keys(shared).length;
   openSheet(
     `
-    <h2>Monthly budgets</h2>
-    <p class="muted small">Amount in kr. per month. Leave empty for no budget.</p>
+    <h2>Monthly budgets${scope === "All" ? "" : ` · ${esc(scope)}`}</h2>
+    <p class="muted small">Amount in kr. per month${scope === "All" ? "" : ` for spending in ${esc(scope)}`}. Leave empty for no budget.</p>
+    ${firstSplit ? `<p class="small notice">After this, All accounts shows the total of each account's budgets, instead of your current budgets for all accounts.</p>` : ""}
+    ${offerCopy ? `<button class="btn block" type="button" id="budget-copy" data-style="margin-bottom:10px">Start from the all-accounts budgets</button>` : ""}
     <form id="budget-form">
       ${categories
         .map(
           (c, i) => `
         <label class="inline-input"><span>${esc(c)}</span>
-          <input type="number" inputmode="decimal" min="0" step="50" name="b${i}" data-cat="${esc(c)}" value="${budgets[c] ? budgets[c] : ""}" placeholder="–">
+          <input type="number" inputmode="decimal" min="0" step="any" name="b${i}" data-cat="${esc(c)}" value="${budgets[c] ? budgets[c] : ""}" placeholder="–">
         </label>`,
         )
         .join("")}
@@ -636,6 +665,9 @@ function editBudgets() {
     </form>`,
     (dlg) => {
       $("#budget-cancel", dlg).addEventListener("click", closeSheet);
+      $("#budget-copy", dlg)?.addEventListener("click", () => {
+        for (const input of dlg.querySelectorAll("input[data-cat]")) if (shared[input.dataset.cat]) input.value = shared[input.dataset.cat];
+      });
       $("#budget-form", dlg).addEventListener("submit", async (e) => {
         e.preventDefault();
         const next = {};
@@ -643,10 +675,14 @@ function editBudgets() {
           const value = Number(input.value);
           if (input.value !== "" && value > 0) next[input.dataset.cat] = value;
         }
-        await saveSettings({ budgets: next });
+        if (scope === "All") {
+          await saveSettings({ budgets: next });
+        } else {
+          await saveSettings({ accountBudgets: { ...(state.settings.accountBudgets || {}), [scope]: next } });
+        }
         closeSheet();
         render();
-        toast("Budgets saved");
+        toast(scope === "All" ? "Budgets saved" : `Budgets for ${scope} saved`);
       });
     },
   );

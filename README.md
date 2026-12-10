@@ -102,8 +102,10 @@ and a changed file is rejected. The password cannot be recovered.
 3. **Overview** shows the month's income, spending, net and savings rate, where
    the income went, spending per category and the change from the month before.
    Transfers between your own accounts are not counted as income or spending.
-4. **Budget** compares each category's spending with its monthly budget, per
-   account if you like, and forecasts fixed bills.
+4. **Budget** compares each category's spending with its monthly budget and
+   forecasts fixed bills. Each account can have budgets of its own: choose the
+   account (for example Common) and tap Edit budgets. All accounts then shows
+   the total of the accounts' budgets per category.
 5. **Home** projects your Totalkredit and BoligPrioritet loans month by month,
    shows your loan-to-value (LTV) today and the month it reaches 80%, with a
    choice of yearly home-price growth (flat by default). Add sales of similar
@@ -130,7 +132,10 @@ bank-export loader in `utils/categorizer.py`:
 - Spending: negative amounts outside the Transfer and Salary categories.
 - Savings rate: (income − spending) ÷ income.
 - Budget: per month, the net amount of "Expense"-type transactions in each
-  category (refunds reduce it), against that category's monthly budget.
+  category (refunds reduce it), against that category's monthly budget. For one
+  account, only its transactions and its own budgets count; for all accounts,
+  the budgets are the sum of each account's budgets (or the single set of
+  budgets, if no account has its own yet).
 - Transactions in an account named "Offset" get the type Savings.
 
 Known differences from the Python app, all in input handling:
