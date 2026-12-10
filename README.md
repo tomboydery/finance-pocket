@@ -1,0 +1,88 @@
+# Finance Pocket
+
+A phone-friendly, offline budget and transaction tracker. It is the
+"transactions and budget" part of the Finance-App Streamlit project, rebuilt as
+a small web app you can add to your home screen.
+
+## Privacy
+
+- **Your data stays on your device.** Bank files are read in the browser and
+  stored in the browser's own storage (IndexedDB) on that device. There is no
+  server, no account, no analytics.
+- **The page cannot send data anywhere.** Its Content Security Policy only allows
+  files from this site and blocks connections to any other address.
+- **No API keys.** Categories are suggested from keywords, offline.
+- **No personal details in the code.** Accounts, budgets and bills are entered in
+  the app and saved on the device. The examples and test data are fictional.
+- **Backups are yours to keep.** Settings → Export backup saves a JSON file with
+  everything. Clearing the browser's site data deletes the app's data, so export
+  a backup now and then and keep it somewhere private.
+
+## Install on a phone
+
+1. Open the app's address (the GitHub Pages link for this repository) in Safari
+   on iPhone or Chrome on Android.
+2. iPhone: Share → **Add to Home Screen**. Android: menu → **Install app** (or
+   **Add to Home screen**).
+3. Open it from the home screen. After the first visit it works offline.
+
+Data is per browser and per device: what you import on the phone is not on
+your laptop. Use Export backup / Restore backup to move it.
+
+## Using it
+
+1. **Import** a CSV export from your bank (Transactions → Import CSV) and pick
+   which account it came from. Semicolon, comma and tab separated files work,
+   with Danish headers (Dato, Tekst, Beløb, Saldo, Valuta) and number formats
+   (`-1.234,56`). Importing an overlapping export again only adds the new rows.
+2. **Review** the suggested categories: tap a transaction to change it (and
+   optionally every transaction with the same description), or accept all.
+3. **Overview** shows the month's income, spending, net and savings rate, where
+   the income went, spending per category and the change from the month before.
+   Transfers between your own accounts are not counted as income or spending.
+4. **Budget** compares each category's spending with its monthly budget, per
+   account if you like, and forecasts fixed bills.
+5. **Settings** holds accounts, fixed bills (or import them from Finance-App's
+   `personal_settings.json`; only the bills are read), theme, backup and delete.
+
+"Try example data" on the first screen loads fictional transactions; remove them
+from Settings.
+
+## How the numbers are calculated
+
+`js/core.js` is a port of `finance_core/budget.py` from Finance-App, and
+`js/csv.js` of the bank-export loader in `utils/categorizer.py`:
+
+- Income: positive amounts that are not transfers (category or type "Transfer").
+- Spending: negative amounts outside the Transfer and Salary categories.
+- Savings rate: (income − spending) ÷ income.
+- Budget: per month, the net amount of "Expense"-type transactions in each
+  category (refunds reduce it), against that category's monthly budget.
+- Transactions in an account named "Offset" get the type Savings.
+
+Known differences from the Python app, all in input handling:
+
+- An amount without a comma, like `12.50`, is read as 12.5; the Python loader
+  reads it as 1250. Danish formats are read the same way by both.
+- Rows whose date is written differently from the first row (`03.10.2026` after
+  `01-10-2026`) are kept; the Python loader drops them.
+
+## Development
+
+No build step and no dependencies: plain HTML, CSS and JavaScript modules.
+
+```sh
+npm test                 # node --test, needs Node 20+
+python3 -m http.server   # then open http://localhost:8000
+```
+
+`tests/parity.test.mjs` checks the JavaScript against results produced by the
+Python originals on synthetic data. Regenerate them after changing a
+calculation in Finance-App:
+
+```sh
+python tools/make_fixtures.py /path/to/Finance-App
+```
+
+When you change any file the app loads, bump `VERSION` in `sw.js` so installed
+copies pick up the update.

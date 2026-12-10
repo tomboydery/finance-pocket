@@ -1,0 +1,6710 @@
+{
+ "generatedBy": "tools/make_fixtures.py from Finance-App finance_core/budget.py and utils/categorizer.py",
+ "cases": [
+  {
+   "seed": 1,
+   "rows": [
+    {
+     "date": "2026-03-19",
+     "description": "Lidl",
+     "amount": 2285.28,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-26",
+     "description": "Mobile subscription",
+     "amount": -2233.83,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-23",
+     "description": "Overførsel til opsparing",
+     "amount": -575.76,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "NETTO 1234 KBH",
+     "amount": -27.97,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-14",
+     "description": "NETTO 1234 KBH",
+     "amount": -1097.53,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-12",
+     "description": "Electric company",
+     "amount": -1151.71,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-27",
+     "description": "Irma",
+     "amount": -1810.48,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-17",
+     "description": "Internet provider",
+     "amount": -2433.76,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "Føtex Food",
+     "amount": -1994.52,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-12",
+     "description": "Pharmacy",
+     "amount": -1273.52,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-12",
+     "description": "Salary Example Corp",
+     "amount": 28000.0,
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-05-23",
+     "description": "Bookshop",
+     "amount": -1258.09,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-18",
+     "description": "Electric company",
+     "amount": -2381.41,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Netto",
+     "amount": -2052.11,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-17",
+     "description": "Mobile subscription",
+     "amount": -1205.35,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-17",
+     "description": "Hardware store",
+     "amount": -1038.99,
+     "account": "Common",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-15",
+     "description": "NETTO 1234 KBH",
+     "amount": -1379.14,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-02",
+     "description": "Lidl",
+     "amount": -1135.23,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-08",
+     "description": "Parking app",
+     "amount": -465.6,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-09",
+     "description": "Gift",
+     "amount": -1622.27,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-16",
+     "description": "Cafe Nord",
+     "amount": -861.64,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-04",
+     "description": "DSB train",
+     "amount": -526.68,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-08",
+     "description": "NETTO 1234 KBH",
+     "amount": -1798.49,
+     "account": "Common",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-18",
+     "description": "Electric company",
+     "amount": -1293.92,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-13",
+     "description": "Spotify",
+     "amount": -151.67,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-10",
+     "description": "Lidl",
+     "amount": -2348.52,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "DSB train",
+     "amount": 2637.37,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-06",
+     "description": "Refund",
+     "amount": -870.59,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "Internet provider",
+     "amount": 2001.21,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-01-11",
+     "description": "Bookshop",
+     "amount": 610.55,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-11",
+     "description": "Unknown shop",
+     "amount": -245.53,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-27",
+     "description": "Salary Example Corp",
+     "amount": 28000.0,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-05",
+     "description": "Starbucks",
+     "amount": -536.36,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-12",
+     "description": "Cinema",
+     "amount": 713.22,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-05",
+     "description": "Irma",
+     "amount": 228.85,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-27",
+     "description": "Pizza Roma",
+     "amount": 1766.35,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-19",
+     "description": "Electric company",
+     "amount": 807.5,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-15",
+     "description": "Parking app",
+     "amount": -2070.28,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-03",
+     "description": "Hardware store",
+     "amount": -1975.75,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-06",
+     "description": "Cafe Nord",
+     "amount": -607.34,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    }
+   ],
+   "budgets": {
+    "Groceries": 3000.0,
+    "Dining": 600.0,
+    "Transport": 400.0,
+    "Shopping": 0.0,
+    "Pets": 250.0
+   },
+   "suggestions": [
+    {
+     "description": "Netto",
+     "category": "Groceries"
+    },
+    {
+     "description": "NETTO 1234 KBH",
+     "category": "Groceries"
+    },
+    {
+     "description": "Føtex Food",
+     "category": "Groceries"
+    },
+    {
+     "description": "Rema 1000",
+     "category": "Groceries"
+    },
+    {
+     "description": "Lidl",
+     "category": "Groceries"
+    },
+    {
+     "description": "Coop 365",
+     "category": "Groceries"
+    },
+    {
+     "description": "Irma",
+     "category": "Groceries"
+    },
+    {
+     "description": "Cafe Nord",
+     "category": "Dining"
+    },
+    {
+     "description": "Pizza Roma",
+     "category": "Dining"
+    },
+    {
+     "description": "Burger Bar",
+     "category": "Dining"
+    },
+    {
+     "description": "Starbucks",
+     "category": "Dining"
+    },
+    {
+     "description": "Restaurant Havn",
+     "category": "Dining"
+    },
+    {
+     "description": "Internet provider",
+     "category": "Utilities"
+    },
+    {
+     "description": "Mobile subscription",
+     "category": "Utilities"
+    },
+    {
+     "description": "Electric company",
+     "category": "Utilities"
+    },
+    {
+     "description": "Uber",
+     "category": "Transport"
+    },
+    {
+     "description": "DSB train",
+     "category": "Transport"
+    },
+    {
+     "description": "Parking app",
+     "category": "Transport"
+    },
+    {
+     "description": "Metro card",
+     "category": "Transport"
+    },
+    {
+     "description": "Netflix",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Spotify",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Cinema",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Concert tickets",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Pharmacy",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Dentist",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Bookshop",
+     "category": ""
+    },
+    {
+     "description": "Hardware store",
+     "category": ""
+    },
+    {
+     "description": "Unknown shop",
+     "category": ""
+    },
+    {
+     "description": "Overførsel til opsparing",
+     "category": "Transfer"
+    },
+    {
+     "description": "Transfer to common",
+     "category": "Transfer"
+    },
+    {
+     "description": "Forbrug på MasterCard",
+     "category": "Transfer"
+    },
+    {
+     "description": "Salary Example Corp",
+     "category": "Salary"
+    },
+    {
+     "description": "Refund",
+     "category": ""
+    },
+    {
+     "description": "Gift",
+     "category": ""
+    }
+   ],
+   "summary": [
+    {
+     "month": "2026-01",
+     "income": 610.55,
+     "expenses": 6274.43,
+     "net": -5663.88,
+     "savingsRate": -927.6684956187046
+    },
+    {
+     "month": "2026-02",
+     "income": 807.5,
+     "expenses": 2606.6400000000003,
+     "net": -1799.1400000000003,
+     "savingsRate": -222.80371517027868
+    },
+    {
+     "month": "2026-03",
+     "income": 4051.63,
+     "expenses": 4346.67,
+     "net": -295.03999999999996,
+     "savingsRate": -7.282007488344195
+    },
+    {
+     "month": "2026-04",
+     "income": 0.0,
+     "expenses": 5669.639999999999,
+     "net": -5669.639999999999,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-05",
+     "income": 713.22,
+     "expenses": 3385.6,
+     "net": -2672.38,
+     "savingsRate": -374.6922408233084
+    },
+    {
+     "month": "2026-06",
+     "income": 28000.0,
+     "expenses": 1407.1100000000001,
+     "net": 26592.89,
+     "savingsRate": 94.97460714285714
+    },
+    {
+     "month": "2026-07",
+     "income": 30637.37,
+     "expenses": 10373.85,
+     "net": 20263.519999999997,
+     "savingsRate": 66.13988080569578
+    },
+    {
+     "month": "2026-08",
+     "income": 228.85,
+     "expenses": 3784.34,
+     "net": -3555.4900000000002,
+     "savingsRate": -1553.6333843128687
+    }
+   ],
+   "sankey": {
+    "labels": [
+     "Income",
+     "Groceries",
+     "Utilities",
+     "Uncategorized",
+     "Healthcare",
+     "Other spending",
+     "Savings / Investments"
+    ],
+    "sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "targets": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "values": [
+     9807.59,
+     8719.95,
+     5738.41,
+     4706.27,
+     8876.06,
+     27200.839999999997
+    ]
+   },
+   "trends": [
+    {
+     "category": "Bills",
+     "latest": 1038.99,
+     "previous": 1798.49,
+     "pctChange": -42.22987061368148,
+     "trend": "Down"
+    },
+    {
+     "category": "Dining",
+     "latest": 861.64,
+     "previous": 607.34,
+     "pctChange": 41.87111008660716,
+     "trend": "Up"
+    },
+    {
+     "category": "Groceries",
+     "latest": 2052.11,
+     "previous": 1994.52,
+     "pctChange": 2.8874115075306412,
+     "trend": "Stable"
+    },
+    {
+     "category": "Healthcare",
+     "latest": 1810.48,
+     "previous": 2895.79,
+     "pctChange": -37.47889177046678,
+     "trend": "Down"
+    },
+    {
+     "category": "Transport",
+     "latest": 526.68,
+     "previous": 151.67,
+     "pctChange": 247.2539065075493,
+     "trend": "Up"
+    },
+    {
+     "category": "Utilities",
+     "latest": 4667.59,
+     "previous": 465.6,
+     "pctChange": 902.4892611683848,
+     "trend": "Up"
+    }
+   ],
+   "comparison": [
+    {
+     "month": "2026-01",
+     "category": "Bills",
+     "actual": 1798.49,
+     "budget": 0.0,
+     "overUnder": -1798.49
+    },
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 2348.52,
+     "budget": 3000.0,
+     "overUnder": 651.48
+    },
+    {
+     "month": "2026-01",
+     "category": "Shopping",
+     "actual": 1975.75,
+     "budget": 0.0,
+     "overUnder": -1975.75
+    },
+    {
+     "month": "2026-02",
+     "category": "",
+     "actual": 2070.28,
+     "budget": 0.0,
+     "overUnder": -2070.28
+    },
+    {
+     "month": "2026-02",
+     "category": "Dining",
+     "actual": 536.36,
+     "budget": 600.0,
+     "overUnder": 63.639999999999986
+    },
+    {
+     "month": "2026-03",
+     "category": "",
+     "actual": 245.53,
+     "budget": 0.0,
+     "overUnder": -245.53
+    },
+    {
+     "month": "2026-03",
+     "category": "Healthcare",
+     "actual": 2895.79,
+     "budget": 0.0,
+     "overUnder": -2895.79
+    },
+    {
+     "month": "2026-03",
+     "category": "Utilities",
+     "actual": 1205.35,
+     "budget": 0.0,
+     "overUnder": -1205.35
+    },
+    {
+     "month": "2026-04",
+     "category": "Bills",
+     "actual": 1038.99,
+     "budget": 0.0,
+     "overUnder": -1038.99
+    },
+    {
+     "month": "2026-04",
+     "category": "Utilities",
+     "actual": 2381.41,
+     "budget": 0.0,
+     "overUnder": -2381.41
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 1135.23,
+     "budget": 3000.0,
+     "overUnder": 1864.77
+    },
+    {
+     "month": "2026-05",
+     "category": "Utilities",
+     "actual": 465.6,
+     "budget": 0.0,
+     "overUnder": -465.6
+    },
+    {
+     "month": "2026-06",
+     "category": "Dining",
+     "actual": 1379.14,
+     "budget": 600.0,
+     "overUnder": -779.1400000000001
+    },
+    {
+     "month": "2026-06",
+     "category": "Groceries",
+     "actual": 27.97,
+     "budget": 3000.0,
+     "overUnder": 2972.03
+    },
+    {
+     "month": "2026-07",
+     "category": "Dining",
+     "actual": 607.34,
+     "budget": 600.0,
+     "overUnder": -7.340000000000032
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 1994.52,
+     "budget": 3000.0,
+     "overUnder": 1005.48
+    },
+    {
+     "month": "2026-07",
+     "category": "Healthcare",
+     "actual": 1810.48,
+     "budget": 0.0,
+     "overUnder": -1810.48
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 4667.59,
+     "budget": 0.0,
+     "overUnder": -4667.59
+    },
+    {
+     "month": "2026-08",
+     "category": "",
+     "actual": 870.59,
+     "budget": 0.0,
+     "overUnder": -870.59
+    },
+    {
+     "month": "2026-08",
+     "category": "Dining",
+     "actual": 861.64,
+     "budget": 600.0,
+     "overUnder": -261.64
+    },
+    {
+     "month": "2026-08",
+     "category": "Groceries",
+     "actual": 2052.11,
+     "budget": 3000.0,
+     "overUnder": 947.8899999999999
+    }
+   ],
+   "byAccount": [
+    {
+     "month": "2026-01",
+     "account": "Common",
+     "actual": 1798.49
+    },
+    {
+     "month": "2026-01",
+     "account": "Personal",
+     "actual": 4324.27
+    },
+    {
+     "month": "2026-02",
+     "account": "Personal",
+     "actual": 2606.6400000000003
+    },
+    {
+     "month": "2026-03",
+     "account": "Common",
+     "actual": 1205.35
+    },
+    {
+     "month": "2026-03",
+     "account": "Personal",
+     "actual": 3141.32
+    },
+    {
+     "month": "2026-04",
+     "account": "Common",
+     "actual": 3420.3999999999996
+    },
+    {
+     "month": "2026-05",
+     "account": "Personal",
+     "actual": 1600.83
+    },
+    {
+     "month": "2026-06",
+     "account": "Personal",
+     "actual": 1407.1100000000001
+    },
+    {
+     "month": "2026-07",
+     "account": "Common",
+     "actual": 5035.62
+    },
+    {
+     "month": "2026-07",
+     "account": "Personal",
+     "actual": 4044.31
+    },
+    {
+     "month": "2026-08",
+     "account": "Common",
+     "actual": 2052.11
+    },
+    {
+     "month": "2026-08",
+     "account": "Personal",
+     "actual": 1732.23
+    }
+   ],
+   "comparisonCommon": [
+    {
+     "month": "2026-01",
+     "category": "Bills",
+     "actual": 1798.49
+    },
+    {
+     "month": "2026-03",
+     "category": "Utilities",
+     "actual": 1205.35
+    },
+    {
+     "month": "2026-04",
+     "category": "Bills",
+     "actual": 1038.99
+    },
+    {
+     "month": "2026-04",
+     "category": "Utilities",
+     "actual": 2381.41
+    },
+    {
+     "month": "2026-07",
+     "category": "Dining",
+     "actual": 607.34
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 1994.52
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 2433.76
+    },
+    {
+     "month": "2026-08",
+     "category": "Groceries",
+     "actual": 2052.11
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "rows": [
+    {
+     "date": "2026-01-03",
+     "description": "Coop 365",
+     "amount": -1841.25,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-09",
+     "description": "Mobile subscription",
+     "amount": 2046.93,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-26",
+     "description": "Refund",
+     "amount": -1114.91,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-12",
+     "description": "Transfer to common",
+     "amount": -1061.91,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-03-18",
+     "description": "Restaurant Havn",
+     "amount": -445.92,
+     "account": "Personal",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-17",
+     "description": "Restaurant Havn",
+     "amount": -1837.33,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-26",
+     "description": "Concert tickets",
+     "amount": -2404.94,
+     "account": "Common",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-21",
+     "description": "Gift",
+     "amount": -2312.46,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-22",
+     "description": "Transfer to common",
+     "amount": -1816.08,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-16",
+     "description": "Electric company",
+     "amount": -2088.39,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-25",
+     "description": "Forbrug på MasterCard",
+     "amount": -1999.15,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-10",
+     "description": "Mobile subscription",
+     "amount": -2335.72,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-26",
+     "description": "Cinema",
+     "amount": 2447.03,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-02",
+     "description": "Rema 1000",
+     "amount": -1707.78,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-28",
+     "description": "Parking app",
+     "amount": -2359.23,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-12",
+     "description": "Pharmacy",
+     "amount": -63.49,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-02",
+     "description": "NETTO 1234 KBH",
+     "amount": -2034.32,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-13",
+     "description": "Føtex Food",
+     "amount": -95.49,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-10",
+     "description": "Cinema",
+     "amount": 1351.47,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-09",
+     "description": "Bookshop",
+     "amount": -1184.58,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-27",
+     "description": "Irma",
+     "amount": -2187.53,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-16",
+     "description": "Refund",
+     "amount": -2399.53,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-21",
+     "description": "NETTO 1234 KBH",
+     "amount": -355.72,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "Starbucks",
+     "amount": -582.98,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-08",
+     "description": "Electric company",
+     "amount": -630.7,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-09",
+     "description": "Unknown shop",
+     "amount": -17.04,
+     "account": "Common",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-04",
+     "description": "Refund",
+     "amount": 314.71,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-07",
+     "description": "NETTO 1234 KBH",
+     "amount": -1137.38,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-07",
+     "description": "Mobile subscription",
+     "amount": -1066.87,
+     "account": "Offset",
+     "category": "Shopping",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-14",
+     "description": "Gift",
+     "amount": -239.0,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "Gift",
+     "amount": -727.5,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-10",
+     "description": "NETTO 1234 KBH",
+     "amount": -267.02,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-26",
+     "description": "Overførsel til opsparing",
+     "amount": -1217.23,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-01",
+     "description": "Metro card",
+     "amount": -2338.5,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-04",
+     "description": "Pharmacy",
+     "amount": -353.46,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-04",
+     "description": "Cafe Nord",
+     "amount": -839.54,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-23",
+     "description": "Irma",
+     "amount": -1178.58,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-12",
+     "description": "Transfer to common",
+     "amount": -676.01,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-24",
+     "description": "Hardware store",
+     "amount": -745.43,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-18",
+     "description": "Unknown shop",
+     "amount": -2296.86,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-03",
+     "description": "Concert tickets",
+     "amount": -370.52,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-26",
+     "description": "Coop 365",
+     "amount": -1621.96,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-08",
+     "description": "Cinema",
+     "amount": -721.04,
+     "account": "Common",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-11",
+     "description": "Gift",
+     "amount": -646.86,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-23",
+     "description": "Uber",
+     "amount": -899.59,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-15",
+     "description": "Overførsel til opsparing",
+     "amount": 1789.54,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-03-13",
+     "description": "Refund",
+     "amount": -1015.26,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Forbrug på MasterCard",
+     "amount": -830.17,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-02-25",
+     "description": "Electric company",
+     "amount": -1009.8,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-11",
+     "description": "Transfer to common",
+     "amount": -2208.64,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-02-01",
+     "description": "Bookshop",
+     "amount": -1518.08,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-13",
+     "description": "Internet provider",
+     "amount": -1467.64,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-01",
+     "description": "Unknown shop",
+     "amount": -1417.41,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-25",
+     "description": "Lidl",
+     "amount": 1461.42,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-25",
+     "description": "Salary Example Corp",
+     "amount": 30000.0,
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-01",
+     "description": "Coop 365",
+     "amount": -438.38,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-09",
+     "description": "Pizza Roma",
+     "amount": -957.25,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-05",
+     "description": "Netto",
+     "amount": -2417.45,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "Overførsel til opsparing",
+     "amount": -774.53,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-23",
+     "description": "Netflix",
+     "amount": -786.13,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-17",
+     "description": "Coop 365",
+     "amount": -980.86,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-26",
+     "description": "Refund",
+     "amount": 132.5,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-17",
+     "description": "Parking app",
+     "amount": -284.36,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-28",
+     "description": "Pharmacy",
+     "amount": -198.08,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-16",
+     "description": "Overførsel til opsparing",
+     "amount": -338.98,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-09",
+     "description": "Spotify",
+     "amount": 721.15,
+     "account": "Personal",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-06",
+     "description": "Concert tickets",
+     "amount": -586.76,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-13",
+     "description": "Cinema",
+     "amount": -2315.19,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-24",
+     "description": "Bookshop",
+     "amount": -2339.25,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-18",
+     "description": "Lidl",
+     "amount": -1212.58,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-16",
+     "description": "Coop 365",
+     "amount": -950.64,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-12",
+     "description": "Starbucks",
+     "amount": 2636.43,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-01",
+     "description": "Spotify",
+     "amount": -1488.64,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-21",
+     "description": "Burger Bar",
+     "amount": -2315.81,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "DSB train",
+     "amount": -629.19,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-24",
+     "description": "Føtex Food",
+     "amount": -1621.7,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "Lidl",
+     "amount": -683.42,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-11",
+     "description": "Bookshop",
+     "amount": -983.8,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "Coop 365",
+     "amount": -1663.37,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-27",
+     "description": "Transfer to common",
+     "amount": -1314.29,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-19",
+     "description": "Pizza Roma",
+     "amount": -1700.92,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-13",
+     "description": "Netflix",
+     "amount": -27.07,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-06",
+     "description": "NETTO 1234 KBH",
+     "amount": -2458.44,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-02",
+     "description": "Forbrug på MasterCard",
+     "amount": 427.1,
+     "account": "Personal",
+     "category": "Bills",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-02",
+     "description": "Internet provider",
+     "amount": -2056.01,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-05",
+     "description": "Pharmacy",
+     "amount": 1625.0,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-26",
+     "description": "Rema 1000",
+     "amount": -950.93,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Gift",
+     "amount": -1690.18,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-21",
+     "description": "Mobile subscription",
+     "amount": -747.0,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-05",
+     "description": "Bookshop",
+     "amount": -2029.7,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Metro card",
+     "amount": -2467.28,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-01",
+     "description": "Internet provider",
+     "amount": -1451.56,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-24",
+     "description": "DSB train",
+     "amount": -1351.5,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-27",
+     "description": "Burger Bar",
+     "amount": -1724.14,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-21",
+     "description": "Restaurant Havn",
+     "amount": -2248.69,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-07",
+     "description": "Starbucks",
+     "amount": -696.97,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-14",
+     "description": "Hardware store",
+     "amount": -1141.12,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-21",
+     "description": "Parking app",
+     "amount": -836.39,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "Gift",
+     "amount": -506.89,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-26",
+     "description": "Overførsel til opsparing",
+     "amount": -960.23,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-19",
+     "description": "Forbrug på MasterCard",
+     "amount": -1176.02,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-03",
+     "description": "Starbucks",
+     "amount": -2151.14,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-22",
+     "description": "Netflix",
+     "amount": -2059.04,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "Rema 1000",
+     "amount": -1982.02,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-03",
+     "description": "Hardware store",
+     "amount": -50.55,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-07",
+     "description": "Burger Bar",
+     "amount": -942.38,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Coop 365",
+     "amount": -1972.22,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-28",
+     "description": "Electric company",
+     "amount": -2307.4,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-17",
+     "description": "Hardware store",
+     "amount": -1405.1,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-20",
+     "description": "Bookshop",
+     "amount": 1372.8,
+     "account": "Common",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-10",
+     "description": "Mobile subscription",
+     "amount": -1333.84,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-20",
+     "description": "Netto",
+     "amount": -1079.36,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-12",
+     "description": "Refund",
+     "amount": -1957.22,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-24",
+     "description": "Electric company",
+     "amount": 1440.82,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Income"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "Uber",
+     "amount": 443.12,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-22",
+     "description": "Pizza Roma",
+     "amount": -89.56,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-16",
+     "description": "Rema 1000",
+     "amount": -853.47,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-04",
+     "description": "Concert tickets",
+     "amount": -2351.62,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-17",
+     "description": "Burger Bar",
+     "amount": 1307.83,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-22",
+     "description": "Rema 1000",
+     "amount": 1625.55,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    }
+   ],
+   "budgets": {
+    "Groceries": 3000.0,
+    "Dining": 600.0,
+    "Transport": 400.0,
+    "Shopping": 0.0,
+    "Pets": 250.0
+   },
+   "suggestions": [
+    {
+     "description": "Netto",
+     "category": "Groceries"
+    },
+    {
+     "description": "NETTO 1234 KBH",
+     "category": "Groceries"
+    },
+    {
+     "description": "Føtex Food",
+     "category": "Groceries"
+    },
+    {
+     "description": "Rema 1000",
+     "category": "Groceries"
+    },
+    {
+     "description": "Lidl",
+     "category": "Groceries"
+    },
+    {
+     "description": "Coop 365",
+     "category": "Groceries"
+    },
+    {
+     "description": "Irma",
+     "category": "Groceries"
+    },
+    {
+     "description": "Cafe Nord",
+     "category": "Dining"
+    },
+    {
+     "description": "Pizza Roma",
+     "category": "Dining"
+    },
+    {
+     "description": "Burger Bar",
+     "category": "Dining"
+    },
+    {
+     "description": "Starbucks",
+     "category": "Dining"
+    },
+    {
+     "description": "Restaurant Havn",
+     "category": "Dining"
+    },
+    {
+     "description": "Internet provider",
+     "category": "Utilities"
+    },
+    {
+     "description": "Mobile subscription",
+     "category": "Utilities"
+    },
+    {
+     "description": "Electric company",
+     "category": "Utilities"
+    },
+    {
+     "description": "Uber",
+     "category": "Transport"
+    },
+    {
+     "description": "DSB train",
+     "category": "Transport"
+    },
+    {
+     "description": "Parking app",
+     "category": "Transport"
+    },
+    {
+     "description": "Metro card",
+     "category": "Transport"
+    },
+    {
+     "description": "Netflix",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Spotify",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Cinema",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Concert tickets",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Pharmacy",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Dentist",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Bookshop",
+     "category": ""
+    },
+    {
+     "description": "Hardware store",
+     "category": ""
+    },
+    {
+     "description": "Unknown shop",
+     "category": ""
+    },
+    {
+     "description": "Overførsel til opsparing",
+     "category": "Transfer"
+    },
+    {
+     "description": "Transfer to common",
+     "category": "Transfer"
+    },
+    {
+     "description": "Forbrug på MasterCard",
+     "category": "Transfer"
+    },
+    {
+     "description": "Salary Example Corp",
+     "category": "Salary"
+    },
+    {
+     "description": "Refund",
+     "category": ""
+    },
+    {
+     "description": "Gift",
+     "category": ""
+    }
+   ],
+   "summary": [
+    {
+     "month": "2026-01",
+     "income": 0.0,
+     "expenses": 10713.57,
+     "net": -10713.57,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-02",
+     "income": 36434.93,
+     "expenses": 17046.1,
+     "net": 19388.83,
+     "savingsRate": 53.21495059823088
+    },
+    {
+     "month": "2026-03",
+     "income": 1820.01,
+     "expenses": 12501.33,
+     "net": -10681.32,
+     "savingsRate": -586.8824896566503
+    },
+    {
+     "month": "2026-04",
+     "income": 2625.69,
+     "expenses": 10004.24,
+     "net": -7378.549999999999,
+     "savingsRate": -281.0137525755135
+    },
+    {
+     "month": "2026-05",
+     "income": 3354.76,
+     "expenses": 12775.41,
+     "net": -9420.65,
+     "savingsRate": -280.8144248768913
+    },
+    {
+     "month": "2026-06",
+     "income": 1625.55,
+     "expenses": 9608.76,
+     "net": -7983.21,
+     "savingsRate": -491.10824028790256
+    },
+    {
+     "month": "2026-07",
+     "income": 0.0,
+     "expenses": 21492.77,
+     "net": -21492.77,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-08",
+     "income": 1867.92,
+     "expenses": 15982.369999999999,
+     "net": -14114.449999999999,
+     "savingsRate": -755.6239025225918
+    }
+   ],
+   "sankey": {
+    "labels": [
+     "Income",
+     "Uncategorized",
+     "Groceries",
+     "Utilities",
+     "Shopping",
+     "Other spending"
+    ],
+    "sources": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "targets": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "values": [
+     24782.18,
+     22434.13,
+     18470.43,
+     16490.85,
+     27946.96
+    ]
+   },
+   "trends": [
+    {
+     "category": "Dining",
+     "latest": 1700.92,
+     "previous": 2271.54,
+     "pctChange": -25.120402898474158,
+     "trend": "Down"
+    },
+    {
+     "category": "Entertainment",
+     "latest": 786.13,
+     "previous": 3803.83,
+     "pctChange": -79.33319838163115,
+     "trend": "Down"
+    },
+    {
+     "category": "Groceries",
+     "latest": 1389.02,
+     "previous": 2451.4900000000002,
+     "pctChange": -43.3397647961036,
+     "trend": "Down"
+    },
+    {
+     "category": "Healthcare",
+     "latest": 198.08,
+     "previous": 1212.58,
+     "pctChange": -83.66458295535139,
+     "trend": "Down"
+    },
+    {
+     "category": "Shopping",
+     "latest": 1972.22,
+     "previous": 3466.4,
+     "pctChange": -43.10466189706901,
+     "trend": "Down"
+    },
+    {
+     "category": "Transport",
+     "latest": 899.59,
+     "previous": 1405.1,
+     "pctChange": -35.97679880435555,
+     "trend": "Down"
+    },
+    {
+     "category": "Utilities",
+     "latest": 6871.48,
+     "previous": 3669.5599999999995,
+     "pctChange": 87.25623780507746,
+     "trend": "Up"
+    }
+   ],
+   "comparison": [
+    {
+     "month": "2026-01",
+     "category": "Dining",
+     "actual": 63.49,
+     "budget": 600.0,
+     "overUnder": 536.51
+    },
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 1841.25,
+     "budget": 3000.0,
+     "overUnder": 1158.75
+    },
+    {
+     "month": "2026-01",
+     "category": "Shopping",
+     "actual": 1312.72,
+     "budget": 0.0,
+     "overUnder": -1312.72
+    },
+    {
+     "month": "2026-01",
+     "category": "Utilities",
+     "actual": 2034.32,
+     "budget": 0.0,
+     "overUnder": -2034.32
+    },
+    {
+     "month": "2026-02",
+     "category": "",
+     "actual": 5105.96,
+     "budget": 0.0,
+     "overUnder": -5105.96
+    },
+    {
+     "month": "2026-02",
+     "category": "Dining",
+     "actual": 89.56,
+     "budget": 600.0,
+     "overUnder": 510.44
+    },
+    {
+     "month": "2026-02",
+     "category": "Entertainment",
+     "actual": 1449.8799999999999,
+     "budget": 0.0,
+     "overUnder": -1449.8799999999999
+    },
+    {
+     "month": "2026-02",
+     "category": "Groceries",
+     "actual": 1707.78,
+     "budget": 3000.0,
+     "overUnder": 1292.22
+    },
+    {
+     "month": "2026-02",
+     "category": "Healthcare",
+     "actual": 27.07,
+     "budget": 0.0,
+     "overUnder": -27.07
+    },
+    {
+     "month": "2026-02",
+     "category": "Shopping",
+     "actual": 1467.64,
+     "budget": 0.0,
+     "overUnder": -1467.64
+    },
+    {
+     "month": "2026-02",
+     "category": "Transport",
+     "actual": 836.39,
+     "budget": 400.0,
+     "overUnder": -436.39
+    },
+    {
+     "month": "2026-02",
+     "category": "Utilities",
+     "actual": 1451.56,
+     "budget": 0.0,
+     "overUnder": -1451.56
+    },
+    {
+     "month": "2026-03",
+     "category": "",
+     "actual": 2432.67,
+     "budget": 0.0,
+     "overUnder": -2432.67
+    },
+    {
+     "month": "2026-03",
+     "category": "Bills",
+     "actual": 445.92,
+     "budget": 0.0,
+     "overUnder": -445.92
+    },
+    {
+     "month": "2026-03",
+     "category": "Dining",
+     "actual": 2831.67,
+     "budget": 600.0,
+     "overUnder": -2231.67
+    },
+    {
+     "month": "2026-03",
+     "category": "Groceries",
+     "actual": 4418.27,
+     "budget": 3000.0,
+     "overUnder": -1418.2700000000004
+    },
+    {
+     "month": "2026-03",
+     "category": "Shopping",
+     "actual": 1625.8,
+     "budget": 0.0,
+     "overUnder": -1625.8
+    },
+    {
+     "month": "2026-03",
+     "category": "Utilities",
+     "actual": 747.0,
+     "budget": 0.0,
+     "overUnder": -747.0
+    },
+    {
+     "month": "2026-04",
+     "category": "",
+     "actual": 2458.44,
+     "budget": 0.0,
+     "overUnder": -2458.44
+    },
+    {
+     "month": "2026-04",
+     "category": "Dining",
+     "actual": 353.46,
+     "budget": 600.0,
+     "overUnder": 246.54000000000002
+    },
+    {
+     "month": "2026-04",
+     "category": "Groceries",
+     "actual": 3603.7200000000003,
+     "budget": 3000.0,
+     "overUnder": -603.7200000000003
+    },
+    {
+     "month": "2026-04",
+     "category": "Transport",
+     "actual": 913.5500000000001,
+     "budget": 400.0,
+     "overUnder": -513.5500000000001
+    },
+    {
+     "month": "2026-05",
+     "category": "Dining",
+     "actual": 1536.51,
+     "budget": 600.0,
+     "overUnder": -936.51
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 2417.45,
+     "budget": 3000.0,
+     "overUnder": 582.5500000000002
+    },
+    {
+     "month": "2026-05",
+     "category": "Healthcare",
+     "actual": 1212.58,
+     "budget": 0.0,
+     "overUnder": -1212.58
+    },
+    {
+     "month": "2026-05",
+     "category": "Shopping",
+     "actual": 4458.54,
+     "budget": 0.0,
+     "overUnder": -4458.54
+    },
+    {
+     "month": "2026-06",
+     "category": "",
+     "actual": 727.5,
+     "budget": 0.0,
+     "overUnder": -727.5
+    },
+    {
+     "month": "2026-06",
+     "category": "Dining",
+     "actual": 1837.33,
+     "budget": 600.0,
+     "overUnder": -1237.33
+    },
+    {
+     "month": "2026-06",
+     "category": "Entertainment",
+     "actual": 586.76,
+     "budget": 0.0,
+     "overUnder": -586.76
+    },
+    {
+     "month": "2026-06",
+     "category": "Shopping",
+     "actual": 2187.53,
+     "budget": 0.0,
+     "overUnder": -2187.53
+    },
+    {
+     "month": "2026-07",
+     "category": "",
+     "actual": 2029.7,
+     "budget": 0.0,
+     "overUnder": -2029.7
+    },
+    {
+     "month": "2026-07",
+     "category": "Dining",
+     "actual": 2271.54,
+     "budget": 600.0,
+     "overUnder": -1671.54
+    },
+    {
+     "month": "2026-07",
+     "category": "Entertainment",
+     "actual": 3803.83,
+     "budget": 0.0,
+     "overUnder": -3803.83
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 1114.91,
+     "budget": 3000.0,
+     "overUnder": 1885.09
+    },
+    {
+     "month": "2026-07",
+     "category": "Healthcare",
+     "actual": 198.08,
+     "budget": 0.0,
+     "overUnder": -198.08
+    },
+    {
+     "month": "2026-07",
+     "category": "Shopping",
+     "actual": 2399.53,
+     "budget": 0.0,
+     "overUnder": -2399.53
+    },
+    {
+     "month": "2026-07",
+     "category": "Transport",
+     "actual": 1405.1,
+     "budget": 400.0,
+     "overUnder": -1005.0999999999999
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 3669.5599999999995,
+     "budget": 0.0,
+     "overUnder": -3669.5599999999995
+    },
+    {
+     "month": "2026-08",
+     "category": "",
+     "actual": 2363.01,
+     "budget": 0.0,
+     "overUnder": -2363.01
+    },
+    {
+     "month": "2026-08",
+     "category": "Dining",
+     "actual": 1700.92,
+     "budget": 600.0,
+     "overUnder": -1100.92
+    },
+    {
+     "month": "2026-08",
+     "category": "Entertainment",
+     "actual": 786.13,
+     "budget": 0.0,
+     "overUnder": -786.13
+    },
+    {
+     "month": "2026-08",
+     "category": "Groceries",
+     "actual": 950.64,
+     "budget": 3000.0,
+     "overUnder": 2049.36
+    },
+    {
+     "month": "2026-08",
+     "category": "Shopping",
+     "actual": 1972.22,
+     "budget": 0.0,
+     "overUnder": -1972.22
+    },
+    {
+     "month": "2026-08",
+     "category": "Transport",
+     "actual": 899.59,
+     "budget": 400.0,
+     "overUnder": -499.59000000000003
+    },
+    {
+     "month": "2026-08",
+     "category": "Utilities",
+     "actual": 4404.2,
+     "budget": 0.0,
+     "overUnder": -4404.2
+    }
+   ],
+   "byAccount": [
+    {
+     "month": "2026-01",
+     "account": "Common",
+     "actual": 3875.5699999999997
+    },
+    {
+     "month": "2026-01",
+     "account": "Personal",
+     "actual": 1376.21
+    },
+    {
+     "month": "2026-02",
+     "account": "Common",
+     "actual": 5249.27
+    },
+    {
+     "month": "2026-02",
+     "account": "Personal",
+     "actual": 6886.57
+    },
+    {
+     "month": "2026-03",
+     "account": "Common",
+     "actual": 2100.83
+    },
+    {
+     "month": "2026-03",
+     "account": "Personal",
+     "actual": 10400.5
+    },
+    {
+     "month": "2026-04",
+     "account": "Common",
+     "actual": 3957.1800000000003
+    },
+    {
+     "month": "2026-04",
+     "account": "Personal",
+     "actual": 3371.9900000000002
+    },
+    {
+     "month": "2026-05",
+     "account": "Common",
+     "actual": 6478.139999999999
+    },
+    {
+     "month": "2026-05",
+     "account": "Personal",
+     "actual": 3146.94
+    },
+    {
+     "month": "2026-06",
+     "account": "Common",
+     "actual": 1837.33
+    },
+    {
+     "month": "2026-06",
+     "account": "Personal",
+     "actual": 3501.79
+    },
+    {
+     "month": "2026-07",
+     "account": "Common",
+     "actual": 10195.05
+    },
+    {
+     "month": "2026-07",
+     "account": "Personal",
+     "actual": 6697.2
+    },
+    {
+     "month": "2026-08",
+     "account": "Common",
+     "actual": 7326.5599999999995
+    },
+    {
+     "month": "2026-08",
+     "account": "Personal",
+     "actual": 5750.15
+    }
+   ],
+   "comparisonCommon": [
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 1841.25
+    },
+    {
+     "month": "2026-01",
+     "category": "Utilities",
+     "actual": 2034.32
+    },
+    {
+     "month": "2026-02",
+     "category": "",
+     "actual": 1957.22
+    },
+    {
+     "month": "2026-02",
+     "category": "Dining",
+     "actual": 89.56
+    },
+    {
+     "month": "2026-02",
+     "category": "Groceries",
+     "actual": 1707.78
+    },
+    {
+     "month": "2026-02",
+     "category": "Healthcare",
+     "actual": 27.07
+    },
+    {
+     "month": "2026-02",
+     "category": "Shopping",
+     "actual": 1467.64
+    },
+    {
+     "month": "2026-03",
+     "category": "",
+     "actual": 1417.41
+    },
+    {
+     "month": "2026-03",
+     "category": "Shopping",
+     "actual": 683.42
+    },
+    {
+     "month": "2026-04",
+     "category": "Dining",
+     "actual": 353.46
+    },
+    {
+     "month": "2026-04",
+     "category": "Groceries",
+     "actual": 3603.7200000000003
+    },
+    {
+     "month": "2026-05",
+     "category": "Dining",
+     "actual": 696.97
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 2417.45
+    },
+    {
+     "month": "2026-05",
+     "category": "Healthcare",
+     "actual": 1212.58
+    },
+    {
+     "month": "2026-05",
+     "category": "Shopping",
+     "actual": 2151.14
+    },
+    {
+     "month": "2026-06",
+     "category": "Dining",
+     "actual": 1837.33
+    },
+    {
+     "month": "2026-07",
+     "category": "",
+     "actual": 2029.7
+    },
+    {
+     "month": "2026-07",
+     "category": "Entertainment",
+     "actual": 2315.19
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 1114.91
+    },
+    {
+     "month": "2026-07",
+     "category": "Shopping",
+     "actual": 2399.53
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 2335.72
+    },
+    {
+     "month": "2026-08",
+     "category": "",
+     "actual": 50.55
+    },
+    {
+     "month": "2026-08",
+     "category": "Shopping",
+     "actual": 1972.22
+    },
+    {
+     "month": "2026-08",
+     "category": "Transport",
+     "actual": 899.59
+    },
+    {
+     "month": "2026-08",
+     "category": "Utilities",
+     "actual": 4404.2
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "rows": [
+    {
+     "date": "2026-04-19",
+     "description": "Pizza Roma",
+     "amount": -1187.76,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-27",
+     "description": "Forbrug på MasterCard",
+     "amount": -483.4,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-13",
+     "description": "Burger Bar",
+     "amount": -2170.77,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-22",
+     "description": "Lidl",
+     "amount": -1479.79,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-16",
+     "description": "Dentist",
+     "amount": -1070.2,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-05",
+     "description": "Pharmacy",
+     "amount": 1489.7,
+     "account": "Personal",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-25",
+     "description": "Netflix",
+     "amount": -967.74,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-19",
+     "description": "Electric company",
+     "amount": -2322.72,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-23",
+     "description": "Spotify",
+     "amount": -1424.92,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-21",
+     "description": "Parking app",
+     "amount": -1207.59,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-03",
+     "description": "Concert tickets",
+     "amount": -381.16,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-02",
+     "description": "Føtex Food",
+     "amount": -830.73,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-17",
+     "description": "Uber",
+     "amount": -197.04,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-07",
+     "description": "Hardware store",
+     "amount": -394.72,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-12",
+     "description": "Pizza Roma",
+     "amount": -2175.38,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-20",
+     "description": "Refund",
+     "amount": -1802.18,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-09",
+     "description": "Gift",
+     "amount": -33.59,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "Dentist",
+     "amount": -337.5,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-15",
+     "description": "Concert tickets",
+     "amount": -1524.12,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-01-19",
+     "description": "Rema 1000",
+     "amount": 1113.8,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-19",
+     "description": "Spotify",
+     "amount": -785.11,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-10",
+     "description": "Dentist",
+     "amount": -72.17,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-10",
+     "description": "Refund",
+     "amount": -677.1,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-21",
+     "description": "Irma",
+     "amount": -2373.13,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-15",
+     "description": "Starbucks",
+     "amount": -1627.33,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Electric company",
+     "amount": 2873.17,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-28",
+     "description": "Parking app",
+     "amount": -1606.63,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-19",
+     "description": "Pizza Roma",
+     "amount": -1985.69,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-10",
+     "description": "Hardware store",
+     "amount": -2301.93,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-27",
+     "description": "Refund",
+     "amount": -2464.47,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-24",
+     "description": "Transfer to common",
+     "amount": -2408.6,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-28",
+     "description": "Lidl",
+     "amount": -304.39,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-14",
+     "description": "Rema 1000",
+     "amount": -306.43,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-22",
+     "description": "NETTO 1234 KBH",
+     "amount": -137.85,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-11",
+     "description": "Pizza Roma",
+     "amount": -1354.75,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-12",
+     "description": "Electric company",
+     "amount": -2219.66,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-26",
+     "description": "Pizza Roma",
+     "amount": -1429.38,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-08",
+     "description": "Parking app",
+     "amount": -1060.35,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-28",
+     "description": "Rema 1000",
+     "amount": 159.0,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-28",
+     "description": "Coop 365",
+     "amount": -793.16,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-21",
+     "description": "Dentist",
+     "amount": -666.0,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-04",
+     "description": "Pizza Roma",
+     "amount": 2171.89,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-02",
+     "description": "Pharmacy",
+     "amount": -1957.64,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-20",
+     "description": "Unknown shop",
+     "amount": -1242.9,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Hardware store",
+     "amount": 663.76,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-26",
+     "description": "Unknown shop",
+     "amount": -2199.77,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "DSB train",
+     "amount": -312.25,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-22",
+     "description": "Irma",
+     "amount": -1332.27,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-16",
+     "description": "Burger Bar",
+     "amount": -115.56,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-06",
+     "description": "NETTO 1234 KBH",
+     "amount": -307.6,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-27",
+     "description": "Metro card",
+     "amount": -226.52,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-04",
+     "description": "Irma",
+     "amount": 979.5,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-08",
+     "description": "Restaurant Havn",
+     "amount": -1541.87,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-09",
+     "description": "Pharmacy",
+     "amount": -878.96,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-13",
+     "description": "Refund",
+     "amount": -1035.01,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-14",
+     "description": "Gift",
+     "amount": -1609.17,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "Irma",
+     "amount": -2291.95,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-19",
+     "description": "Restaurant Havn",
+     "amount": -501.95,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-08",
+     "description": "Metro card",
+     "amount": -1035.94,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-07",
+     "description": "Netflix",
+     "amount": -2011.22,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-08",
+     "description": "Spotify",
+     "amount": -363.31,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-23",
+     "description": "Mobile subscription",
+     "amount": -2254.88,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-16",
+     "description": "Lidl",
+     "amount": -2205.22,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-21",
+     "description": "Lidl",
+     "amount": -609.02,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "Føtex Food",
+     "amount": -117.33,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-04",
+     "description": "Coop 365",
+     "amount": -732.95,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "NETTO 1234 KBH",
+     "amount": -952.29,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-13",
+     "description": "Pizza Roma",
+     "amount": -2208.96,
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-15",
+     "description": "Gift",
+     "amount": 2824.45,
+     "account": "Common",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-25",
+     "description": "Overførsel til opsparing",
+     "amount": -1676.57,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-04",
+     "description": "Cinema",
+     "amount": -1316.57,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-02",
+     "description": "Metro card",
+     "amount": -1856.95,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "Pharmacy",
+     "amount": -275.0,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-21",
+     "description": "Hardware store",
+     "amount": -471.32,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-23",
+     "description": "Lidl",
+     "amount": -1887.43,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-12",
+     "description": "Irma",
+     "amount": -138.41,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-08",
+     "description": "Refund",
+     "amount": -2362.88,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-12",
+     "description": "Salary Example Corp",
+     "amount": 28000.0,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-19",
+     "description": "Cafe Nord",
+     "amount": -1419.89,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-27",
+     "description": "Pizza Roma",
+     "amount": -2149.51,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-19",
+     "description": "Restaurant Havn",
+     "amount": -927.15,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-27",
+     "description": "Dentist",
+     "amount": -1459.73,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-28",
+     "description": "Forbrug på MasterCard",
+     "amount": -1818.45,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-16",
+     "description": "Restaurant Havn",
+     "amount": -501.27,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-02",
+     "description": "Refund",
+     "amount": -283.38,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-05",
+     "description": "Transfer to common",
+     "amount": -131.26,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-17",
+     "description": "Lidl",
+     "amount": -2324.91,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-03",
+     "description": "Føtex Food",
+     "amount": 2982.47,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-03",
+     "description": "Internet provider",
+     "amount": -556.12,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-03",
+     "description": "Internet provider",
+     "amount": -1245.36,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-07",
+     "description": "Salary Example Corp",
+     "amount": 28000.0,
+     "account": "Common",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-15",
+     "description": "Restaurant Havn",
+     "amount": -1800.63,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-15",
+     "description": "Gift",
+     "amount": -563.5,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-26",
+     "description": "Pharmacy",
+     "amount": -1336.88,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-19",
+     "description": "Bookshop",
+     "amount": -73.57,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-16",
+     "description": "Restaurant Havn",
+     "amount": -1010.75,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-08",
+     "description": "Bookshop",
+     "amount": -71.52,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-08",
+     "description": "Irma",
+     "amount": -416.07,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-04",
+     "description": "Rema 1000",
+     "amount": -2453.31,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-16",
+     "description": "Uber",
+     "amount": -2037.6,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-11",
+     "description": "Coop 365",
+     "amount": -2423.32,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-04",
+     "description": "NETTO 1234 KBH",
+     "amount": 519.3,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-21",
+     "description": "Refund",
+     "amount": -2434.75,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-12",
+     "description": "Føtex Food",
+     "amount": -1519.3,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-10",
+     "description": "Restaurant Havn",
+     "amount": 1175.69,
+     "account": "Common",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-06",
+     "description": "Dentist",
+     "amount": -463.9,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-08",
+     "description": "Overførsel til opsparing",
+     "amount": -677.3,
+     "account": "Offset",
+     "category": "Shopping",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-16",
+     "description": "Føtex Food",
+     "amount": -1880.4,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-25",
+     "description": "Irma",
+     "amount": -2109.92,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-15",
+     "description": "Transfer to common",
+     "amount": -2492.37,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-26",
+     "description": "Irma",
+     "amount": -279.78,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-08",
+     "description": "Rema 1000",
+     "amount": -362.02,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-08",
+     "description": "Metro card",
+     "amount": -1408.31,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-26",
+     "description": "Internet provider",
+     "amount": -202.42,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-20",
+     "description": "NETTO 1234 KBH",
+     "amount": -2233.74,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-08",
+     "description": "Irma",
+     "amount": -1672.93,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-20",
+     "description": "Overførsel til opsparing",
+     "amount": -2362.96,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-07",
+     "description": "Cafe Nord",
+     "amount": 904.85,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-12",
+     "description": "Internet provider",
+     "amount": -2310.21,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-14",
+     "description": "Lidl",
+     "amount": -628.46,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-11",
+     "description": "Uber",
+     "amount": -631.1,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-28",
+     "description": "Transfer to common",
+     "amount": -1049.76,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-16",
+     "description": "Hardware store",
+     "amount": -2301.16,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-04",
+     "description": "NETTO 1234 KBH",
+     "amount": -1261.29,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-01-07",
+     "description": "Mobile subscription",
+     "amount": -98.87,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-24",
+     "description": "Metro card",
+     "amount": 905.01,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-07",
+     "description": "Burger Bar",
+     "amount": -1752.56,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-06",
+     "description": "Unknown shop",
+     "amount": -1187.88,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-12",
+     "description": "Metro card",
+     "amount": 1126.73,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Income"
+    },
+    {
+     "date": "2026-05-24",
+     "description": "Uber",
+     "amount": 403.12,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-06",
+     "description": "Rema 1000",
+     "amount": -1926.14,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "Føtex Food",
+     "amount": -37.9,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-27",
+     "description": "Rema 1000",
+     "amount": -239.07,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-14",
+     "description": "DSB train",
+     "amount": 1294.39,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-25",
+     "description": "Uber",
+     "amount": -2104.25,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "Pizza Roma",
+     "amount": 145.63,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-27",
+     "description": "Transfer to common",
+     "amount": -1887.86,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-12",
+     "description": "Gift",
+     "amount": -461.46,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-14",
+     "description": "Concert tickets",
+     "amount": -2008.35,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-19",
+     "description": "Spotify",
+     "amount": -1032.63,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-19",
+     "description": "Parking app",
+     "amount": -1496.33,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-26",
+     "description": "Parking app",
+     "amount": -194.24,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-07",
+     "description": "Netflix",
+     "amount": -961.34,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-02",
+     "description": "Parking app",
+     "amount": -2359.79,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-05-02",
+     "description": "Pizza Roma",
+     "amount": -2450.53,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-24",
+     "description": "Coop 365",
+     "amount": -1858.83,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-10",
+     "description": "Lidl",
+     "amount": -1209.69,
+     "account": "Common",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-06",
+     "description": "Uber",
+     "amount": -364.82,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-23",
+     "description": "Transfer to common",
+     "amount": -26.28,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-03-25",
+     "description": "Restaurant Havn",
+     "amount": -2057.62,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-17",
+     "description": "Burger Bar",
+     "amount": -1948.06,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-01",
+     "description": "Parking app",
+     "amount": -367.41,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-07",
+     "description": "Netto",
+     "amount": -2449.91,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-04",
+     "description": "Spotify",
+     "amount": 1042.66,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-19",
+     "description": "Hardware store",
+     "amount": -766.86,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-07",
+     "description": "Metro card",
+     "amount": -452.75,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-11",
+     "description": "Parking app",
+     "amount": -1510.95,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-04",
+     "description": "Netto",
+     "amount": -1986.05,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-17",
+     "description": "Parking app",
+     "amount": -1454.33,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "Transfer to common",
+     "amount": -1593.62,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-06-28",
+     "description": "Cinema",
+     "amount": -747.5,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-24",
+     "description": "Cinema",
+     "amount": -709.57,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-05",
+     "description": "Forbrug på MasterCard",
+     "amount": -2187.88,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-20",
+     "description": "Rema 1000",
+     "amount": -1376.91,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-02",
+     "description": "Uber",
+     "amount": -2453.27,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-02",
+     "description": "Salary Example Corp",
+     "amount": 30000.0,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Pharmacy",
+     "amount": -1265.8,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-21",
+     "description": "Irma",
+     "amount": -811.8,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-05",
+     "description": "Coop 365",
+     "amount": -711.03,
+     "account": "Personal",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "Overførsel til opsparing",
+     "amount": -1804.1,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-15",
+     "description": "Cinema",
+     "amount": -1276.16,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-16",
+     "description": "Pizza Roma",
+     "amount": -478.83,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-14",
+     "description": "NETTO 1234 KBH",
+     "amount": -1228.09,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Pizza Roma",
+     "amount": -1591.28,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-14",
+     "description": "Metro card",
+     "amount": -1865.41,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-15",
+     "description": "Spotify",
+     "amount": -814.32,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-27",
+     "description": "Cinema",
+     "amount": -1459.23,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-21",
+     "description": "Bookshop",
+     "amount": 1558.92,
+     "account": "Personal",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-04-19",
+     "description": "Coop 365",
+     "amount": -1174.6,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-10",
+     "description": "Concert tickets",
+     "amount": -1323.31,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-19",
+     "description": "Pizza Roma",
+     "amount": -1551.81,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-15",
+     "description": "Rema 1000",
+     "amount": -783.66,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-27",
+     "description": "Irma",
+     "amount": 2741.6,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "Restaurant Havn",
+     "amount": -621.01,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-08",
+     "description": "Bookshop",
+     "amount": -448.19,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-23",
+     "description": "Cinema",
+     "amount": 669.04,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-08",
+     "description": "Forbrug på MasterCard",
+     "amount": -2027.95,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-04-06",
+     "description": "Gift",
+     "amount": -1064.22,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-12",
+     "description": "Rema 1000",
+     "amount": -2149.78,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-09",
+     "description": "Gift",
+     "amount": -558.6,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-12",
+     "description": "Bookshop",
+     "amount": -450.91,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-28",
+     "description": "Burger Bar",
+     "amount": -875.8,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-21",
+     "description": "Burger Bar",
+     "amount": -109.43,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-20",
+     "description": "Coop 365",
+     "amount": -1383.7,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-18",
+     "description": "Spotify",
+     "amount": -1871.38,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-22",
+     "description": "Concert tickets",
+     "amount": -1420.09,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Cafe Nord",
+     "amount": -802.59,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-18",
+     "description": "Bookshop",
+     "amount": -1023.64,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-24",
+     "description": "Rema 1000",
+     "amount": -507.85,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-04",
+     "description": "Irma",
+     "amount": -2308.35,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-13",
+     "description": "Parking app",
+     "amount": -1711.97,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-07",
+     "description": "Cafe Nord",
+     "amount": -372.94,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-09",
+     "description": "Refund",
+     "amount": -621.16,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-04",
+     "description": "Irma",
+     "amount": -213.09,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-04",
+     "description": "Spotify",
+     "amount": -1669.61,
+     "account": "Personal",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-12",
+     "description": "Overførsel til opsparing",
+     "amount": -1416.53,
+     "account": "Offset",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-09",
+     "description": "Metro card",
+     "amount": -2253.0,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-14",
+     "description": "Netto",
+     "amount": -332.14,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-28",
+     "description": "Pharmacy",
+     "amount": 1674.37,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-07",
+     "description": "Cafe Nord",
+     "amount": -2388.32,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-05-05",
+     "description": "Cafe Nord",
+     "amount": -2038.41,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-05",
+     "description": "Coop 365",
+     "amount": 2044.96,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Transfer to common",
+     "amount": -1529.81,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-10",
+     "description": "Hardware store",
+     "amount": 1016.37,
+     "account": "Personal",
+     "category": "",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-04",
+     "description": "Føtex Food",
+     "amount": -2014.52,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-21",
+     "description": "Electric company",
+     "amount": -2001.51,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-14",
+     "description": "Bookshop",
+     "amount": -2453.04,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-10",
+     "description": "Irma",
+     "amount": -1473.15,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-05-21",
+     "description": "Dentist",
+     "amount": -526.77,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-26",
+     "description": "Lidl",
+     "amount": -1252.76,
+     "account": "Personal",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-15",
+     "description": "Gift",
+     "amount": -1307.14,
+     "account": "Personal",
+     "category": "Bills",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-04",
+     "description": "Lidl",
+     "amount": 2409.34,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Income"
+    },
+    {
+     "date": "2026-07-01",
+     "description": "Netto",
+     "amount": -16.75,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-01",
+     "description": "Rema 1000",
+     "amount": -765.29,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-25",
+     "description": "Netflix",
+     "amount": -1410.19,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-04",
+     "description": "Internet provider",
+     "amount": 2236.97,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Income"
+    },
+    {
+     "date": "2026-03-21",
+     "description": "Starbucks",
+     "amount": -755.83,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-16",
+     "description": "Lidl",
+     "amount": -2315.77,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-18",
+     "description": "Bookshop",
+     "amount": -1506.08,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-24",
+     "description": "DSB train",
+     "amount": -517.93,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-14",
+     "description": "Forbrug på MasterCard",
+     "amount": -1501.99,
+     "account": "Personal",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-01-20",
+     "description": "Bookshop",
+     "amount": -801.4,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Unknown shop",
+     "amount": -853.72,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-01-12",
+     "description": "Bookshop",
+     "amount": -981.6,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-03-08",
+     "description": "Internet provider",
+     "amount": 1245.76,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-16",
+     "description": "Forbrug på MasterCard",
+     "amount": -1398.55,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-13",
+     "description": "Rema 1000",
+     "amount": -407.94,
+     "account": "Offset",
+     "category": "Shopping",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-27",
+     "description": "Pizza Roma",
+     "amount": -2249.01,
+     "account": "Common",
+     "category": "Shopping",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-10",
+     "description": "Pizza Roma",
+     "amount": -367.26,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-16",
+     "description": "Spotify",
+     "amount": -2320.83,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-11",
+     "description": "Dentist",
+     "amount": -708.34,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-04-28",
+     "description": "Electric company",
+     "amount": -2253.32,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-27",
+     "description": "Mobile subscription",
+     "amount": -9.15,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-05",
+     "description": "Parking app",
+     "amount": 758.54,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-07",
+     "description": "Internet provider",
+     "amount": -295.68,
+     "account": "Offset",
+     "category": "Utilities",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-18",
+     "description": "Bookshop",
+     "amount": -2071.22,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-07",
+     "description": "Netflix",
+     "amount": -271.23,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-23",
+     "description": "Concert tickets",
+     "amount": -598.6,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-01",
+     "description": "Restaurant Havn",
+     "amount": -428.13,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-20",
+     "description": "Lidl",
+     "amount": -1392.25,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-08-25",
+     "description": "Starbucks",
+     "amount": 2350.62,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Income"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Dentist",
+     "amount": -1154.71,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-24",
+     "description": "Netto",
+     "amount": -1413.08,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-16",
+     "description": "Lidl",
+     "amount": -588.06,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-06",
+     "description": "DSB train",
+     "amount": 1626.63,
+     "account": "Common",
+     "category": "Transport",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "Rema 1000",
+     "amount": -1603.79,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-24",
+     "description": "Salary Example Corp",
+     "amount": 30000.0,
+     "account": "Personal",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-02-04",
+     "description": "Coop 365",
+     "amount": 2492.68,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-01",
+     "description": "Mobile subscription",
+     "amount": -98.95,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-11",
+     "description": "Overførsel til opsparing",
+     "amount": -762.84,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-23",
+     "description": "Netto",
+     "amount": -1090.41,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-15",
+     "description": "Gift",
+     "amount": -1181.89,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-28",
+     "description": "Metro card",
+     "amount": -416.57,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-26",
+     "description": "Dentist",
+     "amount": -1747.81,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-25",
+     "description": "Starbucks",
+     "amount": -464.61,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-20",
+     "description": "Transfer to common",
+     "amount": -1278.03,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-02-21",
+     "description": "Concert tickets",
+     "amount": -914.51,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-17",
+     "description": "DSB train",
+     "amount": -1339.7,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-04-28",
+     "description": "Netflix",
+     "amount": -186.63,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-13",
+     "description": "Starbucks",
+     "amount": -1787.84,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-05-01",
+     "description": "Restaurant Havn",
+     "amount": -598.3,
+     "account": "Personal",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-10",
+     "description": "Pharmacy",
+     "amount": -1294.62,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-08-10",
+     "description": "Salary Example Corp",
+     "amount": 28000.0,
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-06-26",
+     "description": "Metro card",
+     "amount": -1464.07,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-11",
+     "description": "Uber",
+     "amount": -92.94,
+     "account": "Personal",
+     "category": "Transport",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-12",
+     "description": "Netto",
+     "amount": 482.1,
+     "account": "Personal",
+     "category": "Healthcare",
+     "type": "Income"
+    },
+    {
+     "date": "2026-04-16",
+     "description": "Refund",
+     "amount": -33.36,
+     "account": "Offset",
+     "category": "",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-05",
+     "description": "Metro card",
+     "amount": -2156.17,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-05",
+     "description": "Transfer to common",
+     "amount": -1015.52,
+     "account": "Common",
+     "category": "Transfer",
+     "type": "Transfer"
+    },
+    {
+     "date": "2026-07-27",
+     "description": "NETTO 1234 KBH",
+     "amount": -1546.01,
+     "account": "Offset",
+     "category": "Groceries",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-14",
+     "description": "Netflix",
+     "amount": -455.07,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-14",
+     "description": "Føtex Food",
+     "amount": -1061.08,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-07-02",
+     "description": "DSB train",
+     "amount": -2269.38,
+     "account": "Common",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-08",
+     "description": "Concert tickets",
+     "amount": -2377.29,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-06-10",
+     "description": "Starbucks",
+     "amount": -1842.4,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-09",
+     "description": "Internet provider",
+     "amount": -1188.01,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-06",
+     "description": "Bookshop",
+     "amount": -1900.3,
+     "account": "Common",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-13",
+     "description": "Irma",
+     "amount": -1656.7,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-09",
+     "description": "Netflix",
+     "amount": -948.7,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-05",
+     "description": "Concert tickets",
+     "amount": 2957.1,
+     "account": "Offset",
+     "category": "Shopping",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-05-24",
+     "description": "Internet provider",
+     "amount": -2056.76,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-21",
+     "description": "Mobile subscription",
+     "amount": -2177.59,
+     "account": "Offset",
+     "category": "Transport",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-24",
+     "description": "Cafe Nord",
+     "amount": -2363.77,
+     "account": "Offset",
+     "category": "Dining",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-07-28",
+     "description": "Føtex Food",
+     "amount": -2345.91,
+     "account": "Offset",
+     "category": "Healthcare",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-03-24",
+     "description": "Gift",
+     "amount": -2329.45,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-25",
+     "description": "Dentist",
+     "amount": -407.94,
+     "account": "Common",
+     "category": "Healthcare",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-03",
+     "description": "Internet provider",
+     "amount": 1699.77,
+     "account": "Common",
+     "category": "Utilities",
+     "type": "Income"
+    },
+    {
+     "date": "2026-01-18",
+     "description": "Hardware store",
+     "amount": -1562.55,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-21",
+     "description": "Bookshop",
+     "amount": -490.3,
+     "account": "Personal",
+     "category": "",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-08-25",
+     "description": "Cafe Nord",
+     "amount": -2148.34,
+     "account": "Common",
+     "category": "Dining",
+     "type": "Expense"
+    }
+   ],
+   "budgets": {
+    "Groceries": 3000.0,
+    "Dining": 600.0,
+    "Transport": 400.0,
+    "Shopping": 0.0,
+    "Pets": 250.0
+   },
+   "suggestions": [
+    {
+     "description": "Netto",
+     "category": "Groceries"
+    },
+    {
+     "description": "NETTO 1234 KBH",
+     "category": "Groceries"
+    },
+    {
+     "description": "Føtex Food",
+     "category": "Groceries"
+    },
+    {
+     "description": "Rema 1000",
+     "category": "Groceries"
+    },
+    {
+     "description": "Lidl",
+     "category": "Groceries"
+    },
+    {
+     "description": "Coop 365",
+     "category": "Groceries"
+    },
+    {
+     "description": "Irma",
+     "category": "Groceries"
+    },
+    {
+     "description": "Cafe Nord",
+     "category": "Dining"
+    },
+    {
+     "description": "Pizza Roma",
+     "category": "Dining"
+    },
+    {
+     "description": "Burger Bar",
+     "category": "Dining"
+    },
+    {
+     "description": "Starbucks",
+     "category": "Dining"
+    },
+    {
+     "description": "Restaurant Havn",
+     "category": "Dining"
+    },
+    {
+     "description": "Internet provider",
+     "category": "Utilities"
+    },
+    {
+     "description": "Mobile subscription",
+     "category": "Utilities"
+    },
+    {
+     "description": "Electric company",
+     "category": "Utilities"
+    },
+    {
+     "description": "Uber",
+     "category": "Transport"
+    },
+    {
+     "description": "DSB train",
+     "category": "Transport"
+    },
+    {
+     "description": "Parking app",
+     "category": "Transport"
+    },
+    {
+     "description": "Metro card",
+     "category": "Transport"
+    },
+    {
+     "description": "Netflix",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Spotify",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Cinema",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Concert tickets",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Pharmacy",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Dentist",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Bookshop",
+     "category": ""
+    },
+    {
+     "description": "Hardware store",
+     "category": ""
+    },
+    {
+     "description": "Unknown shop",
+     "category": ""
+    },
+    {
+     "description": "Overførsel til opsparing",
+     "category": "Transfer"
+    },
+    {
+     "description": "Transfer to common",
+     "category": "Transfer"
+    },
+    {
+     "description": "Forbrug på MasterCard",
+     "category": "Transfer"
+    },
+    {
+     "description": "Salary Example Corp",
+     "category": "Salary"
+    },
+    {
+     "description": "Refund",
+     "category": ""
+    },
+    {
+     "description": "Gift",
+     "category": ""
+    }
+   ],
+   "summary": [
+    {
+     "month": "2026-01",
+     "income": 4698.11,
+     "expenses": 29050.69,
+     "net": -24352.579999999998,
+     "savingsRate": -518.3484422459244
+    },
+    {
+     "month": "2026-02",
+     "income": 35991.29,
+     "expenses": 33339.75,
+     "net": 2651.540000000001,
+     "savingsRate": 7.36717133506468
+    },
+    {
+     "month": "2026-03",
+     "income": 8596.46,
+     "expenses": 32669.0,
+     "net": -24072.54,
+     "savingsRate": -280.02852336892164
+    },
+    {
+     "month": "2026-04",
+     "income": 37003.07,
+     "expenses": 30146.73,
+     "net": 6856.34,
+     "savingsRate": 18.529111233203082
+    },
+    {
+     "month": "2026-05",
+     "income": 4857.42,
+     "expenses": 32893.270000000004,
+     "net": -28035.850000000006,
+     "savingsRate": -577.1757435016945
+    },
+    {
+     "month": "2026-06",
+     "income": 30145.63,
+     "expenses": 46054.36,
+     "net": -15908.73,
+     "savingsRate": -52.77292264251899
+    },
+    {
+     "month": "2026-07",
+     "income": 34697.6,
+     "expenses": 40774.25,
+     "net": -6076.6500000000015,
+     "savingsRate": -17.51317093977682
+    },
+    {
+     "month": "2026-08",
+     "income": 38750.31,
+     "expenses": 33545.62,
+     "net": 5204.689999999995,
+     "savingsRate": 13.431350613711206
+    }
+   ],
+   "sankey": {
+    "labels": [
+     "Income",
+     "Groceries",
+     "Dining",
+     "Transport",
+     "Uncategorized",
+     "Other spending"
+    ],
+    "sources": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "targets": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "values": [
+     69805.06,
+     41728.19,
+     40843.43,
+     36575.54,
+     89521.45
+    ]
+   },
+   "trends": [
+    {
+     "category": "Bills",
+     "latest": 1669.61,
+     "previous": 1307.14,
+     "pctChange": 27.73000596722614,
+     "trend": "Up"
+    },
+    {
+     "category": "Dining",
+     "latest": 8200.18,
+     "previous": 4752.7300000000005,
+     "pctChange": 72.53620550715063,
+     "trend": "Up"
+    },
+    {
+     "category": "Entertainment",
+     "latest": 1750.5,
+     "previous": 2889.65,
+     "pctChange": -39.421729275171735,
+     "trend": "Down"
+    },
+    {
+     "category": "Groceries",
+     "latest": 6822.030000000001,
+     "previous": 19835.82,
+     "pctChange": -65.6075221493238,
+     "trend": "Down"
+    },
+    {
+     "category": "Healthcare",
+     "latest": 3310.46,
+     "previous": 7080.299999999999,
+     "pctChange": -53.2440715788879,
+     "trend": "Down"
+    },
+    {
+     "category": "Shopping",
+     "latest": 1085.24,
+     "previous": 2201.83,
+     "pctChange": -50.711907822129774,
+     "trend": "Down"
+    },
+    {
+     "category": "Transport",
+     "latest": 1659.16,
+     "previous": 1872.84,
+     "pctChange": -11.409410307340714,
+     "trend": "Down"
+    },
+    {
+     "category": "Utilities",
+     "latest": 4939.22,
+     "previous": 3568.08,
+     "pctChange": 38.42795004596311,
+     "trend": "Up"
+    }
+   ],
+   "comparison": [
+    {
+     "month": "2026-01",
+     "category": "",
+     "actual": 5168.639999999999,
+     "budget": 0.0,
+     "overUnder": -5168.639999999999
+    },
+    {
+     "month": "2026-01",
+     "category": "Bills",
+     "actual": 1920.72,
+     "budget": 0.0,
+     "overUnder": -1920.72
+    },
+    {
+     "month": "2026-01",
+     "category": "Dining",
+     "actual": 115.56,
+     "budget": 600.0,
+     "overUnder": 484.44
+    },
+    {
+     "month": "2026-01",
+     "category": "Entertainment",
+     "actual": 2010.74,
+     "budget": 0.0,
+     "overUnder": -2010.74
+    },
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 5721.7,
+     "budget": 3000.0,
+     "overUnder": -2721.7
+    },
+    {
+     "month": "2026-01",
+     "category": "Healthcare",
+     "actual": 394.72,
+     "budget": 0.0,
+     "overUnder": -394.72
+    },
+    {
+     "month": "2026-01",
+     "category": "Transport",
+     "actual": 5420.799999999999,
+     "budget": 400.0,
+     "overUnder": -5020.799999999999
+    },
+    {
+     "month": "2026-01",
+     "category": "Utilities",
+     "actual": 98.87,
+     "budget": 0.0,
+     "overUnder": -98.87
+    },
+    {
+     "month": "2026-02",
+     "category": "",
+     "actual": 3234.7799999999997,
+     "budget": 0.0,
+     "overUnder": -3234.7799999999997
+    },
+    {
+     "month": "2026-02",
+     "category": "Dining",
+     "actual": 6389.35,
+     "budget": 600.0,
+     "overUnder": -5789.35
+    },
+    {
+     "month": "2026-02",
+     "category": "Entertainment",
+     "actual": 5539.36,
+     "budget": 0.0,
+     "overUnder": -5539.36
+    },
+    {
+     "month": "2026-02",
+     "category": "Groceries",
+     "actual": 4901.6900000000005,
+     "budget": 3000.0,
+     "overUnder": -1901.6900000000005
+    },
+    {
+     "month": "2026-02",
+     "category": "Healthcare",
+     "actual": 2449.91,
+     "budget": 0.0,
+     "overUnder": -2449.91
+    },
+    {
+     "month": "2026-02",
+     "category": "Shopping",
+     "actual": 2249.01,
+     "budget": 0.0,
+     "overUnder": -2249.01
+    },
+    {
+     "month": "2026-02",
+     "category": "Transport",
+     "actual": 1408.31,
+     "budget": 400.0,
+     "overUnder": -1008.31
+    },
+    {
+     "month": "2026-03",
+     "category": "",
+     "actual": 7041.83,
+     "budget": 0.0,
+     "overUnder": -7041.83
+    },
+    {
+     "month": "2026-03",
+     "category": "Bills",
+     "actual": 1307.14,
+     "budget": 0.0,
+     "overUnder": -1307.14
+    },
+    {
+     "month": "2026-03",
+     "category": "Dining",
+     "actual": 2930.7799999999997,
+     "budget": 600.0,
+     "overUnder": -2330.7799999999997
+    },
+    {
+     "month": "2026-03",
+     "category": "Entertainment",
+     "actual": 1032.63,
+     "budget": 0.0,
+     "overUnder": -1032.63
+    },
+    {
+     "month": "2026-03",
+     "category": "Groceries",
+     "actual": 6497.57,
+     "budget": 3000.0,
+     "overUnder": -3497.5699999999997
+    },
+    {
+     "month": "2026-03",
+     "category": "Healthcare",
+     "actual": 2946.21,
+     "budget": 0.0,
+     "overUnder": -2946.21
+    },
+    {
+     "month": "2026-03",
+     "category": "Shopping",
+     "actual": 1510.95,
+     "budget": 0.0,
+     "overUnder": -1510.95
+    },
+    {
+     "month": "2026-03",
+     "category": "Transport",
+     "actual": 3710.88,
+     "budget": 400.0,
+     "overUnder": -3310.88
+    },
+    {
+     "month": "2026-04",
+     "category": "",
+     "actual": 2802.01,
+     "budget": 0.0,
+     "overUnder": -2802.01
+    },
+    {
+     "month": "2026-04",
+     "category": "Dining",
+     "actual": 3914.93,
+     "budget": 600.0,
+     "overUnder": -3314.93
+    },
+    {
+     "month": "2026-04",
+     "category": "Entertainment",
+     "actual": 4113.19,
+     "budget": 0.0,
+     "overUnder": -4113.19
+    },
+    {
+     "month": "2026-04",
+     "category": "Groceries",
+     "actual": 5562.35,
+     "budget": 3000.0,
+     "overUnder": -2562.3500000000004
+    },
+    {
+     "month": "2026-04",
+     "category": "Healthcare",
+     "actual": 2324.91,
+     "budget": 0.0,
+     "overUnder": -2324.91
+    },
+    {
+     "month": "2026-04",
+     "category": "Transport",
+     "actual": 1207.59,
+     "budget": 400.0,
+     "overUnder": -807.5899999999999
+    },
+    {
+     "month": "2026-05",
+     "category": "",
+     "actual": 4181.33,
+     "budget": 0.0,
+     "overUnder": -4181.33
+    },
+    {
+     "month": "2026-05",
+     "category": "Dining",
+     "actual": 2027.68,
+     "budget": 600.0,
+     "overUnder": -1427.68
+    },
+    {
+     "month": "2026-05",
+     "category": "Entertainment",
+     "actual": 2650.3700000000003,
+     "budget": 0.0,
+     "overUnder": -2650.3700000000003
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 3208.26,
+     "budget": 3000.0,
+     "overUnder": -208.26000000000022
+    },
+    {
+     "month": "2026-05",
+     "category": "Healthcare",
+     "actual": 72.17,
+     "budget": 0.0,
+     "overUnder": -72.17
+    },
+    {
+     "month": "2026-05",
+     "category": "Shopping",
+     "actual": 3263.98,
+     "budget": 0.0,
+     "overUnder": -3263.98
+    },
+    {
+     "month": "2026-05",
+     "category": "Transport",
+     "actual": 7382.820000000001,
+     "budget": 400.0,
+     "overUnder": -6982.820000000001
+    },
+    {
+     "month": "2026-05",
+     "category": "Utilities",
+     "actual": 2056.76,
+     "budget": 0.0,
+     "overUnder": -2056.76
+    },
+    {
+     "month": "2026-06",
+     "category": "",
+     "actual": 2630.4700000000003,
+     "budget": 0.0,
+     "overUnder": -2630.4700000000003
+    },
+    {
+     "month": "2026-06",
+     "category": "Bills",
+     "actual": 1669.61,
+     "budget": 0.0,
+     "overUnder": -1669.61
+    },
+    {
+     "month": "2026-06",
+     "category": "Dining",
+     "actual": 2639.9900000000002,
+     "budget": 600.0,
+     "overUnder": -2039.9900000000002
+    },
+    {
+     "month": "2026-06",
+     "category": "Entertainment",
+     "actual": 3581.3599999999997,
+     "budget": 0.0,
+     "overUnder": -3581.3599999999997
+    },
+    {
+     "month": "2026-06",
+     "category": "Groceries",
+     "actual": 6079.530000000001,
+     "budget": 3000.0,
+     "overUnder": -3079.5300000000007
+    },
+    {
+     "month": "2026-06",
+     "category": "Healthcare",
+     "actual": 1985.69,
+     "budget": 0.0,
+     "overUnder": -1985.69
+    },
+    {
+     "month": "2026-06",
+     "category": "Shopping",
+     "actual": 2201.83,
+     "budget": 0.0,
+     "overUnder": -2201.83
+    },
+    {
+     "month": "2026-06",
+     "category": "Transport",
+     "actual": 4341.33,
+     "budget": 400.0,
+     "overUnder": -3941.33
+    },
+    {
+     "month": "2026-06",
+     "category": "Utilities",
+     "actual": 4453.9800000000005,
+     "budget": 0.0,
+     "overUnder": -4453.9800000000005
+    },
+    {
+     "month": "2026-07",
+     "category": "",
+     "actual": 313.37,
+     "budget": 0.0,
+     "overUnder": -313.37
+    },
+    {
+     "month": "2026-07",
+     "category": "Dining",
+     "actual": 2603.2200000000003,
+     "budget": 600.0,
+     "overUnder": -2003.2200000000003
+    },
+    {
+     "month": "2026-07",
+     "category": "Entertainment",
+     "actual": 2291.05,
+     "budget": 0.0,
+     "overUnder": -2291.05
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 6879.04,
+     "budget": 3000.0,
+     "overUnder": -3879.04
+    },
+    {
+     "month": "2026-07",
+     "category": "Healthcare",
+     "actual": 2725.5299999999997,
+     "budget": 0.0,
+     "overUnder": -2725.5299999999997
+    },
+    {
+     "month": "2026-07",
+     "category": "Transport",
+     "actual": 1420.09,
+     "budget": 400.0,
+     "overUnder": -1020.0899999999999
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 2322.72,
+     "budget": 0.0,
+     "overUnder": -2322.72
+    },
+    {
+     "month": "2026-08",
+     "category": "",
+     "actual": 5327.92,
+     "budget": 0.0,
+     "overUnder": -5327.92
+    },
+    {
+     "month": "2026-08",
+     "category": "Dining",
+     "actual": 8200.18,
+     "budget": 600.0,
+     "overUnder": -7600.18
+    },
+    {
+     "month": "2026-08",
+     "category": "Entertainment",
+     "actual": 1750.5,
+     "budget": 0.0,
+     "overUnder": -1750.5
+    },
+    {
+     "month": "2026-08",
+     "category": "Groceries",
+     "actual": 6822.030000000001,
+     "budget": 3000.0,
+     "overUnder": -3822.0300000000007
+    },
+    {
+     "month": "2026-08",
+     "category": "Healthcare",
+     "actual": 2155.75,
+     "budget": 0.0,
+     "overUnder": -2155.75
+    },
+    {
+     "month": "2026-08",
+     "category": "Transport",
+     "actual": 92.94,
+     "budget": 400.0,
+     "overUnder": 307.06
+    },
+    {
+     "month": "2026-08",
+     "category": "Utilities",
+     "actual": 4939.22,
+     "budget": 0.0,
+     "overUnder": -4939.22
+    }
+   ],
+   "byAccount": [
+    {
+     "month": "2026-01",
+     "account": "Common",
+     "actual": 12283.75
+    },
+    {
+     "month": "2026-01",
+     "account": "Personal",
+     "actual": 8568.0
+    },
+    {
+     "month": "2026-02",
+     "account": "Common",
+     "actual": 18380.6
+    },
+    {
+     "month": "2026-02",
+     "account": "Personal",
+     "actual": 7791.81
+    },
+    {
+     "month": "2026-03",
+     "account": "Common",
+     "actual": 9613.41
+    },
+    {
+     "month": "2026-03",
+     "account": "Personal",
+     "actual": 17364.58
+    },
+    {
+     "month": "2026-04",
+     "account": "Common",
+     "actual": 12290.83
+    },
+    {
+     "month": "2026-04",
+     "account": "Personal",
+     "actual": 7634.15
+    },
+    {
+     "month": "2026-05",
+     "account": "Common",
+     "actual": 9593.130000000001
+    },
+    {
+     "month": "2026-05",
+     "account": "Personal",
+     "actual": 15250.240000000002
+    },
+    {
+     "month": "2026-06",
+     "account": "Common",
+     "actual": 16102.07
+    },
+    {
+     "month": "2026-06",
+     "account": "Personal",
+     "actual": 13481.72
+    },
+    {
+     "month": "2026-07",
+     "account": "Common",
+     "actual": 13018.94
+    },
+    {
+     "month": "2026-07",
+     "account": "Personal",
+     "actual": 5536.08
+    },
+    {
+     "month": "2026-08",
+     "account": "Common",
+     "actual": 15765.45
+    },
+    {
+     "month": "2026-08",
+     "account": "Personal",
+     "actual": 13523.09
+    }
+   ],
+   "comparisonCommon": [
+    {
+     "month": "2026-01",
+     "category": "",
+     "actual": 3052.8199999999997
+    },
+    {
+     "month": "2026-01",
+     "category": "Bills",
+     "actual": 1209.69
+    },
+    {
+     "month": "2026-01",
+     "category": "Entertainment",
+     "actual": 2010.74
+    },
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 2315.77
+    },
+    {
+     "month": "2026-01",
+     "category": "Healthcare",
+     "actual": 394.72
+    },
+    {
+     "month": "2026-01",
+     "category": "Transport",
+     "actual": 3201.14
+    },
+    {
+     "month": "2026-01",
+     "category": "Utilities",
+     "actual": 98.87
+    },
+    {
+     "month": "2026-02",
+     "category": "Dining",
+     "actual": 4969.46
+    },
+    {
+     "month": "2026-02",
+     "category": "Entertainment",
+     "actual": 3810.5299999999997
+    },
+    {
+     "month": "2026-02",
+     "category": "Groceries",
+     "actual": 4901.6900000000005
+    },
+    {
+     "month": "2026-02",
+     "category": "Healthcare",
+     "actual": 2449.91
+    },
+    {
+     "month": "2026-02",
+     "category": "Shopping",
+     "actual": 2249.01
+    },
+    {
+     "month": "2026-03",
+     "category": "",
+     "actual": 1582.24
+    },
+    {
+     "month": "2026-03",
+     "category": "Dining",
+     "actual": 2174.95
+    },
+    {
+     "month": "2026-03",
+     "category": "Groceries",
+     "actual": 2291.95
+    },
+    {
+     "month": "2026-03",
+     "category": "Healthcare",
+     "actual": 1957.64
+    },
+    {
+     "month": "2026-03",
+     "category": "Transport",
+     "actual": 1606.63
+    },
+    {
+     "month": "2026-04",
+     "category": "",
+     "actual": 2802.01
+    },
+    {
+     "month": "2026-04",
+     "category": "Dining",
+     "actual": 1666.59
+    },
+    {
+     "month": "2026-04",
+     "category": "Entertainment",
+     "actual": 3317.54
+    },
+    {
+     "month": "2026-04",
+     "category": "Groceries",
+     "actual": 972.19
+    },
+    {
+     "month": "2026-04",
+     "category": "Healthcare",
+     "actual": 2324.91
+    },
+    {
+     "month": "2026-04",
+     "category": "Transport",
+     "actual": 1207.59
+    },
+    {
+     "month": "2026-05",
+     "category": "",
+     "actual": 2362.88
+    },
+    {
+     "month": "2026-05",
+     "category": "Entertainment",
+     "actual": 455.07
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 1871.38
+    },
+    {
+     "month": "2026-05",
+     "category": "Transport",
+     "actual": 4903.8
+    },
+    {
+     "month": "2026-06",
+     "category": "",
+     "actual": 2140.17
+    },
+    {
+     "month": "2026-06",
+     "category": "Dining",
+     "actual": 2639.9900000000002
+    },
+    {
+     "month": "2026-06",
+     "category": "Entertainment",
+     "actual": 1869.3899999999999
+    },
+    {
+     "month": "2026-06",
+     "category": "Groceries",
+     "actual": 1641.69
+    },
+    {
+     "month": "2026-06",
+     "category": "Healthcare",
+     "actual": 1985.69
+    },
+    {
+     "month": "2026-06",
+     "category": "Shopping",
+     "actual": 747.5
+    },
+    {
+     "month": "2026-06",
+     "category": "Transport",
+     "actual": 2565.01
+    },
+    {
+     "month": "2026-06",
+     "category": "Utilities",
+     "actual": 2512.63
+    },
+    {
+     "month": "2026-07",
+     "category": "",
+     "actual": 313.37
+    },
+    {
+     "month": "2026-07",
+     "category": "Dining",
+     "actual": 2603.2200000000003
+    },
+    {
+     "month": "2026-07",
+     "category": "Entertainment",
+     "actual": 2291.05
+    },
+    {
+     "month": "2026-07",
+     "category": "Groceries",
+     "actual": 2608.7599999999998
+    },
+    {
+     "month": "2026-07",
+     "category": "Healthcare",
+     "actual": 1459.73
+    },
+    {
+     "month": "2026-07",
+     "category": "Transport",
+     "actual": 1420.09
+    },
+    {
+     "month": "2026-07",
+     "category": "Utilities",
+     "actual": 2322.72
+    },
+    {
+     "month": "2026-08",
+     "category": "",
+     "actual": 5327.92
+    },
+    {
+     "month": "2026-08",
+     "category": "Dining",
+     "actual": 3739.62
+    },
+    {
+     "month": "2026-08",
+     "category": "Entertainment",
+     "actual": 1750.5
+    },
+    {
+     "month": "2026-08",
+     "category": "Groceries",
+     "actual": 2284.59
+    },
+    {
+     "month": "2026-08",
+     "category": "Healthcare",
+     "actual": 407.94
+    },
+    {
+     "month": "2026-08",
+     "category": "Utilities",
+     "actual": 2254.88
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "rows": [
+    {
+     "date": "2026-04-10",
+     "description": "Irma",
+     "amount": -391.66,
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income"
+    },
+    {
+     "date": "2026-05-26",
+     "description": "Rema 1000",
+     "amount": -903.81,
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-02-09",
+     "description": "Mobile subscription",
+     "amount": -2017.6,
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-06",
+     "description": "Netflix",
+     "amount": -1831.08,
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-06-03",
+     "description": "Cinema",
+     "amount": -625.94,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-02-27",
+     "description": "Netflix",
+     "amount": -1433.06,
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense"
+    },
+    {
+     "date": "2026-04-14",
+     "description": "Unknown shop",
+     "amount": -1131.17,
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings"
+    },
+    {
+     "date": "2026-01-03",
+     "description": "Føtex Food",
+     "amount": -704.68,
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense"
+    }
+   ],
+   "budgets": {
+    "Groceries": 3000.0,
+    "Dining": 600.0,
+    "Transport": 400.0,
+    "Shopping": 0.0,
+    "Pets": 250.0
+   },
+   "suggestions": [
+    {
+     "description": "Netto",
+     "category": "Groceries"
+    },
+    {
+     "description": "NETTO 1234 KBH",
+     "category": "Groceries"
+    },
+    {
+     "description": "Føtex Food",
+     "category": "Groceries"
+    },
+    {
+     "description": "Rema 1000",
+     "category": "Groceries"
+    },
+    {
+     "description": "Lidl",
+     "category": "Groceries"
+    },
+    {
+     "description": "Coop 365",
+     "category": "Groceries"
+    },
+    {
+     "description": "Irma",
+     "category": "Groceries"
+    },
+    {
+     "description": "Cafe Nord",
+     "category": "Dining"
+    },
+    {
+     "description": "Pizza Roma",
+     "category": "Dining"
+    },
+    {
+     "description": "Burger Bar",
+     "category": "Dining"
+    },
+    {
+     "description": "Starbucks",
+     "category": "Dining"
+    },
+    {
+     "description": "Restaurant Havn",
+     "category": "Dining"
+    },
+    {
+     "description": "Internet provider",
+     "category": "Utilities"
+    },
+    {
+     "description": "Mobile subscription",
+     "category": "Utilities"
+    },
+    {
+     "description": "Electric company",
+     "category": "Utilities"
+    },
+    {
+     "description": "Uber",
+     "category": "Transport"
+    },
+    {
+     "description": "DSB train",
+     "category": "Transport"
+    },
+    {
+     "description": "Parking app",
+     "category": "Transport"
+    },
+    {
+     "description": "Metro card",
+     "category": "Transport"
+    },
+    {
+     "description": "Netflix",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Spotify",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Cinema",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Concert tickets",
+     "category": "Entertainment"
+    },
+    {
+     "description": "Pharmacy",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Dentist",
+     "category": "Healthcare"
+    },
+    {
+     "description": "Bookshop",
+     "category": ""
+    },
+    {
+     "description": "Hardware store",
+     "category": ""
+    },
+    {
+     "description": "Unknown shop",
+     "category": ""
+    },
+    {
+     "description": "Overførsel til opsparing",
+     "category": "Transfer"
+    },
+    {
+     "description": "Transfer to common",
+     "category": "Transfer"
+    },
+    {
+     "description": "Forbrug på MasterCard",
+     "category": "Transfer"
+    },
+    {
+     "description": "Salary Example Corp",
+     "category": "Salary"
+    },
+    {
+     "description": "Refund",
+     "category": ""
+    },
+    {
+     "description": "Gift",
+     "category": ""
+    }
+   ],
+   "summary": [
+    {
+     "month": "2026-01",
+     "income": 0.0,
+     "expenses": 704.68,
+     "net": -704.68,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-02",
+     "income": 0.0,
+     "expenses": 3450.66,
+     "net": -3450.66,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-04",
+     "income": 0.0,
+     "expenses": 2962.25,
+     "net": -2962.25,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-05",
+     "income": 0.0,
+     "expenses": 903.81,
+     "net": -903.81,
+     "savingsRate": 0.0
+    },
+    {
+     "month": "2026-06",
+     "income": 0.0,
+     "expenses": 625.94,
+     "net": -625.94,
+     "savingsRate": 0.0
+    }
+   ],
+   "sankey": null,
+   "trends": [
+    {
+     "category": "Entertainment",
+     "latest": 625.94,
+     "previous": 2962.25,
+     "pctChange": -78.86944045911048,
+     "trend": "Down"
+    },
+    {
+     "category": "Groceries",
+     "latest": 903.81,
+     "previous": 704.68,
+     "pctChange": 28.25821649543055,
+     "trend": "Up"
+    }
+   ],
+   "comparison": [
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 704.68,
+     "budget": 3000.0,
+     "overUnder": 2295.32
+    },
+    {
+     "month": "2026-02",
+     "category": "Entertainment",
+     "actual": 1433.06,
+     "budget": 0.0,
+     "overUnder": -1433.06
+    },
+    {
+     "month": "2026-02",
+     "category": "Utilities",
+     "actual": 2017.6,
+     "budget": 0.0,
+     "overUnder": -2017.6
+    },
+    {
+     "month": "2026-04",
+     "category": "Entertainment",
+     "actual": 1831.08,
+     "budget": 0.0,
+     "overUnder": -1831.08
+    },
+    {
+     "month": "2026-05",
+     "category": "Groceries",
+     "actual": 903.81,
+     "budget": 3000.0,
+     "overUnder": 2096.19
+    }
+   ],
+   "byAccount": [
+    {
+     "month": "2026-01",
+     "account": "Common",
+     "actual": 704.68
+    },
+    {
+     "month": "2026-02",
+     "account": "Personal",
+     "actual": 3450.66
+    },
+    {
+     "month": "2026-04",
+     "account": "Common",
+     "actual": 1831.08
+    },
+    {
+     "month": "2026-05",
+     "account": "Personal",
+     "actual": 903.81
+    }
+   ],
+   "comparisonCommon": [
+    {
+     "month": "2026-01",
+     "category": "Groceries",
+     "actual": 704.68
+    },
+    {
+     "month": "2026-04",
+     "category": "Entertainment",
+     "actual": 1831.08
+    }
+   ]
+  }
+ ],
+ "bills": {
+  "bills": [
+   {
+    "name": "Internet",
+    "amount": 299.0,
+    "frequency": "monthly"
+   },
+   {
+    "name": "Insurance",
+    "amount": 1500.0,
+    "frequency": "annual",
+    "first_due": "2026-03-01"
+   },
+   {
+    "name": "Water",
+    "amount": 650.0,
+    "frequency": "quarterly",
+    "first_due": "2025-11-01"
+   },
+   {
+    "name": "Car tax",
+    "amount": 900.0,
+    "frequency": "quarterly"
+   },
+   {
+    "name": "Odd",
+    "amount": 50.0,
+    "frequency": "weekly"
+   }
+  ],
+  "cases": [
+   {
+    "start": "2026-01",
+    "months": 14,
+    "expected": [
+     {
+      "month": "2026-01",
+      "expected": 1249.0
+     },
+     {
+      "month": "2026-02",
+      "expected": 999.0
+     },
+     {
+      "month": "2026-03",
+      "expected": 1849.0
+     },
+     {
+      "month": "2026-04",
+      "expected": 1249.0
+     },
+     {
+      "month": "2026-05",
+      "expected": 999.0
+     },
+     {
+      "month": "2026-06",
+      "expected": 349.0
+     },
+     {
+      "month": "2026-07",
+      "expected": 1249.0
+     },
+     {
+      "month": "2026-08",
+      "expected": 999.0
+     },
+     {
+      "month": "2026-09",
+      "expected": 349.0
+     },
+     {
+      "month": "2026-10",
+      "expected": 1249.0
+     },
+     {
+      "month": "2026-11",
+      "expected": 999.0
+     },
+     {
+      "month": "2026-12",
+      "expected": 349.0
+     },
+     {
+      "month": "2027-01",
+      "expected": 1249.0
+     },
+     {
+      "month": "2027-02",
+      "expected": 999.0
+     }
+    ]
+   },
+   {
+    "start": "2025-10",
+    "months": 6,
+    "expected": [
+     {
+      "month": "2025-10",
+      "expected": 1249.0
+     },
+     {
+      "month": "2025-11",
+      "expected": 999.0
+     },
+     {
+      "month": "2025-12",
+      "expected": 349.0
+     },
+     {
+      "month": "2026-01",
+      "expected": 1249.0
+     },
+     {
+      "month": "2026-02",
+      "expected": 999.0
+     },
+     {
+      "month": "2026-03",
+      "expected": 1849.0
+     }
+    ]
+   },
+   {
+    "start": "2027-02",
+    "months": 3,
+    "expected": [
+     {
+      "month": "2027-02",
+      "expected": 1899.0
+     },
+     {
+      "month": "2027-03",
+      "expected": 1849.0
+     },
+     {
+      "month": "2027-04",
+      "expected": 349.0
+     }
+    ]
+   }
+  ]
+ },
+ "autoTag": {
+  "descriptions": [
+   "HOME INSURANCE 2026",
+   "Insurance payment",
+   "Netto",
+   "internet bill",
+   "Water works"
+  ],
+  "bills": [
+   {
+    "name": "Home Insurance"
+   },
+   {
+    "name": "Internet"
+   }
+  ],
+  "expected": {
+   "HOME INSURANCE 2026": "Bills",
+   "Insurance payment": "Bills",
+   "internet bill": "Bills"
+  }
+ },
+ "csv": [
+  {
+   "name": "semicolon_danish",
+   "text": "Dato;Tekst;Beløb;Saldo;Valuta\n01-10-2026;Netto;-1.234,50;10.000,00;DKK\n02-10-2026;Løn;30.000,00;40.000,00;DKK\n03-10-2026;Cafe;-45,00;39.955,00;DKK\nbad date;Ignored;-1,00;0,00;DKK\n",
+   "rows": [
+    {
+     "date": "2026-10-01",
+     "description": "Netto",
+     "amount": -1234.5,
+     "balance": 10000.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-02",
+     "description": "Løn",
+     "amount": 30000.0,
+     "balance": 40000.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-03",
+     "description": "Cafe",
+     "amount": -45.0,
+     "balance": 39955.0,
+     "currency": "DKK"
+    }
+   ]
+  },
+  {
+   "name": "aliases_semicolon",
+   "text": "﻿Date;Description;Belob;Balance;Currency\n05/10/2026;\"Rema 1000; Nørrebro\";-89,95;1.000,00;DKK\n06/10/2026;Spotify;-119,00;881,00;DKK\n",
+   "rows": [
+    {
+     "date": "2026-10-05",
+     "description": "Rema 1000; Nørrebro",
+     "amount": -89.95,
+     "balance": 1000.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-06",
+     "description": "Spotify",
+     "amount": -119.0,
+     "balance": 881.0,
+     "currency": "DKK"
+    }
+   ]
+  },
+  {
+   "name": "comma_quoted",
+   "text": "Date,Transaction Name,Amount,Account Balance,Currency\n07-10-2026,Lidl,\"-312,40\",\"5.000,00\",DKK\n08-10-2026,\"Pizza, Roma\",\"-150,00\",\"4.850,00\",DKK\n",
+   "rows": [
+    {
+     "date": "2026-10-07",
+     "description": "Lidl",
+     "amount": -312.4,
+     "balance": 5000.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-08",
+     "description": "Pizza, Roma",
+     "amount": -150.0,
+     "balance": 4850.0,
+     "currency": "DKK"
+    }
+   ]
+  },
+  {
+   "name": "comma_drift",
+   "text": "Date,Transaction Name,Amount,Account Balance,Currency\n09-10-2026,Netto,-4.000,00,-440.530,00,DKK\n10-10-2026,Salary,32.000,00,-408.530,00,DKK\n",
+   "rows": [
+    {
+     "date": "2026-10-09",
+     "description": "Netto",
+     "amount": -4000.0,
+     "balance": -440530.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-10",
+     "description": "Salary",
+     "amount": 32000.0,
+     "balance": -408530.0,
+     "currency": "DKK"
+    }
+   ]
+  },
+  {
+   "name": "dotted_dates",
+   "text": "Date;Text;Amount;Balance;Currency\n12.10.2026;Kvickly;-1.050,75;2.000,00;DKK\n13.10.2026;Refund;250,00;2.250,00;DKK\n",
+   "rows": [
+    {
+     "date": "2026-10-12",
+     "description": "Kvickly",
+     "amount": -1050.75,
+     "balance": 2000.0,
+     "currency": "DKK"
+    },
+    {
+     "date": "2026-10-13",
+     "description": "Refund",
+     "amount": 250.0,
+     "balance": 2250.0,
+     "currency": "DKK"
+    }
+   ]
+  },
+  {
+   "name": "tab",
+   "text": "Date\tText\tAmount\tRunning Balance\tValuta\n11-10-2026\tUber\t-98,00\t700,00\tDKK\n",
+   "rows": [
+    {
+     "date": "2026-10-11",
+     "description": "Uber",
+     "amount": -98.0,
+     "balance": 700.0,
+     "currency": "DKK"
+    }
+   ]
+  }
+ ]
+}

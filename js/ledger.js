@@ -1,0 +1,93 @@
+// Importing parsed bank rows into the ledger (pure, testable).
+import { suggestCategory, suggestTransactionType } from "./core.js";
+
+const baseKey = (row, account) => [account, row.date, row.description.trim().toLowerCase(), row.amount.toFixed(2)].join("|");
+
+/**
+ * Keys that identify a transaction. Identical rows on the same day (two coffees)
+ * are told apart by their order, so re-importing an overlapping export adds
+ * only the rows not already stored.
+ */
+function withOccurrenceKeys(rows, accountOf) {
+  const seen = new Map();
+  return rows.map((row) => {
+    const base = baseKey(row, accountOf(row));
+    const n = (seen.get(base) || 0) + 1;
+    seen.set(base, n);
+    return [`${base}#${n}`, row];
+  });
+}
+
+/**
+ * New ledger rows from a parsed export for one account. Each gets a suggested
+ * category and type and is marked unreviewed; rows already stored are skipped.
+ */
+export function prepareImport(parsedRows, account, existingRows = [], now = Date.now()) {
+  const existingKeys = new Set(
+    withOccurrenceKeys(existingRows.filter((r) => r.account === account), (r) => r.account).map(([key]) => key),
+  );
+  const added = [];
+  let skipped = 0;
+  for (const [key, row] of withOccurrenceKeys(parsedRows, () => account)) {
+    if (existingKeys.has(key)) {
+      skipped++;
+      continue;
+    }
+    const category = suggestCategory(row.description);
+    added.push({
+      id: `${now.toString(36)}-${added.length.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      key,
+      date: row.date,
+      description: row.description,
+      amount: row.amount,
+      balance: row.balance ?? null,
+      currency: row.currency || "DKK",
+      account,
+      category,
+      type: suggestTransactionType(category, account, row.amount),
+      reviewed: false,
+    });
+  }
+  return { added, skipped };
+}
+
+/** Apply a category to a row and re-derive its type, as the review table does. */
+export function withCategory(row, category) {
+  return { ...row, category, type: suggestTransactionType(category, row.account, row.amount), reviewed: true };
+}
+
+const BACKUP_FORMAT = "finance-pocket-backup";
+
+export function makeBackup(transactions, settings, exportedAt = new Date().toISOString()) {
+  return { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
+}
+
+/** Validate a backup before it replaces anything; throws with a readable message. */
+export function readBackup(data) {
+  if (!data || data.format !== BACKUP_FORMAT) throw new Error("This is not a Finance Pocket backup file.");
+  if (data.version !== 1) throw new Error(`Unsupported backup version ${data.version}.`);
+  if (!Array.isArray(data.transactions)) throw new Error("The backup has no transaction list.");
+  for (const t of data.transactions) {
+    if (typeof t.id !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.date) || typeof t.amount !== "number") {
+      throw new Error("The backup contains a malformed transaction.");
+    }
+  }
+  return { transactions: data.transactions, settings: data.settings || {} };
+}
+
+/** Bills from a Finance-App personal_settings.json, or from a plain list. */
+export function billsFromSettingsFile(data) {
+  const list = Array.isArray(data) ? data : data && data.fixed_bills;
+  if (!Array.isArray(list)) throw new Error("No fixed_bills list found in this file.");
+  return list
+    .filter((b) => b && String(b.name || "").trim())
+    .map((b) => ({
+      name: String(b.name).trim(),
+      amount: Number(b.amount) || 0,
+      frequency: ["monthly", "quarterly", "annual"].includes(String(b.frequency).toLowerCase())
+        ? String(b.frequency).toLowerCase()
+        : "monthly",
+      account: String(b.account || ""),
+      first_due: String(b.first_due || ""),
+    }));
+}

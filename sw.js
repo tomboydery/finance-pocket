@@ -1,0 +1,53 @@
+// Offline support: the app files are cached on first visit and served from the
+// cache afterwards. Only this site's own files are handled; the app makes no
+// other requests. Bump VERSION when any file below changes.
+const VERSION = "finance-pocket-v1";
+const FILES = [
+  "./",
+  "index.html",
+  "css/styles.css",
+  "js/app.js",
+  "js/core.js",
+  "js/csv.js",
+  "js/ledger.js",
+  "js/store.js",
+  "js/demo.js",
+  "manifest.webmanifest",
+  "icons/icon.svg",
+  "icons/icon-180.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Network first for pages so updates arrive when online; cache first for the rest.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(VERSION).then((cache) => cache.put("index.html", copy));
+          return response;
+        })
+        .catch(() => caches.match("index.html")),
+    );
+    return;
+  }
+  event.respondWith(caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(request)));
+});
