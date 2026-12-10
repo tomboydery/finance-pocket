@@ -61,6 +61,7 @@ def main(finance_app: Path) -> None:
     import pandas as pd
     from finance_core import budget
     from utils import categorizer
+    from finance_core import sync
 
     def frame(rows):
         return pd.DataFrame({
@@ -182,8 +183,23 @@ def main(finance_app: Path) -> None:
             ],
         })
 
+    # Keys (identical same-day rows are numbered) and an encrypted sync file.
+    key_rows = cases[0]["rows"][:12] + [dict(cases[0]["rows"][0]), dict(cases[0]["rows"][0]),
+                                        {**cases[0]["rows"][1], "description": "  " + cases[0]["rows"][1]["description"].upper() + " "}]
+    key_df = pd.DataFrame({"Account": [r["account"] for r in key_rows],
+                           "Date": [f"{r['date'][8:10]}-{r['date'][5:7]}-{r['date'][0:4]}" for r in key_rows],
+                           "Description": [r["description"] for r in key_rows],
+                           "Amount": [r["amount"] for r in key_rows]})
+    keys = {"rows": key_rows, "keys": sync.transaction_keys(key_df).tolist()}
+    sync_password = "synthetic-pass-1"
+    plain_backup = sync.make_backup(sync.history_to_pocket(frame(cases[3]["rows"])))
+    encrypted = {"password": sync_password, "backup": plain_backup,
+                 "file": sync.encrypt_backup(plain_backup, sync_password, iterations=100_000)}
+
     OUT.mkdir(parents=True, exist_ok=True)
     payload = {
+        "keys": keys,
+        "encrypted": encrypted,
         "generatedBy": "tools/make_fixtures.py from Finance-App finance_core/budget.py and utils/categorizer.py",
         "cases": cases,
         "bills": {"bills": bills, "cases": bill_cases},

@@ -14,9 +14,9 @@ a small web app you can add to your home screen.
 - **No API keys.** Categories are suggested from keywords, offline.
 - **No personal details in the code.** Accounts, budgets and bills are entered in
   the app and saved on the device. The examples and test data are fictional.
-- **Backups are yours to keep.** Settings → Export backup saves a JSON file with
-  everything. Clearing the browser's site data deletes the app's data, so export
-  a backup now and then and keep it somewhere private.
+- **Backups are yours to keep.** Settings → Export backup saves a
+  password-encrypted file with everything. Clearing the browser's site data
+  deletes the app's data, so export a backup now and then.
 
 ## Install on a phone
 
@@ -27,7 +27,32 @@ a small web app you can add to your home screen.
 3. Open it from the home screen. After the first visit it works offline.
 
 Data is per browser and per device: what you import on the phone is not on
-your laptop. Use Export backup / Restore backup to move it.
+your laptop. Use a sync file to move it (below).
+
+## Syncing with the desktop Finance app
+
+The phone and the desktop Finance app (Finance-App) exchange transactions
+through one password-encrypted file; there is no server in between.
+
+- **Phone → desktop:** Settings → Export backup / sync file. Move the file to
+  the computer (AirDrop, email to yourself, a cloud drive). In the desktop app,
+  Transactions tab → Sync with Finance Pocket → Import into history.
+- **Desktop → phone:** in the same panel, Prepare sync file and download it.
+  On the phone, Settings → Import sync file.
+
+Rules, the same on both sides:
+
+- Transactions are matched on account, date, description and amount. Two
+  identical transactions on one day are numbered, so both are kept.
+- New transactions are added; nothing is deleted by a sync.
+- When both sides have categorized a transaction, the most recent edit wins. An
+  unreviewed suggestion never replaces a category someone chose. Desktop rows
+  confirmed without a category arrive on the phone as suggestions to review.
+- Budgets, bills and accounts are not synced.
+
+The file is encrypted with AES-256-GCM using a key derived from your password
+(PBKDF2-SHA256, 600,000 iterations). Without the password it cannot be read,
+and a changed file is rejected. The password cannot be recovered.
 
 ## Using it
 
@@ -83,6 +108,10 @@ calculation in Finance-App:
 ```sh
 python tools/make_fixtures.py /path/to/Finance-App
 ```
+
+`tests/sync.test.mjs` decrypts a file encrypted by the Python app and checks
+that both apps compute the same transaction keys. The file the Python tests
+decrypt is made with `node tools/make_desktop_fixture.mjs OUTPUT.json`.
 
 When you change any file the app loads, bump `VERSION` in `sw.js` so installed
 copies pick up the update.

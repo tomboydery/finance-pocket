@@ -12,10 +12,11 @@ import {
 } from "./core.js";
 import { parseBankExport } from "./csv.js";
 import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile } from "./ledger.js";
+import { encryptBackup, decryptBackup, isEncrypted, mergeTransactions, MIN_PASSWORD_LENGTH } from "./sync.js";
 import * as store from "./store.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const state = {
   transactions: [],
@@ -424,8 +425,9 @@ function editTransaction(id) {
       $("#tx-save", dlg).addEventListener("click", async () => {
         const applyAll = $("#tx-all", dlg)?.checked;
         const targets = applyAll ? state.transactions.filter((r) => r.description === row.description && r.account === row.account) : [row];
+        const editedAt = new Date().toISOString();
         const updated = targets.map((r) => {
-          const next = withCategory(r, category);
+          const next = withCategory(r, category, editedAt);
           // The chosen type applies to this row, and to the others if it was changed by hand.
           if (typeTouched || r.id === row.id) next.type = typeSelect.value;
           return next;
@@ -454,7 +456,8 @@ async function commit(updatedRows) {
 }
 
 async function acceptAll() {
-  const rows = toReview().map((r) => ({ ...r, reviewed: true }));
+  const updatedAt = new Date().toISOString();
+  const rows = toReview().map((r) => ({ ...r, reviewed: true, updatedAt }));
   await commit(rows);
   toast(`Accepted ${rows.length} suggestion${rows.length === 1 ? "" : "s"}`);
 }
@@ -679,13 +682,14 @@ function renderSettings() {
     </div>
 
     <div class="card">
-      <h2>Backup</h2>
+      <h2>Backup and sync</h2>
       <p class="sub">${state.transactions.length} transactions stored on this device${state.persisted ? ", protected from automatic clean-up" : ""}.</p>
-      <p class="small muted">Your data exists only here. A backup file is the only copy elsewhere — keep it somewhere private.</p>
-      <div class="btn-row">
-        <button class="btn primary" data-action="export">Export backup</button>
-        <button class="btn" data-action="restore">Restore backup</button>
-      </div>
+      <p class="small muted">Export makes a password-protected file of everything. Keep it as a backup, or open it in the desktop Finance app (Sync with Finance Pocket) to move your transactions and categories there.</p>
+      <button class="btn primary block" data-action="export">Export backup / sync file</button>
+      <p class="small muted" data-style="margin:14px 0 8px">Import a sync file from the desktop app or another phone. New transactions are added and the most recently edited categories win; nothing is deleted.</p>
+      <button class="btn block" data-action="import-sync">Import sync file</button>
+      <p class="small muted" data-style="margin:14px 0 8px">Restore replaces everything on this device with a backup.</p>
+      <button class="btn block" data-action="restore">Restore backup</button>
     </div>
 
     <div class="card">
@@ -701,8 +705,103 @@ function renderSettings() {
     </div>`;
 }
 
+/** Ask for a password in a sheet; resolves to the password, or null if cancelled. */
+function askPassword({ title, text, confirm = false }) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      closeSheet();
+      resolve(value);
+    };
+    openSheet(
+      `
+      <h2>${esc(title)}</h2>
+      <p class="muted small">${esc(text)}</p>
+      <form id="pw-form">
+        <label class="field"><span>Password</span><input type="password" id="pw1" autocomplete="${confirm ? "new-password" : "current-password"}" required ${confirm ? `minlength="${MIN_PASSWORD_LENGTH}"` : ""}></label>
+        ${confirm ? `<label class="field"><span>Repeat password</span><input type="password" id="pw2" autocomplete="new-password" required></label>` : ""}
+        <p class="small neg" id="pw-error" hidden></p>
+        <div class="btn-row"><button class="btn primary" type="submit">Continue</button><button class="btn" type="button" id="pw-cancel">Cancel</button></div>
+      </form>`,
+      (dlg) => {
+        $("#pw1", dlg).focus();
+        $("#pw-cancel", dlg).addEventListener("click", () => finish(null));
+        dlg.addEventListener("close", () => finish(null), { once: true });
+        $("#pw-form", dlg).addEventListener("submit", (e) => {
+          e.preventDefault();
+          const pw = $("#pw1", dlg).value;
+          const error = $("#pw-error", dlg);
+          if (confirm && pw.length < MIN_PASSWORD_LENGTH) {
+            error.textContent = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+            error.hidden = false;
+          } else if (confirm && pw !== $("#pw2", dlg).value) {
+            error.textContent = "The passwords do not match.";
+            error.hidden = false;
+          } else {
+            finish(pw);
+          }
+        });
+      },
+    );
+  });
+}
+
+/** Pick a backup or sync file and return its decrypted contents, or null. */
+async function readSyncFile() {
+  const file = await pickFile($("#file-json"));
+  if (!file) return null;
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    throw new Error("the file is not valid JSON");
+  }
+  if (!isEncrypted(data)) return data;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const password = await askPassword({
+      title: "Enter the file's password",
+      text: attempt ? "That password did not work. Try again." : "This file is password protected.",
+    });
+    if (password === null) return null;
+    toast("Decrypting…");
+    try {
+      return await decryptBackup(data, password);
+    } catch (err) {
+      if (!/Wrong password/.test(err.message)) throw err;
+    }
+  }
+  throw new Error("wrong password");
+}
+
+async function importSync() {
+  try {
+    const data = await readSyncFile();
+    if (!data) return;
+    const { transactions } = readBackup(data);
+    const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
+    await store.putTransactions(changed);
+    const byId = new Map(changed.map((r) => [r.id, r]));
+    const known = new Set(state.transactions.map((r) => r.id));
+    state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
+    if (added) state.month = months()[0];
+    render();
+    toast(`Synced: ${added} added, ${updated} recategorized, ${unchanged} already up to date`);
+  } catch (err) {
+    toast(`Could not import: ${err.message}`);
+  }
+}
+
 async function exportBackup() {
-  const data = makeBackup(state.transactions, state.settings);
+  const password = await askPassword({
+    title: "Protect the file with a password",
+    text: "You will need this password to open the file in the desktop app or to restore it. It cannot be recovered if forgotten.",
+    confirm: true,
+  });
+  if (password === null) return;
+  toast("Encrypting…");
+  const data = await encryptBackup(makeBackup(state.transactions, state.settings), password);
   const name = `finance-pocket-backup-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([JSON.stringify(data, null, 1)], name, { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
@@ -725,10 +824,10 @@ async function exportBackup() {
 }
 
 async function restoreBackup() {
-  const file = await pickFile($("#file-json"));
-  if (!file) return;
   try {
-    const { transactions, settings } = readBackup(JSON.parse(await file.text()));
+    const data = await readSyncFile();
+    if (!data) return;
+    const { transactions, settings } = readBackup(data);
     if (!confirm(`Replace the ${state.transactions.length} transactions on this device with the ${transactions.length} in the backup?`)) return;
     const merged = { ...store.DEFAULT_SETTINGS, ...settings };
     await store.replaceAll(transactions, merged);
@@ -738,7 +837,7 @@ async function restoreBackup() {
     render();
     toast(`Restored ${transactions.length} transactions`);
   } catch (err) {
-    toast(`Could not restore: ${err instanceof SyntaxError ? "the file is not valid JSON" : err.message}`);
+    toast(`Could not restore: ${err.message}`);
   }
 }
 
@@ -844,6 +943,8 @@ document.addEventListener("click", async (event) => {
       return exportBackup();
     case "restore":
       return restoreBackup();
+    case "import-sync":
+      return importSync();
     case "remove-demo": {
       const ids = state.transactions.filter((r) => r.demo).map((r) => r.id);
       await store.deleteTransactions(ids);

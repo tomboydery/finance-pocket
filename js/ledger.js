@@ -18,14 +18,19 @@ function withOccurrenceKeys(rows, accountOf) {
   });
 }
 
+/** Copies of the rows, each with its key (stored keys are kept, missing ones computed). */
+export function keyTransactions(rows) {
+  const computed = withOccurrenceKeys(rows, (r) => r.account);
+  return computed.map(([key, row]) => (row.key ? { ...row } : { ...row, key }));
+}
+
 /**
  * New ledger rows from a parsed export for one account. Each gets a suggested
  * category and type and is marked unreviewed; rows already stored are skipped.
  */
 export function prepareImport(parsedRows, account, existingRows = [], now = Date.now()) {
-  const existingKeys = new Set(
-    withOccurrenceKeys(existingRows.filter((r) => r.account === account), (r) => r.account).map(([key]) => key),
-  );
+  const existingKeys = new Set(keyTransactions(existingRows.filter((r) => r.account === account)).map((r) => r.key));
+  const updatedAt = new Date(now).toISOString();
   const added = [];
   let skipped = 0;
   for (const [key, row] of withOccurrenceKeys(parsedRows, () => account)) {
@@ -46,14 +51,15 @@ export function prepareImport(parsedRows, account, existingRows = [], now = Date
       category,
       type: suggestTransactionType(category, account, row.amount),
       reviewed: false,
+      updatedAt,
     });
   }
   return { added, skipped };
 }
 
 /** Apply a category to a row and re-derive its type, as the review table does. */
-export function withCategory(row, category) {
-  return { ...row, category, type: suggestTransactionType(category, row.account, row.amount), reviewed: true };
+export function withCategory(row, category, updatedAt = new Date().toISOString()) {
+  return { ...row, category, type: suggestTransactionType(category, row.account, row.amount), reviewed: true, updatedAt };
 }
 
 const BACKUP_FORMAT = "finance-pocket-backup";

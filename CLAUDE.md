@@ -8,7 +8,9 @@ of the transactions/budget part of the Finance-App repository. See README.md.
 - `index.html`, `css/styles.css`, `js/app.js`: UI (no framework, no build step).
 - `js/core.js`: pure calculations ported from Finance-App `finance_core/budget.py`.
 - `js/csv.js`: bank-export parsing ported from Finance-App `utils/categorizer.py`.
-- `js/ledger.js`: import/dedupe, backups, bills import (pure).
+- `js/ledger.js`: import/dedupe, transaction keys, backups, bills import (pure).
+- `js/sync.js`: encrypted sync files and merging; mirrors Finance-App
+  `finance_core/sync.py`. Change both together and keep their tests in step.
 - `js/store.js`: IndexedDB storage. `js/demo.js`: fictional example data.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and install.
 - `tests/*.test.mjs`: `npm test` (node:test). `tests/fixtures/parity.json` is

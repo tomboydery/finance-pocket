@@ -1,4 +1,283 @@
 {
+ "keys": {
+  "rows": [
+   {
+    "date": "2026-03-19",
+    "description": "Lidl",
+    "amount": 2285.28,
+    "account": "Common",
+    "category": "Groceries",
+    "type": "Income"
+   },
+   {
+    "date": "2026-07-26",
+    "description": "Mobile subscription",
+    "amount": -2233.83,
+    "account": "Personal",
+    "category": "Utilities",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-01-23",
+    "description": "Overførsel til opsparing",
+    "amount": -575.76,
+    "account": "Common",
+    "category": "Transfer",
+    "type": "Transfer"
+   },
+   {
+    "date": "2026-06-01",
+    "description": "NETTO 1234 KBH",
+    "amount": -27.97,
+    "account": "Personal",
+    "category": "Groceries",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-04-14",
+    "description": "NETTO 1234 KBH",
+    "amount": -1097.53,
+    "account": "Offset",
+    "category": "Groceries",
+    "type": "Savings"
+   },
+   {
+    "date": "2026-04-12",
+    "description": "Electric company",
+    "amount": -1151.71,
+    "account": "Offset",
+    "category": "Groceries",
+    "type": "Savings"
+   },
+   {
+    "date": "2026-07-27",
+    "description": "Irma",
+    "amount": -1810.48,
+    "account": "Personal",
+    "category": "Healthcare",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-07-17",
+    "description": "Internet provider",
+    "amount": -2433.76,
+    "account": "Common",
+    "category": "Utilities",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-07-19",
+    "description": "Føtex Food",
+    "amount": -1994.52,
+    "account": "Common",
+    "category": "Groceries",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-03-12",
+    "description": "Pharmacy",
+    "amount": -1273.52,
+    "account": "Personal",
+    "category": "Healthcare",
+    "type": "Expense"
+   },
+   {
+    "date": "2026-07-12",
+    "description": "Salary Example Corp",
+    "amount": 28000.0,
+    "account": "Offset",
+    "category": "Salary",
+    "type": "Income"
+   },
+   {
+    "date": "2026-05-23",
+    "description": "Bookshop",
+    "amount": -1258.09,
+    "account": "Offset",
+    "category": "",
+    "type": "Savings"
+   },
+   {
+    "date": "2026-03-19",
+    "description": "Lidl",
+    "amount": 2285.28,
+    "account": "Common",
+    "category": "Groceries",
+    "type": "Income"
+   },
+   {
+    "date": "2026-03-19",
+    "description": "Lidl",
+    "amount": 2285.28,
+    "account": "Common",
+    "category": "Groceries",
+    "type": "Income"
+   },
+   {
+    "date": "2026-07-26",
+    "description": "  MOBILE SUBSCRIPTION ",
+    "amount": -2233.83,
+    "account": "Personal",
+    "category": "Utilities",
+    "type": "Expense"
+   }
+  ],
+  "keys": [
+   "Common|2026-03-19|lidl|2285.28#1",
+   "Personal|2026-07-26|mobile subscription|-2233.83#1",
+   "Common|2026-01-23|overførsel til opsparing|-575.76#1",
+   "Personal|2026-06-01|netto 1234 kbh|-27.97#1",
+   "Offset|2026-04-14|netto 1234 kbh|-1097.53#1",
+   "Offset|2026-04-12|electric company|-1151.71#1",
+   "Personal|2026-07-27|irma|-1810.48#1",
+   "Common|2026-07-17|internet provider|-2433.76#1",
+   "Common|2026-07-19|føtex food|-1994.52#1",
+   "Personal|2026-03-12|pharmacy|-1273.52#1",
+   "Offset|2026-07-12|salary example corp|28000.00#1",
+   "Offset|2026-05-23|bookshop|-1258.09#1",
+   "Common|2026-03-19|lidl|2285.28#2",
+   "Common|2026-03-19|lidl|2285.28#3",
+   "Personal|2026-07-26|mobile subscription|-2233.83#2"
+  ]
+ },
+ "encrypted": {
+  "password": "synthetic-pass-1",
+  "backup": {
+   "format": "finance-pocket-backup",
+   "version": 1,
+   "exportedAt": "2026-12-10T05:35:07.964Z",
+   "settings": {},
+   "transactions": [
+    {
+     "id": "Offset|2026-04-10|irma|-391.66#1",
+     "key": "Offset|2026-04-10|irma|-391.66#1",
+     "date": "2026-04-10",
+     "description": "Irma",
+     "amount": -391.66,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Offset",
+     "category": "Salary",
+     "type": "Income",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Personal|2026-05-26|rema 1000|-903.81#1",
+     "key": "Personal|2026-05-26|rema 1000|-903.81#1",
+     "date": "2026-05-26",
+     "description": "Rema 1000",
+     "amount": -903.81,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Personal",
+     "category": "Groceries",
+     "type": "Expense",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Personal|2026-02-09|mobile subscription|-2017.60#1",
+     "key": "Personal|2026-02-09|mobile subscription|-2017.60#1",
+     "date": "2026-02-09",
+     "description": "Mobile subscription",
+     "amount": -2017.6,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Personal",
+     "category": "Utilities",
+     "type": "Expense",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Common|2026-04-06|netflix|-1831.08#1",
+     "key": "Common|2026-04-06|netflix|-1831.08#1",
+     "date": "2026-04-06",
+     "description": "Netflix",
+     "amount": -1831.08,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Common",
+     "category": "Entertainment",
+     "type": "Expense",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Offset|2026-06-03|cinema|-625.94#1",
+     "key": "Offset|2026-06-03|cinema|-625.94#1",
+     "date": "2026-06-03",
+     "description": "Cinema",
+     "amount": -625.94,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Personal|2026-02-27|netflix|-1433.06#1",
+     "key": "Personal|2026-02-27|netflix|-1433.06#1",
+     "date": "2026-02-27",
+     "description": "Netflix",
+     "amount": -1433.06,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Personal",
+     "category": "Entertainment",
+     "type": "Expense",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Offset|2026-04-14|unknown shop|-1131.17#1",
+     "key": "Offset|2026-04-14|unknown shop|-1131.17#1",
+     "date": "2026-04-14",
+     "description": "Unknown shop",
+     "amount": -1131.17,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Offset",
+     "category": "Entertainment",
+     "type": "Savings",
+     "reviewed": true,
+     "updatedAt": ""
+    },
+    {
+     "id": "Common|2026-01-03|føtex food|-704.68#1",
+     "key": "Common|2026-01-03|føtex food|-704.68#1",
+     "date": "2026-01-03",
+     "description": "Føtex Food",
+     "amount": -704.68,
+     "balance": null,
+     "currency": "DKK",
+     "account": "Common",
+     "category": "Groceries",
+     "type": "Expense",
+     "reviewed": true,
+     "updatedAt": ""
+    }
+   ]
+  },
+  "file": {
+   "format": "finance-pocket-encrypted",
+   "version": 1,
+   "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 100000,
+    "salt": "3pwM2fctS8lZQjUY4JQjkA=="
+   },
+   "cipher": {
+    "name": "AES-GCM",
+    "iv": "XWHX/P0WLhGFndTv"
+   },
+   "data": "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"
+  }
+ },
  "generatedBy": "tools/make_fixtures.py from Finance-App finance_core/budget.py and utils/categorizer.py",
  "cases": [
   {
