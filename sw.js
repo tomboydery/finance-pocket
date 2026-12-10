@@ -1,7 +1,7 @@
 // Offline support: the app files are cached on first visit and served from the
 // cache afterwards. Only this site's own files are handled; the app makes no
 // other requests. Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v5";
+const VERSION = "finance-pocket-v6";
 const FILES = [
   "./",
   "index.html",
@@ -39,6 +39,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  // Only the app page itself replaces the cached copy, so opening privacy.html
+  // cannot overwrite the offline app.
+  const path = new URL(request.url).pathname;
+  const isAppPage = path.endsWith("/") || path.endsWith("/index.html");
+  if (request.mode === "navigate" && !isAppPage) return;
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
