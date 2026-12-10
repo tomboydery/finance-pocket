@@ -15,9 +15,10 @@ import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsF
 import { encryptBackup, decryptBackup, isEncrypted, mergeTransactions, MIN_PASSWORD_LENGTH } from "./sync.js";
 import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
+import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 
 const state = {
   transactions: [],
@@ -31,6 +32,7 @@ const state = {
   persisted: false,
   // The sync password, kept in memory only until the app is closed.
   syncPassword: null,
+  driveBusy: false,
 };
 
 // ---------- helpers ----------
@@ -1056,6 +1058,32 @@ function pasteBoliga() {
 
 // ---------- settings ----------
 
+function driveCard() {
+  const d = driveSettings();
+  const when = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+  if (!d.clientId) {
+    return `
+    <div class="card">
+      <h2>Google Drive sync</h2>
+      <p class="sub">Sync with the desktop app through your Google Drive, no file picking.</p>
+      <p class="small muted">Signs in to Google with the narrowest Drive permission: the app can only see the files it creates in a “Finance Sync” folder. Files are encrypted with your password before they leave the phone. Needs a Google Cloud Client ID; see the README.</p>
+      <button class="btn block" data-action="drive-connect">Connect Google Drive</button>
+    </div>`;
+  }
+  const status = [
+    d.lastUploadedAt ? `Last synced ${esc(when(d.lastUploadedAt))}.` : "Not synced yet.",
+    d.lastImportedAt ? `Desktop changes last received ${esc(when(d.lastImportedAt))}.` : "",
+  ].filter(Boolean).join(" ");
+  return `
+    <div class="card">
+      <h2>Google Drive sync</h2>
+      <p class="sub">${status}</p>
+      <button class="btn primary block" data-action="drive-sync" ${state.driveBusy ? "disabled" : ""}>${state.driveBusy ? "Syncing…" : "Sync with Google Drive"}</button>
+      <p class="small muted" data-style="margin:10px 0 8px">Gets the desktop's changes, then uploads this phone's. Google may ask you to confirm your account about once an hour.</p>
+      <button class="btn block" data-action="drive-disconnect">Disconnect Google Drive</button>
+    </div>`;
+}
+
 function renderSettings() {
   const root = $("#view-settings");
   const s = state.settings;
@@ -1089,6 +1117,8 @@ function renderSettings() {
       </div>
     </div>
 
+    ${driveCard()}
+
     <div class="card">
       <h2>Backup and sync</h2>
       <p class="sub">${state.transactions.length} transactions stored on this device${state.persisted ? ", protected from automatic clean-up" : ""}.</p>
@@ -1108,7 +1138,7 @@ function renderSettings() {
 
     <div class="card small">
       <h2>Privacy</h2>
-      <p class="muted">Finance Pocket has no server. Bank files are read in the browser and kept in this browser's storage on this device. The page is not allowed to contact other websites, uses no API keys and no analytics. Categories are suggested from keywords, offline.</p>
+      <p class="muted">Finance Pocket has no server. Bank files are read in the browser and kept in this browser's storage on this device. The page may only contact Google, and only if you connect Google Drive; it uses no API keys and no analytics. Categories are suggested from keywords, offline. <a href="privacy.html">Privacy policy</a></p>
       <p class="muted">Version ${VERSION}</p>
     </div>`;
 }
@@ -1192,24 +1222,35 @@ async function readSyncFile() {
   throw new Error("wrong password");
 }
 
+/** Merge a decrypted sync file into this device; returns a summary for a toast. */
+async function applySyncData(data) {
+  const { transactions, comps } = readBackup(data);
+  const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
+  const compMerge = mortgage.mergeComps(state.comps, comps);
+  if (compMerge.added) await saveComps(compMerge.comps);
+  await store.putTransactions(changed);
+  const byId = new Map(changed.map((r) => [r.id, r]));
+  const known = new Set(state.transactions.map((r) => r.id));
+  state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
+  if (added) state.month = months()[0];
+  render();
+  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}`;
+}
+
 async function importSync() {
   try {
     const data = await readSyncFile();
     if (!data) return;
-    const { transactions, comps } = readBackup(data);
-    const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
-    const compMerge = mortgage.mergeComps(state.comps, comps);
-    if (compMerge.added) await saveComps(compMerge.comps);
-    await store.putTransactions(changed);
-    const byId = new Map(changed.map((r) => [r.id, r]));
-    const known = new Set(state.transactions.map((r) => r.id));
-    state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
-    if (added) state.month = months()[0];
-    render();
-    toast(`Synced: ${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}`);
+    toast(`Synced: ${await applySyncData(data)}`);
   } catch (err) {
     toast(`Could not import: ${err.message}`);
   }
+}
+
+/** Everything on the device, encrypted; this device's Google Drive connection is left out. */
+function encryptedBackup(password) {
+  const { drive: _drive, ...shared } = state.settings;
+  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps), password);
 }
 
 async function exportBackup() {
@@ -1221,7 +1262,7 @@ async function exportBackup() {
   if (password === null) return;
   state.syncPassword = password;
   toast("Encrypting…");
-  const data = await encryptBackup(makeBackup(state.transactions, state.settings, undefined, state.comps), password);
+  const data = await encryptedBackup(password);
   // Local date and time, so the desktop can tell several exports on one day apart.
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
@@ -1252,7 +1293,8 @@ async function restoreBackup() {
     if (!data) return;
     const { transactions, settings, comps: backupComps } = readBackup(data);
     if (!confirm(`Replace the ${state.transactions.length} transactions on this device with the ${transactions.length} in the backup?`)) return;
-    const merged = { ...store.DEFAULT_SETTINGS, ...settings };
+    const { drive: _ignored, ...restored } = settings || {};
+    const merged = { ...store.DEFAULT_SETTINGS, ...restored, ...(state.settings.drive ? { drive: state.settings.drive } : {}) };
     const comps = mortgage.mergeComps([], backupComps).comps;
     await store.replaceAll(transactions, merged, comps);
     state.transactions = transactions;
@@ -1263,6 +1305,99 @@ async function restoreBackup() {
     toast(`Restored ${transactions.length} transactions`);
   } catch (err) {
     toast(`Could not restore: ${err.message}`);
+  }
+}
+
+// ---------- Google Drive ----------
+
+const driveSettings = () => state.settings.drive || {};
+
+function connectDrive() {
+  openSheet(
+    `
+    <h2>Connect Google Drive</h2>
+    <p class="muted small">Paste the Client ID of the “Web application” sign-in you made in Google Cloud. It ends in .apps.googleusercontent.com.</p>
+    <form id="drive-form">
+      <label class="field"><span>Google Client ID</span><input id="drive-client" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+      <p class="small neg" id="drive-error" hidden></p>
+      <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="drive-cancel">Cancel</button></div>
+    </form>`,
+    (dlg) => {
+      $("#drive-client", dlg).focus();
+      $("#drive-cancel", dlg).addEventListener("click", closeSheet);
+      $("#drive-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const value = $("#drive-client", dlg).value.trim();
+        if (!drive.isClientId(value)) {
+          $("#drive-error", dlg).textContent = "That does not look like a Google Client ID.";
+          $("#drive-error", dlg).hidden = false;
+          return;
+        }
+        await saveSettings({ drive: { clientId: value } });
+        closeSheet();
+        renderSettings();
+        drive.loadGoogleSignIn().catch(() => {});
+        toast("Google Drive connected. Tap Sync with Google Drive.");
+      });
+    },
+  );
+}
+
+async function disconnectDrive() {
+  if (!confirm("Disconnect Google Drive on this phone? The files already in Drive stay there.")) return;
+  drive.forgetToken();
+  const { drive: _drive, ...rest } = state.settings;
+  state.settings = rest;
+  await store.saveSettings(state.settings);
+  renderSettings();
+  toast("Google Drive disconnected");
+}
+
+async function syncDrive() {
+  const { clientId } = driveSettings();
+  if (!clientId || state.driveBusy) return;
+  state.driveBusy = true;
+  renderSettings();
+  try {
+    // Ask Google first, while the tap still counts as the user's action (popups need it).
+    await drive.loadGoogleSignIn();
+    const token = await drive.getToken(clientId);
+    const password = state.syncPassword || await askPassword({
+      title: "Sync password",
+      text: "The same password as on the desktop. It encrypts the files in Google Drive and cannot be recovered if forgotten.",
+      confirm: true,
+    });
+    if (password === null) return;
+    toast("Syncing with Google Drive…");
+    const { state: next, imported } = await drive.syncRound(drive.createDrive(token), driveSettings(), {
+      importText: async (text) => {
+        let envelope;
+        try {
+          envelope = JSON.parse(text);
+        } catch {
+          throw new Error("the desktop's file in Google Drive is not valid JSON");
+        }
+        const data = isEncrypted(envelope) ? await decryptBackup(envelope, password) : envelope;
+        return applySyncData(data);
+      },
+      makeText: async () => JSON.stringify(await encryptedBackup(password)),
+    });
+    state.syncPassword = password;
+    await saveSettings({ drive: { ...next, clientId } });
+    toast(imported ? `Synced with Google Drive: ${imported}` : "Synced with Google Drive: nothing new from the desktop; this phone's file is uploaded");
+  } catch (err) {
+    if (/Wrong password/.test(err.message)) {
+      state.syncPassword = null;
+      toast("Could not sync: wrong password for the desktop's file");
+    } else if (err instanceof drive.DriveError && err.status === 401) {
+      drive.forgetToken();
+      toast("Google sign-in expired. Tap Sync again.");
+    } else {
+      toast(`Could not sync: ${err.message}`);
+    }
+  } finally {
+    state.driveBusy = false;
+    if (state.view === "settings") renderSettings();
   }
 }
 
@@ -1383,6 +1518,12 @@ document.addEventListener("click", async (event) => {
       return importBills();
     case "export":
       return exportBackup();
+    case "drive-connect":
+      return connectDrive();
+    case "drive-sync":
+      return syncDrive();
+    case "drive-disconnect":
+      return disconnectDrive();
     case "restore":
       return restoreBackup();
     case "import-sync":
@@ -1439,6 +1580,8 @@ async function start() {
   applyTheme();
   state.month = months()[0] || currentMonth();
   render();
+  // Load Google's sign-in early only if Drive is connected, so the Sync tap can open it at once.
+  if (state.settings.drive?.clientId) drive.loadGoogleSignIn().catch(() => {});
   store.requestPersistence().then((ok) => {
     state.persisted = ok;
     if (state.view === "settings") renderSettings();

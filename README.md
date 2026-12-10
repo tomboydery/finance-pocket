@@ -9,8 +9,10 @@ a small web app you can add to your home screen.
 - **Your data stays on your device.** Bank files are read in the browser and
   stored in the browser's own storage (IndexedDB) on that device. There is no
   server, no account, no analytics.
-- **The page cannot send data anywhere.** Its Content Security Policy only allows
-  files from this site and blocks connections to any other address.
+- **The page cannot send data anywhere else.** Its Content Security Policy only
+  allows files from this site, plus Google's sign-in and the Google Drive API.
+  Those are used only if you connect Google Drive, and only to move sync files
+  that were encrypted on the phone first.
 - **No API keys.** Categories are suggested from keywords, offline.
 - **No personal details in the code.** Accounts, budgets and bills are entered in
   the app and saved on the device. The examples and test data are fictional.
@@ -18,8 +20,7 @@ a small web app you can add to your home screen.
   password-encrypted file with everything. Clearing the browser's site data
   deletes the app's data, so export a backup now and then.
 - **Privacy policy:** [privacy.html](https://tomboydery.github.io/finance-pocket/privacy.html)
-  covers both apps, including optional Google Drive sync (in progress), which
-  would use Google's narrowest Drive permission and upload only encrypted sync files.
+  covers both apps, including the optional Google Drive sync.
 
 ## Install on a phone
 
@@ -37,8 +38,29 @@ your laptop. Use a sync file to move it (below).
 The phone and the desktop Finance app (Finance-App) exchange transactions
 through one password-encrypted file; there is no server in between.
 
-**Automatic, through a Google Drive folder** (set up once; steps in
-Finance-App's README):
+**Through Google Drive, by signing in** (no Drive app needed on the computer):
+
+1. Once, in Google Cloud (console.cloud.google.com), under your own account:
+   create a project, enable the **Google Drive API**, set up the sign-in screen
+   (Google Auth Platform) with only the `.../auth/drive.file` permission, and
+   publish it. Create two clients: a **Web application** with the authorized
+   JavaScript origin `https://<your-github-name>.github.io`, and a **Desktop app**
+   (download its JSON).
+2. Phone: Settings → Google Drive sync → **Connect Google Drive**, paste the Web
+   application's Client ID, then **Sync with Google Drive**.
+3. Desktop: Transactions tab → Sync with Finance Pocket → choose the Desktop app
+   JSON → **Sign in with Google**.
+
+Both apps then share a **Finance Sync** folder in your Drive. The phone writes
+`finance-pocket-sync.json` and the desktop `finance-desktop-sync.json`; each
+file is encrypted with your sync password before it is uploaded, and the
+`drive.file` permission lets the apps see only the files they created. Tap
+**Sync with Google Drive** on the phone to get the desktop's changes and upload
+the phone's; the desktop checks when it starts and on **Sync now**. Google asks
+the phone to confirm your account about once an hour.
+
+**Through a folder synced by Google Drive for desktop** (steps in Finance-App's
+README):
 
 - **Phone → desktop:** Settings → Export backup / sync file → share to Google
   Drive, into the sync folder. The desktop app imports the newest phone file

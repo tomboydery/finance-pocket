@@ -14,6 +14,9 @@ of the transactions/budget part of the Finance-App repository. See README.md.
 - `js/ledger.js`: import/dedupe, transaction keys, backups, bills import (pure).
 - `js/sync.js`: encrypted sync files and merging; mirrors Finance-App
   `finance_core/sync.py`. Change both together and keep their tests in step.
+- `js/drive.js`: optional Google Drive sync (Google sign-in, drive.file permission,
+  shared "Finance Sync" folder); mirrors Finance-App `finance_core/drive_sync.py`.
+- `privacy.html`: the privacy policy linked from Google's sign-in screen.
 - `js/store.js`: IndexedDB storage. `js/demo.js`: fictional example data.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and install.
 - `tests/*.test.mjs`: `npm test` (node:test). `tests/fixtures/parity.json` is
@@ -22,6 +25,11 @@ of the transactions/budget part of the Finance-App repository. See README.md.
 ## Rules
 
 - Data stays on the device: no network requests, analytics, CDNs or API keys.
+  The one exception, approved by the user: after Google Drive is connected in
+  Settings, Google's sign-in script and the Drive API (listed in the CSP) move the
+  encrypted sync files. Never send unencrypted data, and never widen the CSP
+  beyond those Google addresses. The Google Client ID is entered on the device,
+  not committed.
   Keep the Content Security Policy in `index.html` strict (no inline scripts or
   style attributes in markup; `js/app.js` applies `data-style` through the DOM).
 - No personal details (names, addresses, account numbers, real transactions,
