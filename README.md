@@ -106,6 +106,9 @@ and a changed file is rejected. The password cannot be recovered.
    forecasts fixed bills. Each account can have budgets of its own: choose the
    account (for example Common) and tap Edit budgets. All accounts then shows
    the total of the accounts' budgets per category.
+   Settings → Netted categories combines a category's money in and out (for
+   example work expenses that are paid back) per account and month; only the
+   difference counts, as a cost or income in a category you choose.
 5. **Home** projects your Totalkredit and BoligPrioritet loans month by month,
    shows your loan-to-value (LTV) today and the month it reaches 80%, with a
    choice of yearly home-price growth (flat by default). Add sales of similar

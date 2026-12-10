@@ -69,6 +69,54 @@ export function isTransfer(row) {
   return str(row.category).trim() === "Transfer" || str(row.type).trim() === "Transfer";
 }
 
+/**
+ * Net some categories instead of counting their money in and out separately.
+ * rules: [{ category, reportAs }]. For each rule, account and month, the
+ * category's transactions are replaced by one row holding their sum: a net
+ * cost is an "Expense" in reportAs, a net gain is "Income" in reportAs, and a
+ * sum of zero leaves nothing. The row keeps the originals in netOf. Other rows
+ * are returned unchanged. Used for the Overview and Budget figures only.
+ */
+export function applyNetting(rows, rules) {
+  const targets = new Map();
+  for (const rule of rules || []) {
+    const category = str(rule && rule.category).trim();
+    const reportAs = str(rule && rule.reportAs).trim();
+    if (category && reportAs && category !== reportAs) targets.set(category, reportAs);
+  }
+  if (!targets.size) return rows || [];
+  const out = [];
+  const groups = new Map();
+  for (const row of rows || []) {
+    const category = str(row.category).trim();
+    if (!targets.has(category) || !/^\d{4}-\d{2}-\d{2}$/.test(str(row.date)) || !isNum(row.amount)) {
+      out.push(row);
+      continue;
+    }
+    const key = JSON.stringify([category, str(row.account), yearMonth(row.date)]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  for (const [key, members] of groups) {
+    const [category, account, month] = JSON.parse(key);
+    const net = Math.round(members.reduce((sum, r) => sum + r.amount, 0) * 100) / 100;
+    if (net === 0) continue;
+    out.push({
+      id: `net|${category}|${account}|${month}`,
+      date: members.map((r) => r.date).sort().at(-1),
+      account,
+      description: `${category}, net of ${members.length}`,
+      amount: net,
+      currency: "DKK",
+      category: targets.get(category),
+      type: net < 0 ? "Expense" : "Income",
+      reviewed: true,
+      netOf: [...members].sort((a, b) => byKey(b.date, a.date)),
+    });
+  }
+  return out;
+}
+
 /** Monthly income, expenses, net and savings rate (build_monthly_cashflow_summary). */
 export function monthlyCashflowSummary(rows) {
   const valid = validRows(rows);

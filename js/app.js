@@ -3,6 +3,7 @@ import {
   TRANSACTION_TYPES,
   monthlyCashflowSummary,
   cashflowTransactions,
+  applyNetting,
   expensesByCategory,
   cashflowSankeyData,
   analyzeCategoryTrends,
@@ -22,7 +23,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.8.2";
+const VERSION = "0.9.0";
 
 const state = {
   transactions: [],
@@ -78,6 +79,8 @@ const addMonths = (ym, n) => {
 const inMonth = (rows, ym) => rows.filter((r) => r.date.startsWith(ym));
 const months = () => [...new Set(state.transactions.map((r) => r.date.slice(0, 7)))].sort().reverse();
 const toReview = () => state.transactions.filter((r) => !r.reviewed);
+/** Transactions for the Overview and Budget figures, with netted categories combined (Settings). */
+const reportRows = () => applyNetting(state.transactions, state.settings.netCategories || []);
 
 function allCategories() {
   const set = new Set(Object.keys(CATEGORY_KEYWORDS));
@@ -195,10 +198,11 @@ function renderOverview() {
     return;
   }
   const month = state.month;
-  const summary = monthlyCashflowSummary(state.transactions);
+  const rows = reportRows();
+  const summary = monthlyCashflowSummary(rows);
   const row = summary.find((s) => s.month === month) || { income: 0, expenses: 0, net: 0, savingsRate: 0 };
   const prev = summary.find((s) => s.month === addMonths(month, -1));
-  const monthRows = inMonth(state.transactions, month);
+  const monthRows = inMonth(rows, month);
 
   const delta = (now, before, goodWhenUp) => {
     if (!before) return "";
@@ -270,7 +274,7 @@ function renderOverview() {
   const allBudgets = budgetsForScope(state.settings, "All");
   const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, allBudgets[c.category] || 0)));
   // The same transactions as the Spending tile, so each row lists exactly what makes up its total.
-  const spendingRows = cashflowTransactions(state.transactions, month).spending;
+  const spendingRows = cashflowTransactions(rows, month).spending;
   const byCategory = cats.length
     ? `
     <div class="card">
@@ -298,7 +302,7 @@ function renderOverview() {
     : `<div class="card"><h2>Spending by category</h2><p class="muted">No spending recorded in ${esc(monthLabel(month))}.</p></div>`;
 
   // Trends: each category's last two months up to the selected month.
-  const trends = analyzeCategoryTrends(state.transactions.filter((r) => r.date.slice(0, 7) <= month)).filter((t) => t.latestMonth === month);
+  const trends = analyzeCategoryTrends(rows.filter((r) => r.date.slice(0, 7) <= month)).filter((t) => t.latestMonth === month);
   const trendCard = trends.length
     ? `
     <div class="card">
@@ -328,6 +332,19 @@ function renderOverview() {
 
 /** One transaction as a tappable row; meta is the small grey line under it. */
 function txButton(r, meta) {
+  if (r.netOf) {
+    // A netted category: tap to see the transactions it combines.
+    return `
+      <details class="net-tx">
+        <summary class="tx">
+          <span class="desc">${esc(r.description)} <span class="chev" aria-hidden="true">›</span></span>
+          <span class="amt num ${r.amount > 0 ? "pos" : ""}">${money2(r.amount)}</span>
+          <span class="meta">${esc(meta)} · ${r.amount < 0 ? "net cost" : "net gain"}</span>
+          <span class="tag"><span class="pill">${esc(r.category)}</span></span>
+        </summary>
+        <div class="net-members">${r.netOf.map((m) => txButton(m, `${dayLabel(m.date)} · ${m.account}`)).join("")}</div>
+      </details>`;
+  }
   return `
       <button class="tx ${r.reviewed ? "" : "unreviewed"}" data-tx="${esc(r.id)}">
         <span class="desc">${esc(r.description)}</span>
@@ -361,11 +378,12 @@ function groupedTransactions(rows) {
 /** What makes up one of the Overview tiles for the selected month. */
 function showKpi(kind) {
   const month = state.month;
-  const summary = monthlyCashflowSummary(state.transactions);
+  const rows = reportRows();
+  const summary = monthlyCashflowSummary(rows);
   const row = summary.find((s) => s.month === month) || { income: 0, expenses: 0, net: 0, savingsRate: 0 };
   const prevMonth = addMonths(month, -1);
   const prev = summary.find((s) => s.month === prevMonth);
-  const { income, spending } = cashflowTransactions(state.transactions, month);
+  const { income, spending } = cashflowTransactions(rows, month);
   const line = (label, value, cls = "") => `<li><span>${label}</span><span class="num ${cls}">${value}</span></li>`;
   const prevLine = (key, label) =>
     prev ? `<p class="small muted">${esc(monthLabel(prevMonth))}: ${label} ${key === "rate" ? (prev.income > 0 ? pct0.format(prev.savingsRate) + "%" : "–") : money(prev[key])}</p>` : "";
@@ -638,7 +656,8 @@ function renderBudget() {
   const scope = state.budgetScope;
   const perAccount = hasAccountBudgets(state.settings);
   const budgets = budgetsForScope(state.settings, scope);
-  const { comparison, byAccount } = monthlyBudgetComparison(state.transactions, budgets, state.budgetScope);
+  const reported = reportRows();
+  const { comparison, byAccount } = monthlyBudgetComparison(reported, budgets, state.budgetScope);
   const thisMonth = comparison.filter((c) => c.month === state.month);
 
   // Budgeted categories with no spending yet still show, at 0.
@@ -657,7 +676,7 @@ function renderBudget() {
   // Tap a category to see the transactions that make up its total.
   const expandable = (category, summaryHtml) => {
     const key = `${scope}|${state.month}|${category}`;
-    const txs = budgetTransactions(state.transactions, state.month, category, scope);
+    const txs = budgetTransactions(reported, state.month, category, scope);
     const items = txs.map((t) => txButton(t, `${dayLabel(t.date)}${scope === "All" ? ` · ${t.account}` : ""}`)).join("");
     return `
       <details class="cat-tx" data-budget-row="${esc(key)}" ${state.openBudgetRows.has(key) ? "open" : ""}>
@@ -750,7 +769,7 @@ function editBudgets() {
   const shared = state.settings.budgets || {};
   // The first account budgets replace the single all-accounts set; offer it as a starting point.
   const offerCopy = scope !== "All" && !Object.keys(budgets).length && Object.keys(shared).length;
-  const categories = budgetCategories(state.transactions, offerCopy ? { ...shared, ...budgets } : budgets);
+  const categories = budgetCategories(reportRows(), offerCopy ? { ...shared, ...budgets } : budgets);
   const firstSplit = scope !== "All" && !hasAccountBudgets(state.settings) && Object.keys(shared).length;
   openSheet(
     `
@@ -1256,6 +1275,15 @@ function renderSettings() {
     </div>
 
     <div class="card">
+      <h2>Netted categories</h2>
+      <p class="sub">Money in and out of these categories is added together per account and month. Only the difference counts in Overview and Budget, as a cost or income in the category you choose. Transactions themselves are not changed.</p>
+      <ul class="list-plain">
+        ${(s.netCategories || []).map((r, i) => `<li><span>${esc(r.category)} <span class="muted">→ ${esc(r.reportAs)}</span></span><button class="icon-btn" data-remove-net="${i}" aria-label="Stop netting ${esc(r.category)}">✕</button></li>`).join("") || `<li class="muted">None.</li>`}
+      </ul>
+      <button class="btn block" data-action="add-net" data-style="margin-top:8px">Add netted category</button>
+    </div>
+
+    <div class="card">
       <h2>Appearance</h2>
       <div class="chips" role="group" aria-label="Theme">
         ${[["auto", "Match phone"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="chip" data-theme-choice="${k}" aria-pressed="${s.theme === k}">${l}</button>`).join("")}
@@ -1546,6 +1574,41 @@ async function syncDrive() {
   }
 }
 
+function addNetCategory() {
+  const used = new Set((state.settings.netCategories || []).map((r) => r.category));
+  const options = (list) => list.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  const categories = allCategories().filter((c) => !used.has(c) && c !== "Transfer");
+  openSheet(
+    `
+    <h2>Net a category</h2>
+    <p class="muted small">For example, work expenses that are paid back: the money out and the money back cancel out, and only what is left counts.</p>
+    <form id="net-form">
+      <label class="field"><span>Category to net</span><select id="net-cat" required>${options(categories)}</select></label>
+      <label class="field"><span>Count what is left as</span><select id="net-as" required>${options(allCategories().filter((c) => c !== "Transfer"))}</select></label>
+      <p class="small neg" id="net-error" hidden></p>
+      <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="net-cancel">Cancel</button></div>
+    </form>`,
+    (dlg) => {
+      if ($("#net-as", dlg).querySelector('option[value="Entertainment"]')) $("#net-as", dlg).value = "Entertainment";
+      $("#net-cancel", dlg).addEventListener("click", closeSheet);
+      $("#net-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const category = $("#net-cat", dlg).value;
+        const reportAs = $("#net-as", dlg).value;
+        if (category === reportAs) {
+          $("#net-error", dlg).textContent = "Choose a different category to count it as.";
+          $("#net-error", dlg).hidden = false;
+          return;
+        }
+        await saveSettings({ netCategories: [...(state.settings.netCategories || []), { category, reportAs }] });
+        closeSheet();
+        render();
+        toast(`${category} is now netted into ${reportAs}`);
+      });
+    },
+  );
+}
+
 function addBill() {
   openSheet(
     `
@@ -1626,6 +1689,10 @@ document.addEventListener("click", async (event) => {
     await saveSettings({ accounts });
     return renderSettings();
   }
+  if (d.removeNet !== undefined) {
+    await saveSettings({ netCategories: (state.settings.netCategories || []).filter((_, i) => i !== Number(d.removeNet)) });
+    return render();
+  }
   if (d.removeBill !== undefined) {
     await saveSettings({ bills: state.settings.bills.filter((_, i) => i !== Number(d.removeBill)) });
     return renderSettings();
@@ -1652,6 +1719,8 @@ document.addEventListener("click", async (event) => {
     }
     case "add-bill":
       return addBill();
+    case "add-net":
+      return addNetCategory();
     case "edit-home":
       return editHome();
     case "import-home":
