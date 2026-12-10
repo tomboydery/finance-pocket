@@ -2,7 +2,7 @@
 // Finance-App finance_core/mortgage.py (tests/parity.test.mjs checks they agree).
 // Pure functions; anything that depends on today's date takes `today` (yyyy-mm-dd).
 
-import { parseAmount } from "./csv.js";
+import { parseAmount, parseDate, splitCsv } from "./csv.js";
 
 const DAY_MS = 86400000;
 
@@ -400,4 +400,93 @@ export function homeFromSettingsFile(data) {
     };
   }
   return out;
+}
+
+// ---------- comparable sales pasted as a table ----------
+
+const COMP_COLUMNS = {
+  address: ["address", "adresse", "vej"],
+  saleDate: ["saledate", "solddate", "date", "dato", "salgsdato", "handelsdato"],
+  areaSqm: ["sqm", "m2", "kvm", "area", "areasqm", "livingarea", "livingaream2", "size", "boligareal", "areal", "boligstorrelse", "storrelse"],
+  salePrice: ["pricedkk", "price", "saleprice", "pris", "kobesum", "kontantpris", "salgspris"],
+  tradeType: ["tradetype", "salestype", "saletype", "salgstype", "handelstype", "type"],
+  assessment: ["assessment", "offentligvurdering", "offentligvurderinglatest", "ejendomsvaerdi"],
+  distanceKm: ["distancekm", "distance", "afstand", "afstandkm"],
+};
+
+/** "Sale date", "sale_date" and "Salgsdato" all fold to plain letters and digits. */
+const foldHeader = (h) =>
+  String(h).trim().toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]/g, "");
+
+function tableColumns(header) {
+  const folded = header.map(foldHeader);
+  const out = {};
+  for (const [field, names] of Object.entries(COMP_COLUMNS)) {
+    const i = folded.findIndex((h) => names.includes(h));
+    if (i >= 0) out[field] = i;
+  }
+  return out;
+}
+
+/**
+ * Comparable sales from a pasted table (comma, semicolon or tab separated, with
+ * a header row). Needs date, living area and price columns; address, trade type,
+ * public assessment and distance are read when present. Family sales
+ * ("Fam. Salg", "familiehandel") are often below market price and are left out
+ * unless `includeFamilySales`.
+ */
+export function parseCompsTable(text, { includeFamilySales = false, defaultMatchScore = 0.8, defaultDistanceKm = 2 } = {}) {
+  const source = String(text ?? "").replace(/^﻿/, "");
+  const firstLine = source.split(/\r?\n/).find((line) => line.trim()) || "";
+  let best = null;
+  for (const delimiter of ["\t", ";", ","]) {
+    if (!firstLine.includes(delimiter)) continue;
+    const rows = splitCsv(source, delimiter);
+    const columns = tableColumns(rows[0] || []);
+    if (["saleDate", "areaSqm", "salePrice"].every((k) => k in columns)) {
+      best = { rows, columns };
+      break;
+    }
+  }
+  if (!best) {
+    return { ok: false, columns: null, error: "Couldn't find columns for the sale date, living area (m²) and price in the first row.", comps: [] };
+  }
+  const { rows, columns } = best;
+  const cell = (row, field) => (field in columns ? String(row[columns[field]] ?? "").trim() : "");
+  const number = (row, field) => {
+    const v = cell(row, field);
+    if (!v || /^(null|none|nan|-|n\/a)$/i.test(v)) return null;
+    const n = parseAmount(v.replace(/kr\.?|dkk|m²|m2/gi, ""));
+    return Number.isFinite(n) ? n : null;
+  };
+  const comps = [];
+  let family = 0;
+  let invalid = 0;
+  for (const row of rows.slice(1)) {
+    const tradeType = cell(row, "tradeType");
+    if (/fam|familie/i.test(tradeType) && !includeFamilySales) {
+      family++;
+      continue;
+    }
+    const comp = normalizeComp({
+      address: cell(row, "address"),
+      saleDate: parseDate(cell(row, "saleDate")),
+      salePrice: number(row, "salePrice"),
+      areaSqm: number(row, "areaSqm"),
+      distanceKm: number(row, "distanceKm") ?? defaultDistanceKm,
+      matchScore: defaultMatchScore,
+      assessment: number(row, "assessment"),
+      source: "pasted table",
+    });
+    if (comp) comps.push(comp);
+    else invalid++;
+  }
+  return {
+    ok: comps.length > 0,
+    columns,
+    comps,
+    skippedFamily: family,
+    skippedInvalid: invalid,
+    error: comps.length ? "" : "No usable sales: each needs a date, a living area and a price.",
+  };
 }

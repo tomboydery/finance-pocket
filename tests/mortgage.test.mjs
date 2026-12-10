@@ -120,3 +120,32 @@ test("offset estimate and personal_settings import", () => {
   });
   assert.throws(() => m.homeFromSettingsFile({ fixed_bills: [] }));
 });
+
+test("comps pasted as a table: own size per sale, family sales left out", () => {
+  const text = [
+    "address,sale_date,rooms,sqm,price_dkk,price_per_sqm_dkk,monthly_ejerudgift_dkk,trade_type,build_year",
+    '"Prøvevej 1, st. th., 9999 Eksempelby",2026-10-22,3,101,8300000,82178,null,Alm. Salg,1982',
+    '"Prøvevej 2, 2., 9999 Eksempelby",2026-09-23,3,109,7905000,72523,null,Fam. Salg,1897',
+    '"Prøvevej 3, 1. tv., 9999 Eksempelby",2026-09-22,3,null,2600000,36620,null,Alm. Salg,1937',
+    '"Prøvevej 4, 4. tv., 9999 Eksempelby",2026-09-18,3,105,6595000,62810,null,Alm. Salg,1938',
+  ].join("\n");
+  const out = m.parseCompsTable(text);
+  assert.ok(out.ok);
+  assert.deepEqual(out.comps.map((c) => [c.address, c.saleDate, c.areaSqm, c.salePrice]), [
+    ["Prøvevej 1, st. th., 9999 Eksempelby", "2026-10-22", 101, 8300000],
+    ["Prøvevej 4, 4. tv., 9999 Eksempelby", "2026-09-18", 105, 6595000],
+  ]);
+  assert.equal(out.skippedFamily, 1);
+  assert.equal(out.skippedInvalid, 1);
+  assert.equal(out.comps[0].key, "prøvevej 1, st. th., 9999 eksempelby|2026-10-22|8300000");
+  assert.equal(m.parseCompsTable(text, { includeFamilySales: true }).comps.length, 3);
+
+  // Danish headers, semicolons, day-first dates and Danish numbers.
+  const dk = "Adresse;Salgsdato;Boligareal;Købesum;Salgstype\nEksempelgade 9;05-09-2026;90 m²;3.450.000 kr.;Fri handel\n";
+  const d = m.parseCompsTable(dk);
+  assert.deepEqual(d.comps.map((c) => [c.saleDate, c.areaSqm, c.salePrice]), [["2026-09-05", 90, 3450000]]);
+
+  // Boliga page text and tables without the needed columns are not tables.
+  assert.equal(m.parseCompsTable("Eksempelvej 3 Salgsdato 05-09-2026 Købesum 3.450.000 kr").columns, null);
+  assert.equal(m.parseCompsTable("address,price\nA,1").columns, null);
+});

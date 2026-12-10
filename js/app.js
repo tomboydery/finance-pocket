@@ -17,7 +17,7 @@ import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 
 const state = {
   transactions: [],
@@ -868,7 +868,7 @@ function renderHome() {
       </div>
       <div class="btn-row" data-style="margin-top:10px">
         <button class="btn" data-action="add-comp">Add a sale</button>
-        <button class="btn" data-action="paste-boliga">Paste from Boliga</button>
+        <button class="btn" data-action="paste-boliga">Paste a list of sales</button>
       </div>
     </div>`;
   wireLtvChart(root, model);
@@ -1008,12 +1008,16 @@ function editComp(id) {
 function pasteBoliga() {
   openSheet(
     `
-    <h2>Paste from Boliga</h2>
-    <p class="muted small">On boliga.dk, open sold homes (Salg → Solgte boliger) with your area and size filters, select the list of results and copy it. Paste it here. Boliga's lists don't show each home's size, so the size comes from the page address's size filter, or the number below.</p>
+    <h2>Paste sales</h2>
+    <p class="muted small">Paste either a table of sales with a header row (comma, semicolon or tab separated, with columns for the sale date, living area in m² and price; address and trade type are read too), or the results list copied from Boliga's sold homes (Salg → Solgte boliger).</p>
     <form id="paste-form">
       <label class="field"><span>Copied text</span><textarea name="text" rows="6" required></textarea></label>
-      <label class="field"><span>Page address (optional, for the size filter)</span><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.boliga.dk/salg/resultater?…"></label>
-      ${numField("area", "Otherwise, living area for these sales (m²)", homeSettings().sizeSqm, 'min="1"')}
+      <label class="field check"><input type="checkbox" name="family"><span>Include family sales (Fam. Salg). They are often below market price, so they are left out unless ticked.</span></label>
+      <details id="paste-boliga-size"><summary class="small">Size for a Boliga list</summary>
+        <p class="muted small">Boliga's lists don't show each home's size, so it comes from the page address's size filter, or the number below. Tables use their own size column.</p>
+        <label class="field"><span>Page address (optional, for the size filter)</span><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.boliga.dk/salg/resultater?…"></label>
+        ${numField("area", "Otherwise, living area for these sales (m²)", homeSettings().sizeSqm, 'min="1"')}
+      </details>
       <p class="small" id="paste-result" hidden></p>
       <div class="btn-row"><button class="btn primary" type="submit">Add sales</button><button class="btn" type="button" id="paste-cancel">Cancel</button></div>
     </form>`,
@@ -1022,10 +1026,14 @@ function pasteBoliga() {
       $("#paste-form", dlg).addEventListener("submit", async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const out = mortgage.parseBoligaText(String(f.get("text")), String(f.get("url") || ""), 0.8, Number(f.get("area")) || 0);
+        const text = String(f.get("text"));
+        const table = mortgage.parseCompsTable(text, { includeFamilySales: f.get("family") === "on" });
+        const out = table.columns ? table : mortgage.parseBoligaText(text, String(f.get("url") || ""), 0.8, Number(f.get("area")) || 0);
         const result = $("#paste-result", dlg);
         if (!out.ok) {
-          result.textContent = out.error;
+          result.textContent = table.columns && table.skippedFamily
+            ? `All ${table.skippedFamily} sales are family sales. Tick “Include family sales” to add them.`
+            : out.error;
           result.className = "small neg";
           result.hidden = false;
           return;
@@ -1034,7 +1042,11 @@ function pasteBoliga() {
         await saveComps(comps);
         closeSheet();
         render();
-        toast(`Added ${added} sale${added === 1 ? "" : "s"}${out.comps.length > added ? ` (${out.comps.length - added} already listed)` : ""}`);
+        const notes = [];
+        if (out.comps.length > added) notes.push(`${out.comps.length - added} already listed`);
+        if (table.columns && table.skippedFamily) notes.push(`${table.skippedFamily} family sale${table.skippedFamily === 1 ? "" : "s"} left out`);
+        if (table.columns && table.skippedInvalid) notes.push(`${table.skippedInvalid} without a date, size or price`);
+        toast(`Added ${added} sale${added === 1 ? "" : "s"}${notes.length ? ` (${notes.join(", ")})` : ""}`);
       });
     },
   );

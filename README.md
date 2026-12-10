@@ -72,7 +72,10 @@ and a changed file is rejected. The password cannot be recovered.
 5. **Home** projects your Totalkredit and BoligPrioritet loans month by month,
    shows your loan-to-value (LTV) today and the month it reaches 80%, with a
    choice of yearly home-price growth (flat by default). Add sales of similar
-   homes by hand or by pasting Boliga's sold-homes list to estimate the value
+   homes by hand, by pasting a table of sales (comma, semicolon or tab separated,
+   with a header row naming the sale date, living area and price; family sales,
+   "Fam. Salg", are left out unless you tick the box) or by pasting Boliga's
+   sold-homes list to estimate the value
    and the chance your LTV is already 80% or less, P(LTV ≤ 80%). Loan details
    can be imported from Finance-App's `personal_settings.json`; the BoligPrioritet
    interest uses your Offset account balance from your transactions.

@@ -256,3 +256,4 @@ details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; marg
 .field.check { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
 .field.check input { width: 22px; min-height: 22px; }
 .chip:disabled { opacity: 0.45; }
+#paste-boliga-size { margin-bottom: 12px; }
