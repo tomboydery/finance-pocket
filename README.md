@@ -104,9 +104,6 @@ Known differences from the Python app, all in input handling:
   reads it as 1250. Danish formats are read the same way by both.
 - Rows whose date is written differently from the first row (`03.10.2026` after
   `01-10-2026`) are kept; the Python loader drops them.
-- A Boliga price like `850.000 kr` is read as 850,000; the desktop reads it as 850.
-- The extra-payment estimate uses the Totalkredit loan's years left; the desktop
-  assumes 30 years.
 
 Loans and LTV:
 
