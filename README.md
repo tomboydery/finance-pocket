@@ -157,6 +157,9 @@ Loans and LTV:
   Each sale's weight is e^(−months ago/24) × e^(−km away/5) × (0.2 + 0.8 × how
   similar it is), lowered when its price is far from its public assessment
   compared with the other sales.
+- "Only use sales in postcode" leaves out sales whose address has another
+  postcode (the last four-digit number), or none. They stay saved and come
+  back when you clear it.
 - P(LTV ≤ 80%) treats the value as normally distributed around that estimate,
   with a spread of the weighted spread of the sales' kr/m² (at least 5%).
 - The calibrated value blends your own estimate with the sales value, giving the

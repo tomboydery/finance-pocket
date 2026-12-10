@@ -23,7 +23,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.9.0";
+const VERSION = "0.9.1";
 
 const state = {
   transactions: [],
@@ -829,6 +829,7 @@ const DEFAULT_HOME = {
   growthPct: 0,
   valueBasis: "stated",
   overpayment: 5000,
+  compPostcode: "",
 };
 const GROWTH_CHOICES = [0, 1, 2, 3, 5];
 const pct1 = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -854,11 +855,12 @@ function homeModel() {
     offsetBalance: offset, months: Math.round(h.projectionYears * 12), today,
   });
   const total = (Number(h.tk.balance) || 0) + (Number(h.bp.balance) || 0);
-  const valuation = mortgage.estimateValueFromComps(state.comps, h.sizeSqm, total, h.homeValue, today);
+  const compSplit = mortgage.filterCompsByPostcode(state.comps, h.compPostcode);
+  const valuation = mortgage.estimateValueFromComps(compSplit.kept, h.sizeSqm, total, h.homeValue, today);
   const calibrated = h.valueBasis === "calibrated" && valuation.available;
   const value = calibrated ? valuation.calibratedValue : Number(h.homeValue) || 0;
   const forecast = value > 0 ? mortgage.ltvForecast(projection, value, h.growthPct, valuation) : null;
-  return { h, today, offset, offsetEstimate, projection, total, valuation, calibrated, value, forecast };
+  return { h, today, offset, offsetEstimate, projection, total, valuation, calibrated, value, forecast, compSplit };
 }
 
 /** LTV over time as an SVG line with the 80% line; tap or drag to read a month. */
@@ -969,7 +971,11 @@ function renderHome() {
   const at = (years) => projection[Math.min(projection.length, years * 12) - 1];
   const yearly = forecast ? forecast.points.filter((_, i) => i % 12 === 11 || i === 0) : [];
   const over = h.overpayment > 0 && h.tk.balance > 0 ? mortgage.overpaymentScenario(h.tk.balance, h.tk.ratePct, Math.max(1, Math.trunc(h.tk.years)), h.overpayment) : null;
-  const comps = [...state.comps].sort((a, b) => b.saleDate.localeCompare(a.saleDate));
+  const byDate = (a, b) => b.saleDate.localeCompare(a.saleDate);
+  const comps = [...model.compSplit.kept].sort(byDate);
+  const leftOut = [...model.compSplit.excluded].sort(byDate);
+  const compButton = (c) => `<button class="tx" data-comp="${esc(c.id)}"><span class="desc">${esc(c.address || "Unnamed sale")}</span><span class="amt num">${money(c.salePrice)}</span><span class="meta">${esc(fullDate(c.saleDate))} · ${esc(pct0.format(c.areaSqm))} m² · ${esc(String(c.distanceKm))} km</span><span class="tag num muted">${money(c.salePrice / c.areaSqm)}/m²</span></button>`;
+  const postcodeOf = (c) => mortgage.compPostcode(c.address);
 
   root.innerHTML = `
     <div class="kpis">
@@ -1022,6 +1028,8 @@ function renderHome() {
     <div class="card">
       <h2>Comparable sales</h2>
       <p class="sub">Recent sales of similar homes nearby. Recent, close and well-matched sales count most.</p>
+      <label class="inline-input"><span>Only use sales in postcode</span><input id="comp-postcode" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="All" value="${esc(h.compPostcode)}"></label>
+      ${h.compPostcode ? `<p class="small muted">Using ${comps.length} sale${comps.length === 1 ? "" : "s"} in ${esc(h.compPostcode)}${leftOut.length ? `; ${leftOut.length} left out` : ""}. Clear the box to use every sale.</p>` : ""}
       ${valuation.available ? `
         <table class="data"><tbody>
           <tr><td>Weighted price</td><td class="num">${money(valuation.estimatedPpm2)}/m²</td></tr>
@@ -1032,8 +1040,13 @@ function renderHome() {
           <tr><td>Value needed for 80%</td><td class="num">${money(valuation.valueNeededFor80)}</td></tr>
         </tbody></table>` : `<p class="muted small">${esc(valuation.reason)}</p>`}
       <div class="tx-list" data-style="margin-top:10px">
-        ${comps.map((c) => `<button class="tx" data-comp="${esc(c.id)}"><span class="desc">${esc(c.address || "Unnamed sale")}</span><span class="amt num">${money(c.salePrice)}</span><span class="meta">${esc(fullDate(c.saleDate))} · ${esc(pct0.format(c.areaSqm))} m² · ${esc(String(c.distanceKm))} km</span><span class="tag num muted">${money(c.salePrice / c.areaSqm)}/m²</span></button>`).join("") || `<p class="muted small" data-style="padding:12px">No sales yet.</p>`}
+        ${comps.map(compButton).join("") || `<p class="muted small" data-style="padding:12px">${leftOut.length ? `No sales in ${esc(h.compPostcode)} yet.` : "No sales yet."}</p>`}
       </div>
+      ${leftOut.length ? `
+        <details data-style="margin-top:10px"><summary>Left out: ${leftOut.length} sale${leftOut.length === 1 ? "" : "s"} outside ${esc(h.compPostcode)}</summary>
+          <p class="small muted">${leftOut.some((c) => !postcodeOf(c)) ? "Sales with no postcode in the address are left out too; edit the address to add it. " : ""}They stay saved and come back if you change or clear the postcode.</p>
+          <div class="tx-list">${leftOut.map(compButton).join("")}</div>
+        </details>` : ""}
       <div class="btn-row" data-style="margin-top:10px">
         <button class="btn" data-action="add-comp">Add a sale</button>
         <button class="btn" data-action="paste-boliga">Paste a list of sales</button>
@@ -1763,6 +1776,15 @@ document.addEventListener("click", async (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  if (event.target.id === "comp-postcode") {
+    const code = event.target.value.trim();
+    if (code && !/^\d{4}$/.test(code)) {
+      toast("A postcode has four digits");
+      return renderHome();
+    }
+    await saveSettings({ home: { ...homeSettings(), compPostcode: code } });
+    return renderHome();
+  }
   if (event.target.id !== "overpay") return;
   await saveSettings({ home: { ...homeSettings(), overpayment: Math.max(0, Number(event.target.value) || 0) } });
   renderHome();

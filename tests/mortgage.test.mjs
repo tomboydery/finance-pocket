@@ -149,3 +149,36 @@ test("comps pasted as a table: own size per sale, family sales left out", () => 
   assert.equal(m.parseCompsTable("Eksempelvej 3 Salgsdato 05-09-2026 Købesum 3.450.000 kr").columns, null);
   assert.equal(m.parseCompsTable("address,price\nA,1").columns, null);
 });
+
+test("compPostcode reads the last stand-alone four-digit number, like Finance-App postcode_of", () => {
+  assert.equal(m.compPostcode("Eksempelvej 12, 2. th, 2100 København Ø"), "2100");
+  assert.equal(m.compPostcode("Eksempelvej 1234, 2100 København Ø"), "2100");
+  assert.equal(m.compPostcode("Eksempelvej 12, st."), "");
+  assert.equal(m.compPostcode(null), "");
+  assert.equal(m.compPostcode("Eksempelvej 12, 21000"), "");
+});
+
+test("filterCompsByPostcode keeps only sales in that postcode", () => {
+  const comps = [
+    { address: "Eksempelvej 1, 2100 København Ø", salePrice: 3000000 },
+    { address: "Prøvegade 2, 1. tv, 2200 København N", salePrice: 2500000 },
+    { address: "Testvej 3", salePrice: 2000000 },
+    { address: "Eksempelvej 9, 2100 København Ø", salePrice: 3100000 },
+  ];
+  const { kept, excluded } = m.filterCompsByPostcode(comps, "2100");
+  assert.deepEqual(kept.map((c) => c.salePrice), [3000000, 3100000]);
+  assert.deepEqual(excluded.map((c) => c.salePrice), [2500000, 2000000]);
+  assert.equal(m.filterCompsByPostcode(comps, "").kept.length, 4);
+  assert.equal(m.filterCompsByPostcode(comps, " 9999 ").kept.length, 0);
+});
+
+test("a pasted postcode column is added to the address when missing", () => {
+  const text = "Adresse;Postnr;Salgsdato;Boligareal;Købesum\nEksempelvej 1;2100;01-03-2026;80;3.000.000\nPrøvegade 2, 2200 København N;2200;02-03-2026;90;2.700.000";
+  const out = m.parseCompsTable(text);
+  assert.deepEqual(out.comps.map((c) => c.address), ["Eksempelvej 1, 2100", "Prøvegade 2, 2200 København N"]);
+});
+
+test("the settings file postcode becomes the comparable-sales postcode", () => {
+  assert.equal(m.homeFromSettingsFile({ property: { postcode: "2100", size_sqm: 80 } }).compPostcode, "2100");
+  assert.equal(m.homeFromSettingsFile({ property: { size_sqm: 80 } }).compPostcode, undefined);
+});

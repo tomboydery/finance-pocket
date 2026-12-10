@@ -390,6 +390,7 @@ export function homeFromSettingsFile(data) {
   }
   const out = {};
   if (num(p.size_sqm)) out.sizeSqm = num(p.size_sqm);
+  if (/^\d{4}$/.test(String(p.postcode ?? "").trim())) out.compPostcode = String(p.postcode).trim();
   if (data.totalkredit) out.tk = { balance: num(tk.balance) ?? 0, ratePct: num(tk.interest_pct) ?? 0, years: num(tk.years) ?? 30 };
   if (data.boligprioritet) {
     out.bp = {
@@ -406,6 +407,7 @@ export function homeFromSettingsFile(data) {
 
 const COMP_COLUMNS = {
   address: ["address", "adresse", "vej"],
+  postcode: ["postcode", "postnr", "postnummer", "zip", "zipcode", "postalcode"],
   saleDate: ["saledate", "solddate", "date", "dato", "salgsdato", "handelsdato"],
   areaSqm: ["sqm", "m2", "kvm", "area", "areasqm", "livingarea", "livingaream2", "size", "boligareal", "areal", "boligstorrelse", "storrelse"],
   salePrice: ["pricedkk", "price", "saleprice", "pris", "kobesum", "kontantpris", "salgspris"],
@@ -468,8 +470,11 @@ export function parseCompsTable(text, { includeFamilySales = false, defaultMatch
       family++;
       continue;
     }
+    let address = cell(row, "address");
+    const postcode = cell(row, "postcode");
+    if (/^\d{4}$/.test(postcode) && compPostcode(address) !== postcode) address = address ? `${address}, ${postcode}` : postcode;
     const comp = normalizeComp({
-      address: cell(row, "address"),
+      address,
       saleDate: parseDate(cell(row, "saleDate")),
       salePrice: number(row, "salePrice"),
       areaSqm: number(row, "areaSqm"),
@@ -489,4 +494,26 @@ export function parseCompsTable(text, { includeFamilySales = false, defaultMatch
     skippedInvalid: invalid,
     error: comps.length ? "" : "No usable sales: each needs a date, a living area and a price.",
   };
+}
+
+// ---------- postcode filter (Finance-App mortgage.postcode_of / filter_comps_by_postcode) ----------
+
+/** The Danish postcode in an address: the last stand-alone four-digit number, "" if none. */
+export function compPostcode(address) {
+  const found = String(address ?? "").match(/(?<!\d)\d{4}(?!\d)/g);
+  return found ? found[found.length - 1] : "";
+}
+
+/**
+ * Splits sales into those whose address has this postcode and those left out
+ * (another postcode, or none in the address). An empty postcode keeps every sale.
+ */
+export function filterCompsByPostcode(comps, postcode) {
+  const code = String(postcode ?? "").trim();
+  const all = comps || [];
+  if (!code) return { kept: [...all], excluded: [] };
+  const kept = [];
+  const excluded = [];
+  for (const c of all) (compPostcode(c.address) === code ? kept : excluded).push(c);
+  return { kept, excluded };
 }
