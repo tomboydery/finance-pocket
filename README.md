@@ -121,6 +121,9 @@ and a changed file is rejected. The password cannot be recovered.
    The account chips show every account or one; Budget follows the same choice.
    For one account, money moved in from your other accounts is a transfer, so an
    account paid for by transfers shows spending but no income.
+   For the Offset account a **Savings** tile shows how much its balance changed:
+   the balance after the latest transaction minus the balance at the end of the
+   period before (a rolling figure for the current period).
 4. **Budget** compares each category's spending with its monthly budget and
    forecasts fixed bills. Each account can have budgets of its own: choose the
    account (for example Common) and tap Edit budgets. All accounts then shows

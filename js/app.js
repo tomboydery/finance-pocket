@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.14.1";
+const VERSION = "0.15.0";
 
 const state = {
   transactions: [],
@@ -256,8 +256,14 @@ function renderOverview() {
   };
   const yearNote = kind === "year" ? `<div class="delta">${esc(pLabel(key, "picker"))}</div>` : "";
 
+  // The Offset account's money moves are transfers, so its saving is how much its balance changed.
+  const saved = scope === "Offset" ? period.periodBalanceChange(state.transactions, key, "Offset") : null;
+  const savedTile = saved
+    ? `<button class="kpi kpi-btn kpi-wide" data-kpi="saved" aria-label="Savings: see how it is worked out"><div class="label">Savings <span class="chev" aria-hidden="true">›</span></div><div class="value ${saved.change < 0 ? "neg" : "pos"}">${saved.change > 0 ? "+" : ""}${money(saved.change)}</div><div class="delta">Balance ${money(saved.opening)} → ${money(saved.closing)}${key === period.periodOf(todayText(), kind) ? " so far" : ""}</div></button>`
+    : "";
   const kpis = `
     <div class="kpis">
+      ${savedTile}
       <button class="kpi kpi-btn" data-kpi="income" aria-label="Income: see what it is made of"><div class="label">Income <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.income)}</div>${delta(row.income, prev?.income, true) || yearNote}</button>
       <button class="kpi kpi-btn" data-kpi="spending" aria-label="Spending: see what it is made of"><div class="label">Spending <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.expenses)}</div>${delta(row.expenses, prev?.expenses, false) || yearNote}</button>
       <button class="kpi kpi-btn" data-kpi="net" aria-label="Net: see how it is calculated"><div class="label">Net <span class="chev" aria-hidden="true">›</span></div><div class="value ${row.net < 0 ? "neg" : ""}">${money(row.net)}</div>${delta(row.net, prev?.net, true) || yearNote}</button>
@@ -483,6 +489,19 @@ function showKpi(kind) {
         ${line("<strong>Net</strong>", `<strong>${money(row.net)}</strong>`, row.net < 0 ? "neg" : "")}
       </ul>
       ${prevLine("net", "net")}`;
+  } else if (kind === "saved") {
+    const saved = period.periodBalanceChange(state.transactions, key, "Offset");
+    if (!saved) return;
+    const prevLabel = pLabel(prevKey);
+    html = `
+      <h2>Savings · ${esc(label)}</h2>
+      <p class="kpi-total num ${saved.change < 0 ? "neg" : ""}">${saved.change > 0 ? "+" : ""}${money(saved.change)}</p>
+      <p class="muted small">How much the Offset balance changed: the balance after the latest transaction, minus the balance at the end of ${esc(prevLabel)}. A day with several transactions counts its closing balance.</p>
+      <ul class="list-plain calc">
+        ${line(saved.openingDate ? `Balance at the end of ${esc(prevLabel)} <span class="muted small">(last change ${esc(dayLabel(saved.openingDate))})</span>` : "Balance before the first transaction", money(saved.opening))}
+        ${line(`Balance after the latest transaction <span class="muted small">(${esc(dayLabel(saved.closingDate))})</span>`, money(saved.closing))}
+        ${line("<strong>Savings (the change)</strong>", `<strong>${saved.change > 0 ? "+" : ""}${money(saved.change)}</strong>`, saved.change < 0 ? "neg" : "")}
+      </ul>`;
   } else {
     html = `
       <h2>Savings rate · ${esc(label)}</h2>

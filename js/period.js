@@ -3,6 +3,7 @@
 // Budgets are monthly; for a week or a year they are scaled (see budgetFactor).
 
 import { validRows, monthlyCashflowSummary, cashflowTransactions, budgetTransactions, expensesByCategory } from "./core.js";
+import { dailyCloses } from "./mortgage.js";
 
 export const KINDS = ["week", "month", "year"];
 
@@ -227,4 +228,36 @@ export function comparedWithLabel(key, today = new Date()) {
   if (kind === "year") return String(today.getFullYear()) === key ? `the same dates in ${Number(key) - 1}` : String(Number(key) - 1);
   if (kind === "week") return "the week before";
   return "the month before";
+}
+
+/**
+ * How much an account's balance changed over a period: the balance after its
+ * latest transaction up to the period's end, minus the balance at the end of
+ * the period before (for the current period, a rolling figure to date). Days
+ * with several transactions use the day's closing balance, whatever their order.
+ * With no history before the period, it starts from the balance before the
+ * first transaction. Returns { opening, openingDate, closing, closingDate,
+ * change } or null when the account has no balances up to the period's end.
+ * openingDate is the day of the opening balance ("" when it is the balance
+ * before the first transaction).
+ */
+export function periodBalanceChange(rows, key, account = "Offset") {
+  const closes = dailyCloses(rows, account);
+  const { start, end } = periodRange(key);
+  const upToEnd = closes.filter((c) => c.date <= end);
+  if (!upToEnd.length) return null;
+  const last = upToEnd[upToEnd.length - 1];
+  const before = upToEnd.filter((c) => c.date < start);
+  const round2 = (n) => Math.round(n * 100) / 100;
+  let opening;
+  let openingDate;
+  if (before.length) {
+    opening = before[before.length - 1].close;
+    openingDate = before[before.length - 1].date;
+  } else {
+    const first = upToEnd[0];
+    opening = round2(first.close - first.net);
+    openingDate = "";
+  }
+  return { opening, openingDate, closing: last.close, closingDate: last.date, change: round2(last.close - opening) };
 }

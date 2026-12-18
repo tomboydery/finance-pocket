@@ -94,3 +94,34 @@ test("periods with data, newest first", () => {
   assert.deepEqual(p.periodsWithData(rows, "year"), ["2026", "2025"]);
   assert.equal(p.periodsWithData(rows, "week")[0], "2026-W51");
 });
+
+// ---------- balance change (same cases as Finance-App tests/test_period.py) ----------
+import { periodBalanceChange } from "../js/period.js";
+
+const offsetRows = [
+  { account: "Offset", date: "2026-10-30", amount: -500, balance: -10500 },
+  // Two on one day, listed out of order: the day closes at -8600.
+  { account: "Offset", date: "2026-11-03", amount: -100, balance: -8600 },
+  { account: "Offset", date: "2026-11-03", amount: 2000, balance: -8500 },
+  { account: "Offset", date: "2026-11-20", amount: 1000, balance: -7600 },
+  { account: "Offset", date: "2026-12-02", amount: 500, balance: -7100 },
+  { account: "Personal", date: "2026-11-05", amount: -300, balance: 1000 },
+];
+
+test("an account's balance change over a period", () => {
+  // November: -10500 at the end of October to -7600 after 20 Nov: +2900 (= 2000 - 100 + 1000).
+  assert.deepEqual(periodBalanceChange(offsetRows, "2026-11"), { opening: -10500, openingDate: "2026-10-30", closing: -7600, closingDate: "2026-11-20", change: 2900 });
+  // December so far: -7600 to -7100.
+  assert.equal(periodBalanceChange(offsetRows, "2026-12").change, 500);
+  // October has no earlier balance: from -10000, the balance before its first transaction.
+  assert.deepEqual(periodBalanceChange(offsetRows, "2026-10"), { opening: -10000, openingDate: "", closing: -10500, closingDate: "2026-10-30", change: -500 });
+  // Week 45 (2-8 Nov): -10500 to the 3 Nov close of -8600.
+  assert.equal(periodBalanceChange(offsetRows, "2026-W45").change, 1900);
+  // The year: -10000 to -7100.
+  assert.equal(periodBalanceChange(offsetRows, "2026").change, 2900);
+  // A later month without transactions: unchanged.
+  assert.equal(periodBalanceChange(offsetRows, "2027-01").change, 0);
+  // Before any history, or another account.
+  assert.equal(periodBalanceChange(offsetRows, "2026-09"), null);
+  assert.equal(periodBalanceChange(offsetRows, "2026-11", "Common"), null);
+});

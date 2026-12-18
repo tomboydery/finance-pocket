@@ -167,6 +167,7 @@ main { padding: 14px 16px 24px; max-width: 640px; margin: 0 auto; outline: none;
 .net-tx > summary.tx::-webkit-details-marker { display: none; }
 .net-tx[open] > summary .chev { transform: rotate(90deg); }
 .net-members { padding-left: 12px; border-top: 1px solid var(--line); background: var(--page); }
+.kpi-wide { grid-column: 1 / -1; }
 .kpi-btn { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .kpi-btn:active { background: var(--line); }
 .kpi .label .chev { margin-left: 2px; }
