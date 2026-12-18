@@ -20,7 +20,8 @@ a small web app you can add to your home screen.
   password-encrypted file with everything. Clearing the browser's site data
   deletes the app's data, so export a backup now and then.
 - **Privacy policy:** [privacy.html](https://tomboydery.github.io/finance-pocket/privacy.html)
-  covers both apps, including the optional Google Drive sync.
+  covers both apps, including the optional Google Drive sync and bank connection.
+- **Terms of use:** [terms.html](https://tomboydery.github.io/finance-pocket/terms.html)
 
 ## Install on a phone
 
