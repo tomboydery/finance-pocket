@@ -2,16 +2,13 @@ import {
   CATEGORY_KEYWORDS,
   TRANSACTION_TYPES,
   monthlyCashflowSummary,
-  cashflowTransactions,
   applyNetting,
   expensesByCategory,
   cashflowSankeyData,
   analyzeCategoryTrends,
-  monthlyBudgetComparison,
   calculateExpectedBillsByMonth,
   budgetCategories,
   budgetsForScope,
-  budgetTransactions,
   hasAccountBudgets,
   suggestTransactionType,
 } from "./core.js";
@@ -23,15 +20,18 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
+import * as period from "./period.js";
 
-const VERSION = "0.11.0";
+const VERSION = "0.12.0";
 
 const state = {
   transactions: [],
   comps: [],
   settings: { ...store.DEFAULT_SETTINGS },
   view: "overview",
-  month: "",
+  // The period shown on Overview, Transactions and Budget: a week ("2026-W51"), month ("2026-12") or year ("2026").
+  periodKind: "month",
+  period: "",
   txQuery: "",
   txFilter: "all",
   budgetScope: "All",
@@ -68,17 +68,14 @@ const dayLabel = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 };
-const currentMonth = () => {
+const todayText = () => {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
-const addMonths = (ym, n) => {
-  const [y, m] = ym.split("-").map(Number);
-  const t = y * 12 + (m - 1) + n;
-  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
-};
-const inMonth = (rows, ym) => rows.filter((r) => r.date.startsWith(ym));
-const months = () => [...new Set(state.transactions.map((r) => r.date.slice(0, 7)))].sort().reverse();
+/** Periods of the chosen length that have transactions, newest first. */
+const periodsList = () => period.periodsWithData(state.transactions, state.periodKind);
+const newestPeriod = () => periodsList()[0] || period.periodOf(todayText(), state.periodKind);
+const pLabel = (key, style = "long") => period.periodLabel(key, style);
 const toReview = () => state.transactions.filter((r) => !r.reviewed);
 /** Transactions for the Overview and Budget figures, with netted categories combined (Settings). */
 const reportRows = () => applyNetting(state.transactions, state.settings.netCategories || []);
@@ -149,12 +146,26 @@ function show(view) {
 }
 
 function renderMonthPicker() {
-  const list = months();
-  if (!list.length) list.push(currentMonth());
-  if (!list.includes(state.month)) state.month = list[0];
+  const list = periodsList();
+  if (!list.length) list.push(newestPeriod());
+  if (!list.includes(state.period)) state.period = list[0];
   const select = $("#month-picker");
-  select.innerHTML = list.map((m) => `<option value="${m}"${m === state.month ? " selected" : ""}>${esc(monthLabel(m, "short"))}</option>`).join("");
-  $("#month-picker-wrap").hidden = state.view === "settings" || state.view === "home" || !state.transactions.length;
+  select.innerHTML = list.map((k) => `<option value="${k}"${k === state.period ? " selected" : ""}>${esc(pLabel(k, "picker"))}</option>`).join("");
+  for (const btn of document.querySelectorAll("[data-period-kind]")) btn.setAttribute("aria-pressed", String(btn.dataset.periodKind === state.periodKind));
+  const hidden = state.view === "settings" || state.view === "home" || !state.transactions.length;
+  $("#month-picker-wrap").hidden = hidden;
+  document.body.classList.toggle("has-period-bar", !hidden);
+}
+
+/** Switch between week, month and year, staying at about the same point in time. */
+function switchPeriodKind(kind) {
+  if (!period.KINDS.includes(kind) || kind === state.periodKind) return;
+  const { start, end } = period.periodRange(state.period || newestPeriod());
+  const inside = state.transactions.map((r) => r.date).filter((d) => d >= start && d <= end).sort();
+  state.periodKind = kind;
+  state.period = period.periodOf(inside.at(-1) || end, kind);
+  if (!periodsList().includes(state.period)) state.period = newestPeriod();
+  render();
 }
 
 /** The page's security policy blocks style attributes in markup; set them through the DOM instead. */
@@ -199,69 +210,91 @@ function renderOverview() {
     root.innerHTML = emptyState();
     return;
   }
-  const month = state.month;
+  const key = state.period;
+  const kind = period.kindOf(key);
   const rows = reportRows();
-  const summary = monthlyCashflowSummary(rows);
-  const row = summary.find((s) => s.month === month) || { income: 0, expenses: 0, net: 0, savingsRate: 0 };
-  const prev = summary.find((s) => s.month === addMonths(month, -1));
-  const monthRows = inMonth(rows, month);
+  const row = period.periodSummary(rows, key);
+  // Week and month compare with the one before; a year has no "vs" line.
+  const prevKey = period.shiftPeriod(key, -1);
+  const prevSummary = period.periodSummary(rows, prevKey);
+  const prev = kind !== "year" && (prevSummary.income || prevSummary.expenses) ? prevSummary : null;
+  const periodRows = period.inPeriod(rows, key);
+  const label = pLabel(key);
+  const prevShort = pLabel(prevKey, "short");
 
   const delta = (now, before, goodWhenUp) => {
     if (!before) return "";
     const diff = now - before;
-    if (Math.abs(diff) < 1) return `<div class="delta">Same as ${esc(shortMonth(addMonths(month, -1)))}</div>`;
+    if (Math.abs(diff) < 1) return `<div class="delta">Same as ${esc(prevShort)}</div>`;
     const good = goodWhenUp ? diff > 0 : diff < 0;
-    return `<div class="delta"><span class="${good ? "pos" : "neg"}">${diff > 0 ? "▲" : "▼"} ${money(Math.abs(diff))}</span> vs ${esc(shortMonth(addMonths(month, -1)))}</div>`;
+    return `<div class="delta"><span class="${good ? "pos" : "neg"}">${diff > 0 ? "▲" : "▼"} ${money(Math.abs(diff))}</span> vs ${esc(prevShort)}</div>`;
   };
+  const yearNote = kind === "year" ? `<div class="delta">${esc(pLabel(key, "picker"))}</div>` : "";
 
   const kpis = `
     <div class="kpis">
-      <button class="kpi kpi-btn" data-kpi="income" aria-label="Income: see what it is made of"><div class="label">Income <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.income)}</div>${delta(row.income, prev?.income, true)}</button>
-      <button class="kpi kpi-btn" data-kpi="spending" aria-label="Spending: see what it is made of"><div class="label">Spending <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.expenses)}</div>${delta(row.expenses, prev?.expenses, false)}</button>
-      <button class="kpi kpi-btn" data-kpi="net" aria-label="Net: see how it is calculated"><div class="label">Net <span class="chev" aria-hidden="true">›</span></div><div class="value ${row.net < 0 ? "neg" : ""}">${money(row.net)}</div>${delta(row.net, prev?.net, true)}</button>
+      <button class="kpi kpi-btn" data-kpi="income" aria-label="Income: see what it is made of"><div class="label">Income <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.income)}</div>${delta(row.income, prev?.income, true) || yearNote}</button>
+      <button class="kpi kpi-btn" data-kpi="spending" aria-label="Spending: see what it is made of"><div class="label">Spending <span class="chev" aria-hidden="true">›</span></div><div class="value">${money(row.expenses)}</div>${delta(row.expenses, prev?.expenses, false) || yearNote}</button>
+      <button class="kpi kpi-btn" data-kpi="net" aria-label="Net: see how it is calculated"><div class="label">Net <span class="chev" aria-hidden="true">›</span></div><div class="value ${row.net < 0 ? "neg" : ""}">${money(row.net)}</div>${delta(row.net, prev?.net, true) || yearNote}</button>
       <button class="kpi kpi-btn" data-kpi="rate" aria-label="Savings rate: see how it is calculated"><div class="label">Savings rate <span class="chev" aria-hidden="true">›</span></div><div class="value">${row.income > 0 ? pct0.format(row.savingsRate) + "%" : "–"}</div><div class="delta">Net ÷ income</div></button>
     </div>`;
 
-  // Last six months, income vs spending.
-  const window6 = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
-  const hist = window6.map((m) => summary.find((s) => s.month === m) || { month: m, income: 0, expenses: 0 });
-  const top = Math.max(1, ...hist.map((h) => Math.max(h.income, h.expenses)));
+  // Income vs spending: the last 6 months or weeks, or each month of the year.
+  const monthly = monthlyCashflowSummary(rows);
+  let bars;
+  let historyTitle;
+  if (kind === "year") {
+    historyTitle = `Income and spending by month, ${key}`;
+    bars = Array.from({ length: 12 }, (_, i) => {
+      const m = `${key}-${String(i + 1).padStart(2, "0")}`;
+      const h = monthly.find((x) => x.month === m) || { income: 0, expenses: 0 };
+      return { key: m, short: shortMonth(m), long: monthLabel(m), income: h.income, expenses: h.expenses, pressed: false };
+    });
+  } else {
+    historyTitle = `Income and spending, last 6 ${kind === "week" ? "weeks" : "months"}`;
+    bars = Array.from({ length: 6 }, (_, i) => {
+      const k = period.shiftPeriod(key, i - 5);
+      const h = period.periodSummary(rows, k);
+      return { key: k, short: pLabel(k, "short"), long: pLabel(k), income: h.income, expenses: h.expenses, pressed: k === key };
+    });
+  }
+  const top = Math.max(1, ...bars.map((h) => Math.max(h.income, h.expenses)));
   const history = `
     <div class="card">
-      <h2>Income and spending, last 6 months</h2>
-      <div class="history" role="group" aria-label="Monthly income and spending">
-        ${hist
+      <h2>${esc(historyTitle)}</h2>
+      <div class="history" role="group" aria-label="${esc(historyTitle)}">
+        ${bars
           .map(
             (h) => `
-          <button class="col" data-month="${h.month}" aria-pressed="${h.month === month}" title="${esc(monthLabel(h.month))}: income ${money(h.income)}, spending ${money(h.expenses)}">
+          <button class="col" data-period="${h.key}" aria-pressed="${h.pressed}" title="${esc(h.long)}: income ${money(h.income)}, spending ${money(h.expenses)}">
             <span class="bars"><span class="inc" data-style="height:${(h.income / top) * 100}%"></span><span class="exp" data-style="height:${(h.expenses / top) * 100}%"></span></span>
-            <span class="m">${esc(shortMonth(h.month))}</span>
+            <span class="m">${esc(kind === "year" ? h.short.slice(0, 1) : h.short)}</span>
           </button>`,
           )
           .join("")}
       </div>
-      <div class="key"><span><i data-style="background:var(--s3)"></i>Income</span><span><i data-style="background:var(--s2)"></i>Spending</span></div>
+      <div class="key"><span><i data-style="background:var(--s3)"></i>Income</span><span><i data-style="background:var(--s2)"></i>Spending</span>${kind === "year" ? `<span>Tap a month to open it</span>` : ""}</div>
       <details><summary>Show as table</summary>
-        <table class="data"><thead><tr><th>Month</th><th>Income</th><th>Spending</th><th>Net</th></tr></thead><tbody>
-        ${hist.map((h) => `<tr><td>${esc(shortMonth(h.month))}</td><td class="num">${money(h.income)}</td><td class="num">${money(h.expenses)}</td><td class="num">${money(h.income - h.expenses)}</td></tr>`).join("")}
+        <table class="data"><thead><tr><th>${kind === "week" ? "Week" : "Month"}</th><th>Income</th><th>Spending</th><th>Net</th></tr></thead><tbody>
+        ${bars.map((h) => `<tr><td>${esc(h.short)}</td><td class="num">${money(h.income)}</td><td class="num">${money(h.expenses)}</td><td class="num">${money(h.income - h.expenses)}</td></tr>`).join("")}
         </tbody></table>
       </details>
     </div>`;
 
-  // Where the income went this month (same flows as the desktop Sankey).
-  const flows = cashflowSankeyData(monthRows, 5);
+  // Where the income went in the period (same flows as the desktop Sankey).
+  const flows = cashflowSankeyData(periodRows, 5);
   let where = "";
   if (flows) {
     const total = flows.values.reduce((a, b) => a + b, 0);
     const items = flows.values.map((value, i) => {
-      const label = flows.labels[flows.targets[i]];
-      const color = label === "Savings / Investments" ? "var(--s-save)" : label === "Other spending" ? "var(--s-other)" : `var(${SERIES[i % SERIES.length]})`;
-      return { label, value, color };
+      const itemLabel = flows.labels[flows.targets[i]];
+      const color = itemLabel === "Savings / Investments" ? "var(--s-save)" : itemLabel === "Other spending" ? "var(--s-other)" : `var(${SERIES[i % SERIES.length]})`;
+      return { label: itemLabel, value, color };
     });
     where = `
       <div class="card">
         <h2>Where the income went</h2>
-        <p class="sub">${money(row.income)} income in ${esc(monthLabel(month))}, transfers excluded</p>
+        <p class="sub">${money(row.income)} income in ${esc(label)}, transfers excluded</p>
         <div class="stack" role="img" aria-label="${esc(items.map((it) => `${it.label} ${money(it.value)}`).join(", "))}">
           ${items.map((it) => `<span data-style="flex:${it.value} 0 0;background:${it.color}" title="${esc(it.label)}: ${money(it.value)}"></span>`).join("")}
         </div>
@@ -271,27 +304,32 @@ function renderOverview() {
       </div>`;
   }
 
-  // Spending by category with the budget as a marker.
-  const cats = expensesByCategory(monthRows);
-  const allBudgets = budgetsForScope(state.settings, "All");
-  const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, allBudgets[c.category] || 0)));
+  // Spending by category with the budget (scaled to the period) as a marker.
+  const cats = expensesByCategory(periodRows);
+  const factor = period.budgetFactor(key);
+  const factorNote = period.budgetFactorNote(key);
+  const monthlyBudgets = budgetsForScope(state.settings, "All");
+  const budgetOf = (category) => (monthlyBudgets[category] || 0) * factor;
+  const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, budgetOf(c.category))));
   // The same transactions as the Spending tile, so each row lists exactly what makes up its total.
-  const spendingRows = cashflowTransactions(rows, month).spending;
+  const spendingRows = period.periodCashflowTransactions(rows, key).spending;
+  const totalSpent = cats.reduce((sum, c) => sum + c.amount, 0);
   const byCategory = cats.length
     ? `
     <div class="card">
       <h2>Spending by category</h2>
+      ${kind === "month" ? "" : `<p class="sub">${money(totalSpent)} in ${esc(label)}${Object.keys(monthlyBudgets).length && factorNote ? `. Budgets: ${esc(factorNote.charAt(0).toLowerCase() + factorNote.slice(1))}` : ""}</p>`}
       ${cats
         .map((c) => {
-          const budget = allBudgets[c.category] || 0;
+          const budget = budgetOf(c.category);
           const over = budget > 0 && c.amount > budget;
-          const key = `overview|${month}|${c.category}`;
+          const rowKey = `overview|${key}|${c.category}`;
           const txs = spendingRows.filter((r) => ((r.category || "").trim() || "Uncategorized") === c.category);
           return `
-          <details class="cat-tx" data-budget-row="${esc(key)}" ${state.openBudgetRows.has(key) ? "open" : ""}>
+          <details class="cat-tx" data-budget-row="${esc(rowKey)}" ${state.openBudgetRows.has(rowKey) ? "open" : ""}>
           <summary>
           <div class="meter-row">
-            <span class="name">${esc(c.category)} <span class="muted small">${txs.length}</span><span class="chev" aria-hidden="true">›</span></span><span class="amount num">${money(c.amount)}</span>
+            <span class="name">${esc(c.category)} <span class="muted small">${txs.length}</span><span class="chev" aria-hidden="true">›</span></span><span class="amount num">${kind === "month" || !totalSpent ? "" : `<span class="muted small">${pct0.format((c.amount / totalSpent) * 100)}%</span> `}${money(c.amount)}</span>
             <div class="meter ${over ? "over" : ""}"><span data-style="width:${(c.amount / maxCat) * 100}%"></span>${budget ? `<i class="marker" data-style="left:calc(${(budget / maxCat) * 100}% - 1px)" title="Budget ${money(budget)}"></i>` : ""}</div>
             ${budget ? `<span class="note">${over ? `<span class="status-over">▲ ${money(c.amount - budget)} over</span>` : `${money(budget - c.amount)} left`} of ${money(budget)} budget</span>` : ""}
           </div>
@@ -301,14 +339,18 @@ function renderOverview() {
         })
         .join("")}
     </div>`
-    : `<div class="card"><h2>Spending by category</h2><p class="muted">No spending recorded in ${esc(monthLabel(month))}.</p></div>`;
+    : `<div class="card"><h2>Spending by category</h2><p class="muted">No spending recorded in ${esc(label)}.</p></div>`;
 
-  // Trends: each category's last two months up to the selected month.
-  const trends = analyzeCategoryTrends(rows.filter((r) => r.date.slice(0, 7) <= month)).filter((t) => t.latestMonth === month);
+  // Changes per category: a month against the month before (as before), a week against the
+  // week before, the current year against the same dates last year.
+  const trends =
+    kind === "month"
+      ? analyzeCategoryTrends(rows.filter((r) => r.date.slice(0, 7) <= key)).filter((t) => t.latestMonth === key)
+      : period.periodCategoryChanges(rows, key).filter((t) => t.pctChange !== null);
   const trendCard = trends.length
     ? `
     <div class="card">
-      <h2>Compared with the month before</h2>
+      <h2>Compared with ${esc(period.comparedWithLabel(key))}</h2>
       <ul class="list-plain">
         ${trends
           .sort((a, b) => b.pctChange - a.pctChange)
@@ -379,34 +421,35 @@ function groupedTransactions(rows) {
 
 /** What makes up one of the Overview tiles for the selected month. */
 function showKpi(kind) {
-  const month = state.month;
+  const key = state.period;
   const rows = reportRows();
-  const summary = monthlyCashflowSummary(rows);
-  const row = summary.find((s) => s.month === month) || { income: 0, expenses: 0, net: 0, savingsRate: 0 };
-  const prevMonth = addMonths(month, -1);
-  const prev = summary.find((s) => s.month === prevMonth);
-  const { income, spending } = cashflowTransactions(rows, month);
-  const line = (label, value, cls = "") => `<li><span>${label}</span><span class="num ${cls}">${value}</span></li>`;
-  const prevLine = (key, label) =>
-    prev ? `<p class="small muted">${esc(monthLabel(prevMonth))}: ${label} ${key === "rate" ? (prev.income > 0 ? pct0.format(prev.savingsRate) + "%" : "–") : money(prev[key])}</p>` : "";
+  const row = period.periodSummary(rows, key);
+  const prevKey = period.shiftPeriod(key, -1);
+  const prevSummary = period.periodSummary(rows, prevKey);
+  const prev = period.kindOf(key) !== "year" && (prevSummary.income || prevSummary.expenses) ? prevSummary : null;
+  const { income, spending } = period.periodCashflowTransactions(rows, key);
+  const label = pLabel(key);
+  const line = (text, value, cls = "") => `<li><span>${text}</span><span class="num ${cls}">${value}</span></li>`;
+  const prevLine = (field, text) =>
+    prev ? `<p class="small muted">${esc(pLabel(prevKey))}: ${text} ${field === "rate" ? (prev.income > 0 ? pct0.format(prev.savingsRate) + "%" : "–") : money(prev[field])}</p>` : "";
   let html;
   if (kind === "income") {
     html = `
-      <h2>Income · ${esc(monthLabel(month))}</h2>
+      <h2>Income · ${esc(label)}</h2>
       <p class="kpi-total num">${money(row.income)}</p>
       <p class="muted small">Money in, in ${income.length} transaction${income.length === 1 ? "" : "s"}. Transfers between your own accounts are left out; refunds count here.</p>
-      ${groupedTransactions(income) || `<p class="muted">No income this month.</p>`}
+      ${groupedTransactions(income) || `<p class="muted">No income in ${esc(label)}.</p>`}
       ${prevLine("income", "income")}`;
   } else if (kind === "spending") {
     html = `
-      <h2>Spending · ${esc(monthLabel(month))}</h2>
+      <h2>Spending · ${esc(label)}</h2>
       <p class="kpi-total num">${money(row.expenses)}</p>
       <p class="muted small">Money out, in ${spending.length} transaction${spending.length === 1 ? "" : "s"}. Transfers between your own accounts and the Salary category are left out.</p>
-      ${groupedTransactions(spending) || `<p class="muted">No spending this month.</p>`}
+      ${groupedTransactions(spending) || `<p class="muted">No spending in ${esc(label)}.</p>`}
       ${prevLine("expenses", "spending")}`;
   } else if (kind === "net") {
     html = `
-      <h2>Net · ${esc(monthLabel(month))}</h2>
+      <h2>Net · ${esc(label)}</h2>
       <p class="muted small">What was left after spending: income minus spending.</p>
       <ul class="list-plain calc">
         ${line(`<button class="link-btn" data-kpi="income">Income ›</button>`, money(row.income))}
@@ -416,7 +459,7 @@ function showKpi(kind) {
       ${prevLine("net", "net")}`;
   } else {
     html = `
-      <h2>Savings rate · ${esc(monthLabel(month))}</h2>
+      <h2>Savings rate · ${esc(label)}</h2>
       <p class="muted small">The share of income left after spending: net divided by income.</p>
       ${
         row.income > 0
@@ -425,8 +468,8 @@ function showKpi(kind) {
         ${line(`<button class="link-btn" data-kpi="income">÷ Income ›</button>`, money(row.income))}
         ${line("<strong>Savings rate</strong>", `<strong>${pct0.format(row.savingsRate)}%</strong>`, row.net < 0 ? "neg" : "")}
       </ul>
-      ${row.net < 0 ? `<p class="small">Negative because spending (${money(row.expenses)}) was more than income this month.</p>` : ""}`
-          : `<p class="muted">No income this month, so there is no savings rate.</p>`
+      ${row.net < 0 ? `<p class="small">Negative because spending (${money(row.expenses)}) was more than income in this period.</p>` : ""}`
+          : `<p class="muted">No income in ${esc(label)}, so there is no savings rate.</p>`
       }
       ${prevLine("rate", "savings rate")}`;
   }
@@ -437,7 +480,7 @@ function showKpi(kind) {
 
 function filteredTransactions() {
   const q = state.txQuery.trim().toLowerCase();
-  let rows = state.txFilter === "review" ? toReview() : inMonth(state.transactions, state.month);
+  let rows = state.txFilter === "review" ? toReview() : period.inPeriod(state.transactions, state.period);
   if (state.txFilter.startsWith("account:")) {
     const account = state.txFilter.slice(8);
     rows = rows.filter((r) => r.account === account);
@@ -455,7 +498,7 @@ function renderTransactions() {
   const review = toReview().length;
   const accounts = [...new Set(state.transactions.map((r) => r.account))].sort();
   const chips = [
-    ["all", `All in ${shortMonth(state.month)}`],
+    ["all", `All in ${pLabel(state.period, "short")}`],
     ...(review ? [["review", `To review (${review})`]] : []),
     ...accounts.map((a) => [`account:${a}`, a]),
   ];
@@ -618,7 +661,7 @@ function importFlow() {
           state.transactions = state.transactions.concat(added);
           closeSheet();
           if (added.length) {
-            state.month = added.map((r) => r.date.slice(0, 7)).sort().at(-1);
+            state.period = period.periodOf(added.map((r) => r.date).sort().at(-1), state.periodKind);
             state.txFilter = "review";
           }
           show("transactions");
@@ -640,7 +683,7 @@ async function loadDemo() {
   await store.putTransactions(rows);
   state.transactions = state.transactions.concat(rows);
   if (!Object.keys(state.settings.budgets).length) await saveSettings({ budgets: { ...DEMO_BUDGETS } });
-  state.month = currentMonth();
+  state.period = newestPeriod();
   render();
   toast(`Added ${rows.length} example transactions`);
 }
@@ -659,13 +702,18 @@ function renderBudget() {
   const perAccount = hasAccountBudgets(state.settings);
   const budgets = budgetsForScope(state.settings, scope);
   const reported = reportRows();
-  const { comparison, byAccount } = monthlyBudgetComparison(reported, budgets, state.budgetScope);
-  const thisMonth = comparison.filter((c) => c.month === state.month);
+  const key = state.period;
+  const kind = period.kindOf(key);
+  const label = pLabel(key);
+  // Budgets are monthly; a week or a year gets them scaled (period.budgetFactor).
+  const factor = period.budgetFactor(key);
+  const { comparison, byAccount } = period.periodBudgetComparison(reported, budgets, key, state.budgetScope);
 
   // Budgeted categories with no spending yet still show, at 0.
-  const rows = [...thisMonth];
+  const rows = [...comparison];
   for (const [category, budget] of Object.entries(budgets)) {
-    if (budget > 0 && !rows.some((r) => r.category === category)) rows.push({ month: state.month, category, actual: 0, budget, overUnder: budget });
+    const scaled = Math.round(budget * factor * 100) / 100;
+    if (budget > 0 && !rows.some((r) => r.category === category)) rows.push({ category, actual: 0, budget: scaled, overUnder: scaled });
   }
   rows.sort((a, b) => (b.budget > 0) - (a.budget > 0) || b.actual - a.actual);
 
@@ -677,23 +725,26 @@ function renderBudget() {
 
   // Tap a category to see the transactions that make up its total.
   const expandable = (category, summaryHtml) => {
-    const key = `${scope}|${state.month}|${category}`;
-    const txs = budgetTransactions(reported, state.month, category, scope);
+    const rowKey = `${scope}|${key}|${category}`;
+    const txs = period.periodBudgetTransactions(reported, key, category, scope);
     const items = txs.map((t) => txButton(t, `${dayLabel(t.date)}${scope === "All" ? ` · ${t.account}` : ""}`)).join("");
     return `
-      <details class="cat-tx" data-budget-row="${esc(key)}" ${state.openBudgetRows.has(key) ? "open" : ""}>
+      <details class="cat-tx" data-budget-row="${esc(rowKey)}" ${state.openBudgetRows.has(rowKey) ? "open" : ""}>
         <summary>${summaryHtml}</summary>
-        ${txs.length ? `<div class="tx-list">${items}</div>` : `<p class="muted small cat-empty">No transactions this month.</p>`}
+        ${txs.length ? `<div class="tx-list">${items}</div>` : `<p class="muted small cat-empty">No transactions in ${esc(label)}.</p>`}
       </details>`;
   };
   const chev = `<span class="chev" aria-hidden="true">›</span>`;
+  // Set or change one category's monthly budget straight from its row.
+  const setBudget = (category, has) =>
+    `<button class="set-budget" type="button" data-set-budget="${esc(category)}" aria-label="${has ? "Change" : "Set"} the budget for ${esc(category)}">${has ? "Edit" : "Set budget"}</button>`;
 
   const meter = (r) => {
     const over = r.actual > r.budget;
     const scale = Math.max(r.actual, r.budget, 1);
     return expandable(r.category, `
       <div class="meter-row">
-        <span class="name">${esc(r.category || "Uncategorized")}${chev}</span><span class="amount num">${money(r.actual)} <span class="muted">/ ${money(r.budget)}</span></span>
+        <span class="name">${esc(r.category || "Uncategorized")}${chev} ${setBudget(r.category, true)}</span><span class="amount num">${money(r.actual)} <span class="muted">/ ${money(r.budget)}</span></span>
         <div class="meter ${over ? "over" : ""}"><span data-style="width:${(r.actual / scale) * 100}%"></span>${over ? `<i class="marker" data-style="left:calc(${(r.budget / scale) * 100}% - 1px)"></i>` : ""}</div>
         <span class="note">${over ? `<span class="status-over">▲ ${money(r.actual - r.budget)} over budget</span>` : `<span class="status-ok">✓</span> ${money(r.budget - r.actual)} left`}</span>
       </div>`);
@@ -710,22 +761,25 @@ function renderBudget() {
       <div class="kpi"><div class="label">Budgeted</div><div class="value">${money(totalBudget)}</div></div>
       <div class="kpi"><div class="label">Spent in budgets</div><div class="value ${spentBudgeted > totalBudget ? "neg" : ""}">${money(spentBudgeted)}</div><div class="delta">${spentBudgeted > totalBudget ? `▲ ${money(spentBudgeted - totalBudget)} over` : `${money(totalBudget - spentBudgeted)} left`}</div></div>
     </div>`
-    : `<div class="notice">${scope === "All" ? "No budgets yet. Set a monthly amount per category to track it here." : `No budgets for ${esc(scope)} yet. Tap Edit budgets to set them.`}</div>`;
+    : `<div class="notice">${scope === "All" ? "No budgets yet. Set a monthly amount per category to track it here." : `No budgets for ${esc(scope)} yet.`}
+        <button class="btn primary block" data-action="edit-budgets" data-style="margin-top:10px">Set ${scope === "All" ? "" : `${esc(scope)} `}budgets</button></div>`;
 
+  const factorNote = period.budgetFactorNote(key);
   const budgetHint =
-    scope !== "All"
+    (scope !== "All"
       ? `Budgets for ${esc(scope)}: its expense-type transactions per category; refunds reduce the total.`
       : perAccount
-        ? "Totals of each account's budgets. Choose an account above to change them."
-        : "Expense-type transactions per category; refunds reduce the total. Choose an account above to give it budgets of its own.";
+        ? "Totals of each account's budgets. Tap Edit on a category to change it per account, or choose an account above."
+        : "Expense-type transactions per category; refunds reduce the total. Choose an account above to give it budgets of its own.") +
+    (factorNote ? ` ${esc(factorNote)}` : "");
   const editButton =
     scope === "All" && perAccount
       ? ""
-      : `<button class="btn block" data-action="edit-budgets" data-style="margin-top:10px">Edit ${scope === "All" ? "" : `${esc(scope)} `}budgets</button>`;
+      : `<button class="btn block" data-action="edit-budgets" data-style="margin-top:10px">Edit all ${scope === "All" ? "" : `${esc(scope)} `}budgets</button>`;
 
   const budgetCard = `
     <div class="card">
-      <h2>${esc(monthLabel(state.month))}</h2>
+      <h2>${esc(label)}</h2>
       <p class="sub">${budgetHint}</p>
       ${budgeted.map(meter).join("") || `<p class="muted">No budgeted categories.</p>`}
       ${editButton}
@@ -735,19 +789,20 @@ function renderBudget() {
     ? `
     <div class="card">
       <h2>Without a budget</h2>
-      <p class="sub">${money(unbudgetedTotal)} this month</p>
-      ${unbudgeted.map((r) => expandable(r.category, `<div class="cat-sum"><span>${esc(r.category || "Uncategorized")}${chev}</span><span class="num">${money(r.actual)}</span></div>`)).join("")}
+      <p class="sub">${money(unbudgetedTotal)} in ${esc(label)}</p>
+      ${unbudgeted.map((r) => expandable(r.category, `<div class="cat-sum"><span>${esc(r.category || "Uncategorized")}${chev}${r.category ? ` ${setBudget(r.category, false)}` : ""}</span><span class="num">${money(r.actual)}</span></div>`)).join("")}
     </div>`
     : "";
 
-  const accountRows = byAccount.filter((r) => r.month === state.month);
+  const accountRows = byAccount;
   const accountCard =
     state.budgetScope === "All" && accountRows.length > 1
       ? `<div class="card"><h2>Spending by account</h2><ul class="list-plain">${accountRows.map((r) => `<li><span>${esc(r.account)}</span><span class="num">${money(r.actual)}</span></li>`).join("")}</ul></div>`
       : "";
 
   const bills = state.settings.bills || [];
-  const expected = calculateExpectedBillsByMonth(bills, state.month, 6);
+  // From the period's first month: 6 months, or the whole year.
+  const expected = calculateExpectedBillsByMonth(bills, period.periodRange(key).start.slice(0, 7), kind === "year" ? 12 : 6);
   const billsCard = bills.length
     ? `
     <div class="card">
@@ -813,6 +868,56 @@ function editBudgets() {
         closeSheet();
         render();
         toast(scope === "All" ? "Budgets saved" : `Budgets for ${scope} saved`);
+      });
+    },
+  );
+}
+
+/** Set one category's monthly budget; with budgets per account, one field per account. */
+function editCategoryBudget(category) {
+  const scope = state.budgetScope;
+  const perAccount = scope === "All" && hasAccountBudgets(state.settings);
+  const accounts = perAccount ? budgetAccounts() : [scope];
+  const current = (acc) => (perAccount || scope !== "All" ? (state.settings.accountBudgets?.[acc] || {})[category] : (state.settings.budgets || {})[category]) || "";
+  openSheet(
+    `
+    <h2>Budget · ${esc(category)}</h2>
+    <p class="muted small">Amount in kr. per month${scope === "All" && !perAccount ? "" : perAccount ? ", per account" : ` for spending in ${esc(scope)}`}. Weeks and years use it scaled. Leave empty for no budget.</p>
+    <form id="cat-budget-form">
+      ${accounts
+        .map(
+          (acc, i) => `
+        <label class="field"><span>${perAccount ? esc(acc) : "Monthly budget (kr.)"}</span>
+          <input type="number" inputmode="decimal" min="0" step="any" id="cb${i}" data-account="${esc(acc)}" value="${current(acc)}" placeholder="No budget"></label>`,
+        )
+        .join("")}
+      <div class="btn-row" data-style="margin-top:6px">
+        <button class="btn primary" type="submit">Save</button>
+        <button class="btn" type="button" id="cat-budget-cancel">Cancel</button>
+      </div>
+    </form>`,
+    (dlg) => {
+      $("#cb0", dlg)?.focus();
+      $("#cat-budget-cancel", dlg).addEventListener("click", closeSheet);
+      $("#cat-budget-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const withValue = (budgets, value) => {
+          const next = { ...(budgets || {}) };
+          if (value > 0) next[category] = value;
+          else delete next[category];
+          return next;
+        };
+        const inputs = [...dlg.querySelectorAll("input[data-account]")];
+        if (scope === "All" && !perAccount) {
+          await saveSettings({ budgets: withValue(state.settings.budgets, Number(inputs[0].value) || 0) });
+        } else {
+          const accountBudgets = { ...(state.settings.accountBudgets || {}) };
+          for (const input of inputs) accountBudgets[input.dataset.account] = withValue(accountBudgets[input.dataset.account], Number(input.value) || 0);
+          await saveSettings({ accountBudgets });
+        }
+        closeSheet();
+        render();
+        toast(`Budget for ${category} saved`);
       });
     },
   );
@@ -1509,7 +1614,7 @@ async function applySyncData(data) {
   const byId = new Map(changed.map((r) => [r.id, r]));
   const known = new Set(state.transactions.map((r) => r.id));
   state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
-  if (added) state.month = months()[0];
+  if (added) state.period = newestPeriod();
   render();
   return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}`;
 }
@@ -1770,9 +1875,16 @@ document.addEventListener("click", async (event) => {
     state.budgetScope = d.scope;
     return renderBudget();
   }
-  if (d.month && target.closest(".history")) {
-    state.month = d.month;
+  if (d.period && target.closest(".history")) {
+    // A month bar in the year view opens that month.
+    state.periodKind = period.kindOf(d.period);
+    state.period = d.period;
     return render();
+  }
+  if (d.periodKind) return switchPeriodKind(d.periodKind);
+  if (d.setBudget !== undefined) {
+    event.preventDefault(); // inside a <summary>: don't open or close the row
+    return editCategoryBudget(d.setBudget);
   }
   if (d.comp) return editComp(d.comp);
   if (d.growth !== undefined) {
@@ -1895,7 +2007,7 @@ document.addEventListener("change", async (event) => {
 });
 
 $("#month-picker").addEventListener("change", (e) => {
-  state.month = e.target.value;
+  state.period = e.target.value;
   if (state.txFilter === "review") state.txFilter = "all";
   render();
 });
@@ -2134,7 +2246,7 @@ async function start() {
     toast(`Storage is unavailable: ${err.message}`);
   }
   applyTheme();
-  state.month = months()[0] || currentMonth();
+  state.period = newestPeriod();
   try {
     appLock.config = await store.loadLock();
   } catch {

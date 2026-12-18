@@ -23,9 +23,14 @@
 <body data-view="overview">
   <header class="topbar">
     <h1 id="view-title">Overview</h1>
-    <div class="topbar-actions">
-      <label class="month-picker" id="month-picker-wrap">
-        <span class="visually-hidden">Month</span>
+    <div class="period-bar" id="month-picker-wrap">
+      <div class="seg" role="group" aria-label="Show by">
+        <button type="button" data-period-kind="week" aria-pressed="false">Week</button>
+        <button type="button" data-period-kind="month" aria-pressed="true">Month</button>
+        <button type="button" data-period-kind="year" aria-pressed="false">Year</button>
+      </div>
+      <label class="month-picker">
+        <span class="visually-hidden">Period</span>
         <select id="month-picker"></select>
       </label>
     </div>

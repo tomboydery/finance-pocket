@@ -2,7 +2,7 @@
 // cache afterwards. Only this site's own files are handled; requests to Google
 // (sign-in and Drive, only when connected) go straight to the network.
 // Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v18";
+const VERSION = "finance-pocket-v19";
 const FILES = [
   "./",
   "index.html",
@@ -17,6 +17,7 @@ const FILES = [
   "js/mortgage.js",
   "js/drive.js",
   "js/lock.js",
+  "js/period.js",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-180.png",

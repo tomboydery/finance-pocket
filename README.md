@@ -105,13 +105,20 @@ and a changed file is rejected. The password cannot be recovered.
    (`-1.234,56`). Importing an overlapping export again only adds the new rows.
 2. **Review** the suggested categories: tap a transaction to change it (and
    optionally every transaction with the same description), or accept all.
-3. **Overview** shows the month's income, spending, net and savings rate, where
-   the income went, spending per category and the change from the month before.
+3. **Overview** shows the period's income, spending, net and savings rate, where
+   the income went, spending per category and the change from the period before.
+   Choose **Week**, **Month** or **Year** at the top: a week is an ISO week
+   (Monday to Sunday, numbered as in Denmark), and the current year is "so far",
+   compared per category with the same dates last year. Transactions and Budget
+   follow the same choice.
    Transfers between your own accounts are not counted as income or spending.
 4. **Budget** compares each category's spending with its monthly budget and
    forecasts fixed bills. Each account can have budgets of its own: choose the
    account (for example Common) and tap Edit budgets. All accounts then shows
-   the total of the accounts' budgets per category.
+   the total of the accounts' budgets per category. Tap **Set budget** or
+   **Edit** next to a category to set just that one.
+   Budgets are monthly: a week gets 12 ÷ 52 of them, a past year 12, and the
+   current year one for each month so far.
    Settings → Netted categories combines a category's money in and out (for
    example work expenses that are paid back) per account and month; only the
    difference counts, as a cost or income in a category you choose.
@@ -146,6 +153,9 @@ bank-export loader in `utils/categorizer.py`:
   account, only its transactions and its own budgets count; for all accounts,
   the budgets are the sum of each account's budgets (or the single set of
   budgets, if no account has its own yet).
+- Weeks and years (`js/period.js`): the same rules over the period's dates. A
+  week's budget is the monthly budget × 12 ÷ 52; a year's is × 12, or × the
+  months so far (counting this one) for the current year.
 - Transactions in an account named "Offset" get the type Savings.
 
 Known differences from the Python app, all in input handling:

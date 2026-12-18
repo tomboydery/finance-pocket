@@ -96,6 +96,10 @@ body {
 body[data-view="overview"], body[data-view="home"], body[data-view="settings"] {
   background: linear-gradient(var(--brand), var(--brand)) top / 100% calc(var(--band) + 56px + env(safe-area-inset-top)) no-repeat, var(--page);
 }
+/* With the period row the header is taller. */
+body.has-period-bar[data-view="overview"] {
+  background: linear-gradient(var(--brand), var(--brand)) top / 100% calc(var(--band) + 98px + env(safe-area-inset-top)) no-repeat, var(--page);
+}
 button, input, select, textarea { font: inherit; color: inherit; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
@@ -116,6 +120,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .month-picker option { color: #101828; background: #fff; }
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+/* Week / Month / Year and the period picker, on their own row under the title. */
+.period-bar { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.seg { flex: none; display: inline-flex; padding: 2px; border-radius: 9px; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.18); }
+.seg button { border: 0; background: none; color: var(--brand-ink-2); font-size: 0.85rem; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--brand-ink); color: var(--brand); }
+.month-picker { flex: 0 1 auto; min-width: 0; display: flex; }
+.month-picker select { width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Edit / Set budget on a budget row. */
+.set-budget { border: 0; background: none; padding: 2px 4px; margin-left: 2px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); cursor: pointer; }
 
 main { padding: 14px 16px 24px; max-width: 640px; margin: 0 auto; outline: none; }
 
@@ -244,7 +258,8 @@ main { padding: 14px 16px 24px; max-width: 640px; margin: 0 auto; outline: none;
 .inline-input:first-of-type { border-top: 0; }
 .inline-input input { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; text-align: right; width: 100%; }
 .list-plain { list-style: none; padding: 0; margin: 0; }
-.list-plain li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.list-plain li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.list-plain li > :last-child { margin-left: auto; }
 .list-plain li:first-child { border-top: 0; }
 .icon-btn { border: 0; background: none; color: var(--ink-2); padding: 6px 8px; cursor: pointer; font-size: 1.1rem; min-width: 36px; min-height: 36px; }
 
