@@ -24,7 +24,7 @@ import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 
-const VERSION = "0.10.2";
+const VERSION = "0.11.0";
 
 const state = {
   transactions: [],
@@ -137,6 +137,7 @@ const TITLES = { overview: "Overview", transactions: "Transactions", budget: "Bu
 
 function show(view) {
   state.view = view;
+  document.body.dataset.view = view;
   for (const btn of document.querySelectorAll(".tabbar button")) {
     if (btn.dataset.view === view) btn.setAttribute("aria-current", "page");
     else btn.removeAttribute("aria-current");
