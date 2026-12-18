@@ -154,7 +154,9 @@ Loans and LTV:
 
 - Totalkredit is an annuity loan, with bidrag (a yearly % of the balance) paid on
   top. Given the original loan, first payment date and payments a year, today's
-  balance is worked out from the payment schedule.
+  balance is worked out from the payment schedule, payments fall only in their
+  months (quarterly: every third month), and a yearly schedule runs from the
+  loans' start (one period before the first payment).
 - BoligPrioritet charges interest on its balance minus your offset savings, plus
   a provision fee on the whole credit, and is interest-only until the date you
   enter, then an annuity over the years left.

@@ -99,11 +99,19 @@ def mortgage_cases(pd) -> dict:
         dict(tkBalance=2200000.0, tkRatePct=2.5, tkYears=27.75, bpBalance=400000.0, bpRatePct=5.25, bpYears=28.5,
              bpInterestOnlyUntil="2034-06-30", offsetBalance=90000.0, months=300, today="2026-12-10",
              tkBidragPct=0.85, bpFeePct=0.5),
+        dict(tkBalance=2000000.0, tkRatePct=2.5, tkYears=30, bpBalance=400000.0, bpRatePct=5.25, bpYears=28.5,
+             bpInterestOnlyUntil="2034-06-30", offsetBalance=90000.0, months=372, today="2026-04-01",
+             tkBidragPct=0.85, bpFeePct=0.5, tkPaymentsPerYear=4, tkFirstPayment="2026-06-30"),
+        dict(tkBalance=900000.0, tkRatePct=0.0, tkYears=10, bpBalance=0.0, bpRatePct=0.0, bpYears=10.0,
+             bpInterestOnlyUntil="", offsetBalance=0.0, months=30, today="2027-02-10",
+             tkPaymentsPerYear=2, tkFirstPayment="2026-12-31"),
     ]:
         df = mortgage.build_mortgage_projection(
             cfg["tkBalance"], cfg["tkRatePct"], cfg["tkYears"], cfg["bpBalance"], cfg["bpRatePct"], cfg["bpYears"],
             cfg["bpInterestOnlyUntil"], cfg["offsetBalance"], cfg["months"], today=cfg["today"],
-            totalkredit_bidrag_pct=cfg.get("tkBidragPct", 0.0), boligprioritet_fee_pct=cfg.get("bpFeePct", 0.0))
+            totalkredit_bidrag_pct=cfg.get("tkBidragPct", 0.0), boligprioritet_fee_pct=cfg.get("bpFeePct", 0.0),
+            totalkredit_payments_per_year=cfg.get("tkPaymentsPerYear", 12),
+            totalkredit_first_payment=cfg.get("tkFirstPayment"))
         projections.append({"input": cfg, "rows": [
             {"month": r["Month"], "tkBalance": r["Totalkredit Balance"], "tkPayment": r["Totalkredit Payment"],
              "tkInterest": r["Totalkredit Interest"], "tkBidrag": r["Totalkredit Bidrag"],

@@ -67,6 +67,10 @@ export function overpaymentScenario(principal, ratePct, years, monthlyOverpaymen
  * tkBidragPct (Totalkredit contribution fee on the balance) and bpFeePct
  * (BoligPrioritet provision fee on the whole credit) are paid on top and
  * counted as interest cost.
+ * With tkPaymentsPerYear other than 12 and a tkFirstPayment date, Totalkredit
+ * is paid only in the months of its payment dates (every 12 / tkPaymentsPerYear
+ * months from the first), each payment covering the period's interest and
+ * bidrag; tkYears is then the term left from the first projected month.
  */
 export function buildMortgageProjection({
   tkBalance,
@@ -81,6 +85,8 @@ export function buildMortgageProjection({
   today = localToday(),
   tkBidragPct = 0,
   bpFeePct = 0,
+  tkPaymentsPerYear = 12,
+  tkFirstPayment = null,
 }) {
   const count = Math.max(1, Math.trunc(Number(months) || 0));
   let tk = Math.max(0, Number(tkBalance) || 0);
@@ -95,6 +101,17 @@ export function buildMortgageProjection({
   const cutoff = isoToTime(bpInterestOnlyUntil) === null ? null : String(bpInterestOnlyUntil).trim().slice(0, 10);
 
   const tkPaymentFixed = monthlyAnnuityPayment(tk, Number(tkRatePct) || 0, tkYrs);
+  const tkPerYear = Math.max(1, Math.trunc(Number(tkPaymentsPerYear) || 12));
+  const quarterly = tkPerYear !== 12 && 12 % tkPerYear === 0 && isoToTime(tkFirstPayment) !== null;
+  let tkFirstIndex = 0, tkStep = 1, tkPeriodRate = 0, tkPeriodPayment = 0;
+  if (quarterly) {
+    const [fy, fm] = String(tkFirstPayment).slice(0, 10).split("-").map(Number);
+    tkFirstIndex = fy * 12 + (fm - 1);
+    tkStep = 12 / tkPerYear;
+    const periods = Math.max(1, Math.round(tkYrs * tkPerYear));
+    tkPeriodRate = tkRate / tkPerYear;
+    tkPeriodPayment = tkPeriodRate < 1e-12 ? tk / periods : (tk * tkPeriodRate) / (1 - (1 + tkPeriodRate) ** -periods);
+  }
   let bpYearsAtAmortStart = bpYrs;
   if (cutoff) bpYearsAtAmortStart = bpYrs - daysBetween(today, cutoff) / 30.44 / 12;
   const bpPaymentAmort = monthlyAnnuityPayment(bp, Number(bpRatePct) || 0, Math.max(0.1, bpYearsAtAmortStart));
@@ -105,9 +122,18 @@ export function buildMortgageProjection({
     const t = y0 * 12 + (m0 - 1) + i;
     const month = `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 
-    const tkInterest = (tk * tkRate) / 12;
-    const tkBidrag = (tk * tkBidragRate) / 12;
-    let tkPayment = Math.min(tkPaymentFixed, tk + tkInterest);
+    let tkInterest, tkBidrag, tkPayment;
+    if (!quarterly) {
+      tkInterest = (tk * tkRate) / 12;
+      tkBidrag = (tk * tkBidragRate) / 12;
+      tkPayment = Math.min(tkPaymentFixed, tk + tkInterest);
+    } else if (t - tkFirstIndex >= 0 && (t - tkFirstIndex) % tkStep === 0) {
+      tkInterest = tk * tkPeriodRate;
+      tkBidrag = (tk * tkBidragRate) / tkPerYear;
+      tkPayment = Math.min(tkPeriodPayment, tk + tkInterest);
+    } else {
+      tkInterest = tkBidrag = tkPayment = 0;
+    }
     const tkPrincipal = Math.max(0, tkPayment - tkInterest);
     tk = Math.max(0, tk - tkPrincipal);
     tkPayment += tkBidrag;
