@@ -228,6 +228,9 @@ main { padding: 14px 16px 24px; max-width: 640px; margin: 0 auto; outline: none;
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; flex: 1 1 100%; }
 .chip { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+/* Chips on the navy header (Overview): outlined, the chosen one white. */
+.chips.on-band .chip { background: transparent; border-color: color-mix(in srgb, var(--brand-ink) 35%, transparent); color: var(--brand-ink); }
+.chips.on-band .chip[aria-pressed="true"] { background: var(--brand-ink); border-color: var(--brand-ink); color: var(--brand); }
 .day { margin: 16px 2px 6px; font-size: 0.72rem; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
 .tx-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
 .tx { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; padding: 11px 14px; border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer; }

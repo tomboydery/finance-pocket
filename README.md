@@ -118,6 +118,9 @@ and a changed file is rejected. The password cannot be recovered.
    compared per category with the same dates last year. Transactions and Budget
    follow the same choice.
    Transfers between your own accounts are not counted as income or spending.
+   The account chips show every account or one; Budget follows the same choice.
+   For one account, money moved in from your other accounts is a transfer, so an
+   account paid for by transfers shows spending but no income.
 4. **Budget** compares each category's spending with its monthly budget and
    forecasts fixed bills. Each account can have budgets of its own: choose the
    account (for example Common) and tap Edit budgets. All accounts then shows

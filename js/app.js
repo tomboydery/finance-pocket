@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.14.0";
+const VERSION = "0.14.1";
 
 const state = {
   transactions: [],
@@ -79,6 +79,24 @@ const pLabel = (key, style = "long") => period.periodLabel(key, style);
 const toReview = () => state.transactions.filter((r) => !r.reviewed);
 /** Transactions for the Overview and Budget figures, with netted categories combined (Settings). */
 const reportRows = () => applyNetting(state.transactions, state.settings.netCategories || []);
+
+/** The account chosen with the chips on Overview and Budget ("All" or an account name). */
+function accountScope() {
+  if (state.budgetScope !== "All" && !budgetAccounts().includes(state.budgetScope)) state.budgetScope = "All";
+  return state.budgetScope;
+}
+
+/** The Overview's rows: every account, or the chosen one. */
+const overviewRows = () => {
+  const scope = accountScope();
+  return scope === "All" ? reportRows() : reportRows().filter((r) => r.account === scope);
+};
+
+/** Account chips shared by Overview and Budget. */
+const accountChips = (onBand = false) => `
+    <div class="chips${onBand ? " on-band" : ""}" role="group" aria-label="Account" data-style="margin-bottom:12px">
+      ${["All", ...budgetAccounts()].map((a) => `<button class="chip" data-scope="${esc(a)}" aria-pressed="${state.budgetScope === a}">${esc(a === "All" ? "All accounts" : a)}</button>`).join("")}
+    </div>`;
 
 function allCategories() {
   const set = new Set(Object.keys(CATEGORY_KEYWORDS));
@@ -218,7 +236,8 @@ function renderOverview() {
   }
   const key = state.period;
   const kind = period.kindOf(key);
-  const rows = reportRows();
+  const scope = accountScope();
+  const rows = overviewRows();
   const row = period.periodSummary(rows, key);
   // Week and month compare with the one before; a year has no "vs" line.
   const prevKey = period.shiftPeriod(key, -1);
@@ -314,7 +333,8 @@ function renderOverview() {
   const cats = expensesByCategory(periodRows);
   const factor = period.budgetFactor(key);
   const factorNote = period.budgetFactorNote(key);
-  const monthlyBudgets = budgetsForScope(state.settings, "All");
+  // An account's own budgets; with one set for all accounts, budgets show only under All accounts.
+  const monthlyBudgets = budgetsForScope(state.settings, scope);
   const budgetOf = (category) => (monthlyBudgets[category] || 0) * factor;
   const maxCat = Math.max(1, ...cats.map((c) => Math.max(c.amount, budgetOf(c.category))));
   // The same transactions as the Spending tile, so each row lists exactly what makes up its total.
@@ -375,7 +395,7 @@ function renderOverview() {
     ? `<button class="notice btn block" data-action="go-review" data-style="justify-content:space-between">${review} transaction${review === 1 ? "" : "s"} to review <span aria-hidden="true">›</span></button>`
     : "";
 
-  root.innerHTML = reviewNote + kpis + where + byCategory + trendCard + history;
+  root.innerHTML = reviewNote + accountChips(true) + kpis + where + byCategory + trendCard + history;
 }
 
 // ---------- transactions ----------
@@ -428,7 +448,7 @@ function groupedTransactions(rows) {
 /** What makes up one of the Overview tiles for the selected month. */
 function showKpi(kind) {
   const key = state.period;
-  const rows = reportRows();
+  const rows = overviewRows();
   const row = period.periodSummary(rows, key);
   const prevKey = period.shiftPeriod(key, -1);
   const prevSummary = period.periodSummary(rows, prevKey);
@@ -702,9 +722,7 @@ function renderBudget() {
     root.innerHTML = emptyState();
     return;
   }
-  const accounts = budgetAccounts();
-  if (state.budgetScope !== "All" && !accounts.includes(state.budgetScope)) state.budgetScope = "All";
-  const scope = state.budgetScope;
+  const scope = accountScope();
   const perAccount = hasAccountBudgets(state.settings);
   const budgets = budgetsForScope(state.settings, scope);
   const reported = reportRows();
@@ -756,10 +774,7 @@ function renderBudget() {
       </div>`);
   };
 
-  const scopeChips = `
-    <div class="chips" role="group" aria-label="Account" data-style="margin-bottom:12px">
-      ${["All", ...accounts].map((a) => `<button class="chip" data-scope="${esc(a)}" aria-pressed="${state.budgetScope === a}">${esc(a === "All" ? "All accounts" : a)}</button>`).join("")}
-    </div>`;
+  const scopeChips = accountChips();
 
   const summaryCard = budgeted.length
     ? `
@@ -1885,7 +1900,7 @@ document.addEventListener("click", async (event) => {
   }
   if (d.scope) {
     state.budgetScope = d.scope;
-    return renderBudget();
+    return state.view === "overview" ? renderOverview() : renderBudget();
   }
   if (d.period && target.closest(".history")) {
     // A month bar in the year view opens that month.
