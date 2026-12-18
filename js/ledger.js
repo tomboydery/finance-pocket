@@ -65,10 +65,11 @@ export function withCategory(row, category, updatedAt = new Date().toISOString()
 const BACKUP_FORMAT = "finance-pocket-backup";
 
 /** A backup or sync file. Comparable sales travel at the top level, as the desktop app reads them. */
-export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null, budgets = null) {
+export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null, budgets = null, bills = null) {
   const backup = { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
   if (comps) backup.comps = comps;
   if (budgets) backup.budgets = budgets;
+  if (bills) backup.bills = bills;
   return backup;
 }
 
@@ -84,8 +85,8 @@ export function readBackup(data) {
   }
   // Older files have no comps; malformed ones are skipped when merged.
   const comps = Array.isArray(data.comps) ? data.comps.filter((c) => c && typeof c === "object") : [];
-  // Older files have no budgets block (null).
-  return { transactions: data.transactions, settings: data.settings || {}, comps, budgets: readBudgetsBlock(data) };
+  // Older files have no budgets or bills block (null).
+  return { transactions: data.transactions, settings: data.settings || {}, comps, budgets: readBudgetsBlock(data), bills: readBillsBlock(data) };
 }
 
 /** Bills from a Finance-App personal_settings.json, or from a plain list. */
@@ -159,16 +160,57 @@ export function readBudgetsBlock(data) {
 const hasBudgets = (block) => Object.keys(block.categories).length > 0 || Object.keys(block.accounts).length > 0 || (block.savingsGoal || 0) > 0;
 
 /**
- * Whether incoming budgets replace this device's. The ones changed last win;
- * budgets never changed since syncing began carry no time, so they give way to
- * timed ones, and to any budgets at all when this device has none.
+ * Whether an incoming set replaces this device's. The one changed last wins; a
+ * set never changed since syncing began carries no time, so it gives way to a
+ * timed one, and to any entries at all when this device has none.
  */
-export function incomingBudgetsWin(local, incoming) {
+function incomingWins(local, incoming, hasAny) {
   if (!incoming) return false;
   const localTime = stampTime(local.updatedAt);
   const incomingTime = stampTime(incoming.updatedAt);
   if (incomingTime !== null && localTime !== null) return incomingTime > localTime;
   if (incomingTime !== null) return true;
   if (localTime !== null) return false;
-  return !hasBudgets(local) && hasBudgets(incoming);
+  return !hasAny(local) && hasAny(incoming);
 }
+
+/** Whether incoming budgets replace this device's (see incomingWins). */
+export const incomingBudgetsWin = (local, incoming) => incomingWins(local, incoming, hasBudgets);
+
+// ---------- fixed bills in the sync file ----------
+// Kept in step with finance_core/bill_store.py in Finance-App.
+
+const BILL_FREQUENCIES = ["monthly", "quarterly", "annual"];
+
+/** Bills with a name and an amount of 0 or more; other fields as text. */
+export function cleanBills(bills) {
+  if (!Array.isArray(bills)) return [];
+  return bills
+    .filter((b) => b && typeof b === "object" && String(b.name ?? "").trim() && Number.isFinite(Number(b.amount)) && Number(b.amount) >= 0 && b.amount !== "" && b.amount !== null)
+    .map((b) => {
+      const frequency = String(b.frequency ?? "").trim().toLowerCase();
+      return {
+        name: String(b.name).trim(),
+        amount: Math.round(Number(b.amount) * 100) / 100,
+        frequency: BILL_FREQUENCIES.includes(frequency) ? frequency : "monthly",
+        account: String(b.account ?? "").trim(),
+        first_due: String(b.first_due ?? "").trim(),
+      };
+    });
+}
+
+/** The fixed bills part of a sync file: the whole list and when it last changed. */
+export function billsBlock(settings) {
+  const s = settings || {};
+  return { updatedAt: stampTime(s.billsUpdatedAt) === null ? "" : s.billsUpdatedAt, items: cleanBills(s.bills) };
+}
+
+/** The fixed bills in a decrypted sync file, cleaned; null when the file has none. */
+export function readBillsBlock(data) {
+  const b = data && data.bills;
+  if (!b || typeof b !== "object" || Array.isArray(b)) return null;
+  return billsBlock({ billsUpdatedAt: b.updatedAt, bills: b.items });
+}
+
+/** Whether incoming bills replace this device's (the list changed last wins). */
+export const incomingBillsWin = (local, incoming) => incomingWins(local, incoming, (block) => block.items.length > 0);

@@ -95,7 +95,9 @@ Rules, the same on both sides:
   goal travel as one set: the side where they were changed last wins. Budgets
   not changed since this arrived give way to changed ones, or fill a side with
   none.
-- Bills, accounts and loan details are not synced.
+- Fixed bills travel as one list in the same way: the side where the list was
+  changed last wins.
+- Accounts and loan details are not synced.
 
 The file is encrypted with AES-256-GCM using a key derived from your password
 (PBKDF2-SHA256, 600,000 iterations). Without the password it cannot be read,

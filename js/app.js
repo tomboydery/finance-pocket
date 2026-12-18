@@ -13,7 +13,7 @@ import {
   suggestTransactionType,
 } from "./core.js";
 import { parseBankExport } from "./csv.js";
-import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile, budgetsBlock, incomingBudgetsWin } from "./ledger.js";
+import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile, budgetsBlock, incomingBudgetsWin, billsBlock, incomingBillsWin } from "./ledger.js";
 import { encryptBackup, decryptBackup, isEncrypted, mergeTransactions, MIN_PASSWORD_LENGTH } from "./sync.js";
 import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.13.0";
+const VERSION = "0.14.0";
 
 const state = {
   transactions: [],
@@ -124,6 +124,9 @@ async function saveSettings(patch) {
 
 /** Save budgets the user changed, noting when, so the newest budgets win when syncing. */
 const saveBudgets = (patch) => saveSettings({ ...patch, budgetsUpdatedAt: new Date().toISOString() });
+
+/** Save the fixed bills the user changed, noting when, so the newest list wins when syncing. */
+const saveBills = (bills) => saveSettings({ bills, billsUpdatedAt: new Date().toISOString() });
 
 function applyTheme() {
   const theme = state.settings.theme;
@@ -1609,7 +1612,7 @@ async function readSyncFile() {
 
 /** Merge a decrypted sync file into this device; returns a summary for a toast. */
 async function applySyncData(data) {
-  const { transactions, comps, budgets } = readBackup(data);
+  const { transactions, comps, budgets, bills } = readBackup(data);
   const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
   const compMerge = mortgage.mergeComps(state.comps, comps);
   if (compMerge.added) await saveComps(compMerge.comps);
@@ -1617,13 +1620,15 @@ async function applySyncData(data) {
   if (takeBudgets) {
     await saveSettings({ budgets: budgets.categories, accountBudgets: budgets.accounts, savingsGoal: budgets.savingsGoal ?? state.settings.savingsGoal, budgetsUpdatedAt: budgets.updatedAt });
   }
+  const takeBills = incomingBillsWin(billsBlock(state.settings), bills);
+  if (takeBills) await saveSettings({ bills: bills.items, billsUpdatedAt: bills.updatedAt });
   await store.putTransactions(changed);
   const byId = new Map(changed.map((r) => [r.id, r]));
   const known = new Set(state.transactions.map((r) => r.id));
   state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
   if (added) state.period = newestPeriod();
   render();
-  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}${takeBudgets ? "; budgets updated" : ""}`;
+  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}${takeBudgets ? "; budgets updated" : ""}${takeBills ? "; bills updated" : ""}`;
 }
 
 async function importSync() {
@@ -1639,7 +1644,7 @@ async function importSync() {
 /** Everything on the device, encrypted; this device's Google Drive connection is left out. */
 function encryptedBackup(password) {
   const { drive: _drive, ...shared } = state.settings;
-  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps, budgetsBlock(state.settings)), password);
+  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps, budgetsBlock(state.settings), billsBlock(state.settings)), password);
 }
 
 async function exportBackup() {
@@ -1843,7 +1848,7 @@ function addBill() {
         const f = new FormData(e.currentTarget);
         const due = String(f.get("first_due") || "");
         const bill = { name: String(f.get("name")).trim(), amount: Number(f.get("amount")), frequency: String(f.get("frequency")), account: "", first_due: due ? `${due}-01` : "" };
-        await saveSettings({ bills: [...(state.settings.bills || []), bill] });
+        await saveBills([...(state.settings.bills || []), bill]);
         closeSheet();
         render();
       });
@@ -1857,7 +1862,7 @@ async function importBills() {
   try {
     const bills = billsFromSettingsFile(JSON.parse(await file.text()));
     if (!confirm(`Replace your fixed bills with the ${bills.length} in this file? Only the bills are read; nothing else from the file is kept.`)) return;
-    await saveSettings({ bills });
+    await saveBills(bills);
     render();
     toast(`Imported ${bills.length} bills`);
   } catch (err) {
@@ -1922,7 +1927,7 @@ document.addEventListener("click", async (event) => {
     return render();
   }
   if (d.removeBill !== undefined) {
-    await saveSettings({ bills: state.settings.bills.filter((_, i) => i !== Number(d.removeBill)) });
+    await saveBills(state.settings.bills.filter((_, i) => i !== Number(d.removeBill)));
     return renderSettings();
   }
   switch (d.action) {

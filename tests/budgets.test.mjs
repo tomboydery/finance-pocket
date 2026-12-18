@@ -60,7 +60,7 @@ test("a budget row's transactions add up to its total", () => {
 });
 
 // ---------- budgets in the sync file (same cases as Finance-App tests/test_budget_store.py) ----------
-import { budgetsBlock, readBudgetsBlock, incomingBudgetsWin, makeBackup, readBackup } from "../js/ledger.js";
+import { budgetsBlock, readBudgetsBlock, incomingBudgetsWin, makeBackup, readBackup, billsBlock, cleanBills, incomingBillsWin } from "../js/ledger.js";
 
 test("the budgets block is cleaned and travels in the sync file", () => {
   const block = budgetsBlock({
@@ -103,4 +103,45 @@ test("the budgets changed last win", () => {
   assert.equal(incomingBudgetsWin(at(""), null), false);
   // Budgets cleared on purpose (with a time) are not refilled by older ones.
   assert.equal(incomingBudgetsWin(at("2026-12-03T00:00:00.000Z", {}), at("2026-12-01T10:00:00.000Z")), false);
+});
+
+// ---------- fixed bills in the sync file (same cases as Finance-App tests/test_bill_store.py) ----------
+
+test("bills are cleaned and travel in the sync file", () => {
+  assert.deepEqual(
+    cleanBills([
+      { name: " Internet ", amount: "299.456", frequency: "Monthly", account: "Common", first_due: "" },
+      { name: "Insurance", amount: 1500, frequency: "annual", account: "", first_due: "2026-03-01" },
+      { name: "Free trial", amount: 0, frequency: "weekly" },
+      { name: "", amount: 10 },
+      { name: "Bad", amount: "x" },
+      { name: "Refund", amount: -5 },
+      { name: "Blank", amount: "" },
+      null,
+    ]),
+    [
+      { name: "Internet", amount: 299.46, frequency: "monthly", account: "Common", first_due: "" },
+      { name: "Insurance", amount: 1500, frequency: "annual", account: "", first_due: "2026-03-01" },
+      { name: "Free trial", amount: 0, frequency: "monthly", account: "", first_due: "" },
+    ],
+  );
+  const block = billsBlock({ bills: [{ name: "Internet", amount: 299 }], billsUpdatedAt: "2026-12-01T10:00:00.000Z" });
+  assert.deepEqual(block, { updatedAt: "2026-12-01T10:00:00.000Z", items: [{ name: "Internet", amount: 299, frequency: "monthly", account: "", first_due: "" }] });
+  const backup = JSON.parse(JSON.stringify(makeBackup([], {}, "2026-12-18T00:00:00Z", null, null, block)));
+  assert.deepEqual(readBackup(backup).bills, block);
+  assert.equal(readBackup(makeBackup([], {})).bills, null);
+});
+
+test("the bill list changed last wins", () => {
+  const at = (updatedAt, items = [{ name: "Internet", amount: 299, frequency: "monthly", account: "", first_due: "" }]) => ({ updatedAt, items });
+  assert.equal(incomingBillsWin(at("2026-12-01T10:00:00.000Z"), at("2026-12-02T09:00:00.000Z")), true);
+  assert.equal(incomingBillsWin(at("2026-12-02T09:00:00.000Z"), at("2026-12-01T10:00:00.000Z")), false);
+  assert.equal(incomingBillsWin(at(""), at("2026-12-01T10:00:00.000Z")), true);
+  assert.equal(incomingBillsWin(at("2026-12-01T10:00:00.000Z"), at("")), false);
+  assert.equal(incomingBillsWin(at(""), at("")), false);
+  assert.equal(incomingBillsWin(at("", []), at("")), true);
+  assert.equal(incomingBillsWin(at("", []), at("", [])), false);
+  assert.equal(incomingBillsWin(at(""), null), false);
+  // All bills removed on purpose (with a time) are not refilled by an older list.
+  assert.equal(incomingBillsWin(at("2026-12-03T00:00:00.000Z", []), at("2026-12-01T10:00:00.000Z")), false);
 });
