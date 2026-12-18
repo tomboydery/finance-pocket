@@ -58,3 +58,49 @@ test("a budget row's transactions add up to its total", () => {
   assert.equal(row.actual, total);
   assert.equal(budgetTransactions(rows, "2026-11", "Clothing", "All").length, 4);
 });
+
+// ---------- budgets in the sync file (same cases as Finance-App tests/test_budget_store.py) ----------
+import { budgetsBlock, readBudgetsBlock, incomingBudgetsWin, makeBackup, readBackup } from "../js/ledger.js";
+
+test("the budgets block is cleaned and travels in the sync file", () => {
+  const block = budgetsBlock({
+    budgets: { Groceries: 3000, " Dining ": "800.456", Empty: 0, Bad: "x", Minus: -5 },
+    accountBudgets: { Common: { Groceries: 4000 }, Offset: { Dining: 0 } },
+    savingsGoal: 6000,
+    budgetsUpdatedAt: "2026-12-01T10:00:00.000Z",
+    theme: "dark",
+  });
+  assert.deepEqual(block, {
+    updatedAt: "2026-12-01T10:00:00.000Z",
+    categories: { Groceries: 3000, Dining: 800.46 },
+    accounts: { Common: { Groceries: 4000 } },
+    savingsGoal: 6000,
+  });
+  const backup = JSON.parse(JSON.stringify(makeBackup([], {}, "2026-12-18T00:00:00Z", null, block)));
+  assert.deepEqual(readBackup(backup).budgets, block);
+  assert.equal(readBackup(makeBackup([], {})).budgets, null);
+  assert.equal(readBudgetsBlock({ budgets: [1, 2] }), null);
+  assert.equal(budgetsBlock({ budgetsUpdatedAt: "not a time" }).updatedAt, "");
+  // No goal received from the desktop yet: left out, so the desktop keeps its own.
+  assert.equal("savingsGoal" in budgetsBlock({ budgets: { Groceries: 1 } }), false);
+  assert.equal(readBudgetsBlock({ budgets: { categories: {} } }).savingsGoal, undefined);
+});
+
+test("the budgets changed last win", () => {
+  const at = (updatedAt, categories = { Groceries: 3000 }) => ({ updatedAt, categories, accounts: {}, savingsGoal: 0 });
+  const none = at("", {});
+  assert.equal(incomingBudgetsWin(at("2026-12-01T10:00:00.000Z"), at("2026-12-02T09:00:00.000Z")), true);
+  assert.equal(incomingBudgetsWin(at("2026-12-02T09:00:00.000Z"), at("2026-12-01T10:00:00.000Z")), false);
+  assert.equal(incomingBudgetsWin(at("2026-12-01T10:00:00.000Z"), at("2026-12-01T10:00:00.000Z")), false);
+  // Mixed formats: 10:00:00Z is later than 09:59:59.999Z.
+  assert.equal(incomingBudgetsWin(at("2026-12-01T09:59:59.999Z"), at("2026-12-01T10:00:00Z")), true);
+  // Never changed since syncing began: no time.
+  assert.equal(incomingBudgetsWin(at(""), at("2026-12-01T10:00:00.000Z")), true);
+  assert.equal(incomingBudgetsWin(at("2026-12-01T10:00:00.000Z"), at("")), false);
+  assert.equal(incomingBudgetsWin(at(""), at("")), false);
+  assert.equal(incomingBudgetsWin(none, at("")), true);
+  assert.equal(incomingBudgetsWin(none, none), false);
+  assert.equal(incomingBudgetsWin(at(""), null), false);
+  // Budgets cleared on purpose (with a time) are not refilled by older ones.
+  assert.equal(incomingBudgetsWin(at("2026-12-03T00:00:00.000Z", {}), at("2026-12-01T10:00:00.000Z")), false);
+});

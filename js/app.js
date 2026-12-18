@@ -13,7 +13,7 @@ import {
   suggestTransactionType,
 } from "./core.js";
 import { parseBankExport } from "./csv.js";
-import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile } from "./ledger.js";
+import { prepareImport, withCategory, makeBackup, readBackup, billsFromSettingsFile, budgetsBlock, incomingBudgetsWin } from "./ledger.js";
 import { encryptBackup, decryptBackup, isEncrypted, mergeTransactions, MIN_PASSWORD_LENGTH } from "./sync.js";
 import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.12.0";
+const VERSION = "0.13.0";
 
 const state = {
   transactions: [],
@@ -121,6 +121,9 @@ async function saveSettings(patch) {
   state.settings = { ...state.settings, ...patch };
   await store.saveSettings(state.settings);
 }
+
+/** Save budgets the user changed, noting when, so the newest budgets win when syncing. */
+const saveBudgets = (patch) => saveSettings({ ...patch, budgetsUpdatedAt: new Date().toISOString() });
 
 function applyTheme() {
   const theme = state.settings.theme;
@@ -861,9 +864,9 @@ function editBudgets() {
           if (input.value !== "" && value > 0) next[input.dataset.cat] = value;
         }
         if (scope === "All") {
-          await saveSettings({ budgets: next });
+          await saveBudgets({ budgets: next });
         } else {
-          await saveSettings({ accountBudgets: { ...(state.settings.accountBudgets || {}), [scope]: next } });
+          await saveBudgets({ accountBudgets: { ...(state.settings.accountBudgets || {}), [scope]: next } });
         }
         closeSheet();
         render();
@@ -909,11 +912,11 @@ function editCategoryBudget(category) {
         };
         const inputs = [...dlg.querySelectorAll("input[data-account]")];
         if (scope === "All" && !perAccount) {
-          await saveSettings({ budgets: withValue(state.settings.budgets, Number(inputs[0].value) || 0) });
+          await saveBudgets({ budgets: withValue(state.settings.budgets, Number(inputs[0].value) || 0) });
         } else {
           const accountBudgets = { ...(state.settings.accountBudgets || {}) };
           for (const input of inputs) accountBudgets[input.dataset.account] = withValue(accountBudgets[input.dataset.account], Number(input.value) || 0);
-          await saveSettings({ accountBudgets });
+          await saveBudgets({ accountBudgets });
         }
         closeSheet();
         render();
@@ -1606,17 +1609,21 @@ async function readSyncFile() {
 
 /** Merge a decrypted sync file into this device; returns a summary for a toast. */
 async function applySyncData(data) {
-  const { transactions, comps } = readBackup(data);
+  const { transactions, comps, budgets } = readBackup(data);
   const { changed, added, updated, unchanged } = mergeTransactions(state.transactions, transactions);
   const compMerge = mortgage.mergeComps(state.comps, comps);
   if (compMerge.added) await saveComps(compMerge.comps);
+  const takeBudgets = incomingBudgetsWin(budgetsBlock(state.settings), budgets);
+  if (takeBudgets) {
+    await saveSettings({ budgets: budgets.categories, accountBudgets: budgets.accounts, savingsGoal: budgets.savingsGoal ?? state.settings.savingsGoal, budgetsUpdatedAt: budgets.updatedAt });
+  }
   await store.putTransactions(changed);
   const byId = new Map(changed.map((r) => [r.id, r]));
   const known = new Set(state.transactions.map((r) => r.id));
   state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
   if (added) state.period = newestPeriod();
   render();
-  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}`;
+  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}${takeBudgets ? "; budgets updated" : ""}`;
 }
 
 async function importSync() {
@@ -1632,7 +1639,7 @@ async function importSync() {
 /** Everything on the device, encrypted; this device's Google Drive connection is left out. */
 function encryptedBackup(password) {
   const { drive: _drive, ...shared } = state.settings;
-  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps), password);
+  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps, budgetsBlock(state.settings)), password);
 }
 
 async function exportBackup() {

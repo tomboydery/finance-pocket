@@ -65,9 +65,10 @@ export function withCategory(row, category, updatedAt = new Date().toISOString()
 const BACKUP_FORMAT = "finance-pocket-backup";
 
 /** A backup or sync file. Comparable sales travel at the top level, as the desktop app reads them. */
-export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null) {
+export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null, budgets = null) {
   const backup = { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
   if (comps) backup.comps = comps;
+  if (budgets) backup.budgets = budgets;
   return backup;
 }
 
@@ -83,7 +84,8 @@ export function readBackup(data) {
   }
   // Older files have no comps; malformed ones are skipped when merged.
   const comps = Array.isArray(data.comps) ? data.comps.filter((c) => c && typeof c === "object") : [];
-  return { transactions: data.transactions, settings: data.settings || {}, comps };
+  // Older files have no budgets block (null).
+  return { transactions: data.transactions, settings: data.settings || {}, comps, budgets: readBudgetsBlock(data) };
 }
 
 /** Bills from a Finance-App personal_settings.json, or from a plain list. */
@@ -101,4 +103,72 @@ export function billsFromSettingsFile(data) {
       account: String(b.account || ""),
       first_due: String(b.first_due || ""),
     }));
+}
+
+// ---------- budgets in the sync file ----------
+// Kept in step with finance_core/budget_store.py in Finance-App.
+
+const budgetAmount = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+};
+
+function cleanBudgets(budgets) {
+  const out = {};
+  if (!budgets || typeof budgets !== "object" || Array.isArray(budgets)) return out;
+  for (const [category, value] of Object.entries(budgets)) {
+    const amount = budgetAmount(value);
+    if (category.trim() && amount) out[category.trim()] = amount;
+  }
+  return out;
+}
+
+const stampTime = (stamp) => {
+  const t = typeof stamp === "string" && stamp ? Date.parse(stamp) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * The budgets part of a sync file: the all-accounts set, each account's own set,
+ * the monthly savings goal and when any of them last changed. The goal is set on
+ * the desktop, so it is left out until this device has received one.
+ */
+export function budgetsBlock(settings) {
+  const s = settings || {};
+  const accounts = {};
+  for (const [account, budgets] of Object.entries(s.accountBudgets || {})) {
+    const clean = cleanBudgets(budgets);
+    if (account.trim() && Object.keys(clean).length) accounts[account.trim()] = clean;
+  }
+  const block = {
+    updatedAt: stampTime(s.budgetsUpdatedAt) === null ? "" : s.budgetsUpdatedAt,
+    categories: cleanBudgets(s.budgets),
+    accounts,
+  };
+  if (s.savingsGoal !== undefined && s.savingsGoal !== null) block.savingsGoal = budgetAmount(s.savingsGoal);
+  return block;
+}
+
+/** The budgets in a decrypted sync file, cleaned; null when the file has none. */
+export function readBudgetsBlock(data) {
+  const b = data && data.budgets;
+  if (!b || typeof b !== "object" || Array.isArray(b)) return null;
+  return budgetsBlock({ budgetsUpdatedAt: b.updatedAt, budgets: b.categories, accountBudgets: b.accounts, savingsGoal: b.savingsGoal });
+}
+
+const hasBudgets = (block) => Object.keys(block.categories).length > 0 || Object.keys(block.accounts).length > 0 || (block.savingsGoal || 0) > 0;
+
+/**
+ * Whether incoming budgets replace this device's. The ones changed last win;
+ * budgets never changed since syncing began carry no time, so they give way to
+ * timed ones, and to any budgets at all when this device has none.
+ */
+export function incomingBudgetsWin(local, incoming) {
+  if (!incoming) return false;
+  const localTime = stampTime(local.updatedAt);
+  const incomingTime = stampTime(incoming.updatedAt);
+  if (incomingTime !== null && localTime !== null) return incomingTime > localTime;
+  if (incomingTime !== null) return true;
+  if (localTime !== null) return false;
+  return !hasBudgets(local) && hasBudgets(incoming);
 }

@@ -91,7 +91,11 @@ Rules, the same on both sides:
   a phone suggestion not yet reviewed stays to review after a round trip.
 - Comparable home sales are added both ways (matched on address, sale date and
   price). Editing or deleting a sale on one side does not carry over.
-- Budgets, bills, accounts and loan details are not synced.
+- Budgets (for all accounts and per account) and the desktop's monthly savings
+  goal travel as one set: the side where they were changed last wins. Budgets
+  not changed since this arrived give way to changed ones, or fill a side with
+  none.
+- Bills, accounts and loan details are not synced.
 
 The file is encrypted with AES-256-GCM using a key derived from your password
 (PBKDF2-SHA256, 600,000 iterations). Without the password it cannot be read,
