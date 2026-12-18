@@ -98,3 +98,19 @@ test("parity: offset balance from transactions", () => {
     assert.equal(out.source, o.source);
   }
 });
+
+test("parity: scheduled annuity balances", () => {
+  for (const c of m.schedules) {
+    const [principal, rate, years, perYear, first, today] = c.input;
+    const out = mortgage.scheduledBalance(principal, rate, years, perYear, first, today);
+    close(out.balance, c.balance, `schedule ${first} ${today}`);
+    assert.equal(out.made, c.made, `payments made ${first} ${today}`);
+  }
+});
+
+test("parity: BoligPrioritet interest from daily Offset balances", () => {
+  close(mortgage.dailyCloses(m.credit.rows), m.credit.closes, "closes");
+  for (const c of m.credit.cases) {
+    close(mortgage.monthlyCreditInterest(m.credit.rows, c.limit, c.rate, c.fee, c.basis, c.today), c.months, `credit ${c.today}`);
+  }
+});

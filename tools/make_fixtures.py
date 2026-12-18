@@ -96,16 +96,59 @@ def mortgage_cases(pd) -> dict:
              bpInterestOnlyUntil="2026-03-01", offsetBalance=20000.0, months=60, today="2026-01-15"),
         dict(tkBalance=1800000.0, tkRatePct=4.25, tkYears=20, bpBalance=300000.0, bpRatePct=5.0, bpYears=15.5,
              bpInterestOnlyUntil="", offsetBalance=400000.0, months=240, today="2027-05-31"),
+        dict(tkBalance=2200000.0, tkRatePct=2.5, tkYears=27.75, bpBalance=400000.0, bpRatePct=5.25, bpYears=28.5,
+             bpInterestOnlyUntil="2034-06-30", offsetBalance=90000.0, months=300, today="2026-12-10",
+             tkBidragPct=0.85, bpFeePct=0.5),
     ]:
         df = mortgage.build_mortgage_projection(
             cfg["tkBalance"], cfg["tkRatePct"], cfg["tkYears"], cfg["bpBalance"], cfg["bpRatePct"], cfg["bpYears"],
-            cfg["bpInterestOnlyUntil"], cfg["offsetBalance"], cfg["months"], today=cfg["today"])
+            cfg["bpInterestOnlyUntil"], cfg["offsetBalance"], cfg["months"], today=cfg["today"],
+            totalkredit_bidrag_pct=cfg.get("tkBidragPct", 0.0), boligprioritet_fee_pct=cfg.get("bpFeePct", 0.0))
         projections.append({"input": cfg, "rows": [
             {"month": r["Month"], "tkBalance": r["Totalkredit Balance"], "tkPayment": r["Totalkredit Payment"],
-             "tkInterest": r["Totalkredit Interest"], "bpBalance": r["BoligPrioritet Balance"],
+             "tkInterest": r["Totalkredit Interest"], "tkBidrag": r["Totalkredit Bidrag"],
+             "bpBalance": r["BoligPrioritet Balance"],
              "bpEffective": r["BoligPrioritet Effective Balance"], "bpPayment": r["BoligPrioritet Payment"],
-             "bpInterest": r["BoligPrioritet Interest"], "totalBalance": r["Total Mortgage Balance"]}
+             "bpInterest": r["BoligPrioritet Interest"], "bpFee": r["BoligPrioritet Fee"],
+             "totalInterest": r["Total Interest Cost"], "totalBalance": r["Total Mortgage Balance"]}
             for _, r in df.iterrows()]})
+
+    schedules = []
+    for args in [(100000.0, 4.0, 30, 4, "2026-03-31", "2026-09-30"), (2000000.0, 2.75, 30, 4, "2025-09-30", "2027-02-14"),
+                 (1200.0, 0.0, 1, 12, "2026-01-31", "2026-03-30"), (500000.0, 3.1, 20, 12, "2024-01-15", "2026-12-10"),
+                 (300000.0, 5.0, 10, 2, "2026-06-30", "2026-06-29")]:
+        balance, made = mortgage.scheduled_balance(*args[:5], today=args[5])
+        schedules.append({"input": list(args), "balance": balance, "made": made})
+
+    from finance_core import credit_interest
+    credit_rows = [
+        {"date": "2026-08-14", "description": "Start", "amount": -2000.0, "balance": None, "account": "Offset"},
+        {"date": "2026-08-20", "description": "Card", "amount": -1500.0, "balance": -481500.0, "account": "Offset"},
+        {"date": "2026-09-03", "description": "Card", "amount": -2500.0, "balance": -459000.0, "account": "Offset"},
+        {"date": "2026-09-03", "description": "Salary in", "amount": 25000.0, "balance": -456500.0, "account": "Offset"},
+        {"date": "2026-09-30", "description": "Interest", "amount": -2051.37, "balance": -461051.37, "account": "Offset"},
+        {"date": "2026-10-17", "description": "No balance", "amount": 8000.0, "balance": None, "account": "Offset"},
+        {"date": "2026-11-02", "description": "Paid in", "amount": 480000.0, "balance": 18948.63, "account": " offset "},
+        {"date": "2026-11-20", "description": "Card", "amount": -30000.0, "balance": -11051.37, "account": "Offset"},
+        {"date": "2026-10-05", "description": "Netto", "amount": -300.0, "balance": 9000.0, "account": "Personal"},
+    ]
+    credit_df = pd.DataFrame({"Date": [f"{r['date'][8:10]}-{r['date'][5:7]}-{r['date'][0:4]}" for r in credit_rows],
+                              "Amount": [r["amount"] for r in credit_rows],
+                              "Balance": [r["balance"] for r in credit_rows],
+                              "Account": [r["account"] for r in credit_rows]})
+    closes = credit_interest.daily_closing_balances(credit_df)
+    credit = {"rows": credit_rows,
+              "closes": [{"date": d.strftime("%Y-%m-%d"), "net": n, "close": c}
+                         for d, n, c in zip(closes["Date"], closes["Net"], closes["Close"])],
+              "cases": []}
+    for limit, rate, fee, basis, today in [(500000.0, 5.4, 0.5, 365, "2026-12-10"), (500000.0, 4.9, 0.0, 360, "2026-11-30"),
+                                           (750000.0, 6.0, 0.75, 365, "2026-09-15")]:
+        table = credit_interest.monthly_interest(credit_df, limit, rate, fee, day_basis=basis, today=today)
+        credit["cases"].append({"limit": limit, "rate": rate, "fee": fee, "basis": basis, "today": today, "months": [
+            {"month": r["Month"], "days": int(r["Days"]), "averageOwed": r["Average owed"], "interest": r["Interest"],
+             "fee": r["Provision fee"], "total": r["Total"],
+             "estimate": None if pd.isna(r["Full month estimate"]) else r["Full month estimate"], "status": r["Status"]}
+            for _, r in table.iterrows()]})
 
     overpayments = []
     for principal, rate, years, extra in [(2500000.0, 3.0, 30, 2000.0), (500000.0, 4.5, 20, 0.0), (1000.0, 12.0, 1, 1000.0)]:
@@ -174,7 +217,8 @@ def mortgage_cases(pd) -> dict:
         offsets.append({"rows": rows, "suggestedBalance": out["suggested_balance"], "source": out["source"]})
 
     return {"projections": projections, "overpayments": overpayments, "valuations": valuations,
-            "boliga": {"text": boliga_text, "cases": boliga}, "offsets": offsets}
+            "boliga": {"text": boliga_text, "cases": boliga}, "offsets": offsets,
+            "schedules": schedules, "credit": credit}
 
 
 def main(finance_app: Path) -> None:

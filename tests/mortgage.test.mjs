@@ -115,9 +115,17 @@ test("offset estimate and personal_settings import", () => {
   });
   assert.deepEqual(home, {
     sizeSqm: 100,
-    tk: { balance: 2500000, ratePct: 3, years: 30 },
-    bp: { balance: 500000, ratePct: 4.5, years: 30, interestOnlyUntil: "2035-01-01" },
+    tk: { balance: 2500000, ratePct: 3, bidragPct: 0, years: 30, originalBalance: 0, firstPayment: "", paymentsPerYear: 12 },
+    bp: { balance: 500000, ratePct: 4.5, feePct: 0, years: 30, interestOnlyUntil: "2035-01-01" },
   });
+  const loans = m.homeFromSettingsFile({
+    totalkredit: { balance: 1, interest_pct: 2.5, bidrag_pct: 0.85, years: 30, original_balance: 2000000,
+                   first_payment: "2026-03-31", payments_per_year: 4 },
+    boligprioritet: { balance: 400000, interest_pct: 5.25, fee_pct: 0.5, years: 28.5, interest_only_until: "2034-06-30" },
+  });
+  assert.deepEqual(loans.tk, { balance: 1, ratePct: 2.5, bidragPct: 0.85, years: 30, originalBalance: 2000000,
+                               firstPayment: "2026-03-31", paymentsPerYear: 4 });
+  assert.equal(loans.bp.feePct, 0.5);
   assert.throws(() => m.homeFromSettingsFile({ fixed_bills: [] }));
 });
 
@@ -181,4 +189,22 @@ test("a pasted postcode column is added to the address when missing", () => {
 test("the settings file postcode becomes the comparable-sales postcode", () => {
   assert.equal(m.homeFromSettingsFile({ property: { postcode: "2100", size_sqm: 80 } }).compPostcode, "2100");
   assert.equal(m.homeFromSettingsFile({ property: { size_sqm: 80 } }).compPostcode, undefined);
+});
+
+test("BoligPrioritet interest from daily Offset balances (hand-checked)", () => {
+  const rows = [
+    { date: "2026-09-30", amount: -1000, balance: -400000, account: "Offset" },
+    // Same day, newest first: +50,000 took it to -350,000, then -5,000 to -355,000.
+    { date: "2026-10-10", amount: -5000, balance: -355000, account: "Offset" },
+    { date: "2026-10-10", amount: 50000, balance: -350000, account: "Offset" },
+    { date: "2026-10-12", amount: -99, balance: 1234, account: "Personal" },
+  ];
+  assert.deepEqual(m.latestCreditBalance(rows), { date: "2026-10-10", balance: -355000 });
+  assert.equal(m.offsetFromBalance(-123400, 500000), 376600);
+  assert.equal(m.offsetFromBalance(1000, 500000), 500000);
+  const [sep, oct, nov] = m.monthlyCreditInterest(rows, 500000, 5, 0.4, 365, "2026-11-15");
+  assert.deepEqual([sep.status, sep.days, sep.total], ["Partial", 1, 60.27]);
+  // (400,000 x 9 + 355,000 x 22) x 5% / 365 and 500,000 x 0.4% x 31 / 365
+  assert.deepEqual([oct.status, oct.interest, oct.fee, oct.total], ["Complete", 1563.01, 169.86, 1732.88]);
+  assert.deepEqual([nov.status, nov.days, nov.total, nov.estimate], ["In progress", 15, 811.64, 1623.29]);
 });

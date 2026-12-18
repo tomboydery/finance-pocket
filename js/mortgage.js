@@ -64,6 +64,9 @@ export function overpaymentScenario(principal, ratePct, years, monthlyOverpaymen
  * Month-by-month balances of a Totalkredit annuity loan and a BoligPrioritet
  * loan that is interest-only (on balance minus offset savings) until a date,
  * then amortizes. Starts with the month that contains `today`.
+ * tkBidragPct (Totalkredit contribution fee on the balance) and bpFeePct
+ * (BoligPrioritet provision fee on the whole credit) are paid on top and
+ * counted as interest cost.
  */
 export function buildMortgageProjection({
   tkBalance,
@@ -76,6 +79,8 @@ export function buildMortgageProjection({
   offsetBalance,
   months,
   today = localToday(),
+  tkBidragPct = 0,
+  bpFeePct = 0,
 }) {
   const count = Math.max(1, Math.trunc(Number(months) || 0));
   let tk = Math.max(0, Number(tkBalance) || 0);
@@ -83,7 +88,9 @@ export function buildMortgageProjection({
   const offset = Math.max(0, Number(offsetBalance) || 0);
   const tkRate = Math.max(0, Number(tkRatePct) || 0) / 100;
   const bpRate = Math.max(0, Number(bpRatePct) || 0) / 100;
-  const tkYrs = Math.max(1, Math.trunc(Number(tkYears) || 0));
+  const tkYrs = Math.max(1, Number(tkYears) || 0);
+  const tkBidragRate = Math.max(0, Number(tkBidragPct) || 0) / 100;
+  const bpFeeRate = Math.max(0, Number(bpFeePct) || 0) / 100;
   const bpYrs = Math.max(0.1, Number(bpYears) || 0);
   const cutoff = isoToTime(bpInterestOnlyUntil) === null ? null : String(bpInterestOnlyUntil).trim().slice(0, 10);
 
@@ -99,12 +106,15 @@ export function buildMortgageProjection({
     const month = `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
 
     const tkInterest = (tk * tkRate) / 12;
-    const tkPayment = Math.min(tkPaymentFixed, tk + tkInterest);
+    const tkBidrag = (tk * tkBidragRate) / 12;
+    let tkPayment = Math.min(tkPaymentFixed, tk + tkInterest);
     const tkPrincipal = Math.max(0, tkPayment - tkInterest);
     tk = Math.max(0, tk - tkPrincipal);
+    tkPayment += tkBidrag;
 
     const bpEffective = Math.max(0, bp - offset);
     const bpInterest = (bpEffective * bpRate) / 12;
+    const bpFee = (bp * bpFeeRate) / 12;
     let bpPayment;
     let bpPrincipal = 0;
     if (cutoff && `${month}-01` >= cutoff) {
@@ -114,22 +124,170 @@ export function buildMortgageProjection({
     } else {
       bpPayment = bpInterest;
     }
+    bpPayment += bpFee;
     rows.push({
       month,
       tkBalance: tk,
       tkPayment,
       tkInterest,
+      tkBidrag,
       tkPrincipal,
       bpBalance: bp,
       bpEffective,
       bpPayment,
       bpInterest,
+      bpFee,
       bpPrincipal,
-      totalInterest: tkInterest + bpInterest,
+      totalInterest: tkInterest + tkBidrag + bpInterest + bpFee,
       totalBalance: tk + bp,
     });
   }
   return rows;
+}
+
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+/** iso plus k months, the day kept or cut to the month's last day; atMonthEnd puts it on the last day. */
+function addMonths(iso, k, atMonthEnd = false) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = y * 12 + (m - 1) + k;
+  const yy = Math.floor(t / 12);
+  const mm = (t % 12) + 1;
+  const last = daysInMonth(yy, mm);
+  return `${yy}-${String(mm).padStart(2, "0")}-${String(atMonthEnd ? last : Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/**
+ * Balance left on an annuity loan today, from its original principal: a fixed
+ * payment every 12 / paymentsPerYear months from firstPayment (on the month's
+ * last day when that one is). Contribution fees (bidrag) are paid on top and do
+ * not change it. Returns { balance, made }.
+ */
+export function scheduledBalance(principal, annualRatePct, years, paymentsPerYear, firstPayment, today = localToday()) {
+  const perYear = Math.max(1, Math.trunc(Number(paymentsPerYear) || 0));
+  const total = Math.round(Math.max(0, Number(years) || 0) * perYear);
+  let balance = Math.max(0, Number(principal) || 0);
+  if (balance <= 0 || total <= 0 || isoToTime(firstPayment) === null) return { balance, made: 0 };
+  const rate = Math.max(0, Number(annualRatePct) || 0) / 100 / perYear;
+  const payment = rate < 1e-12 ? balance / total : (balance * rate) / (1 - (1 + rate) ** -total);
+  const first = String(firstPayment).slice(0, 10);
+  const [fy, fm, fd] = first.split("-").map(Number);
+  const monthEnd = fd === daysInMonth(fy, fm);
+  const step = 12 % perYear === 0 ? 12 / perYear : 1;
+  let made = 0;
+  while (made < total) {
+    if (addMonths(first, made * step, monthEnd) > today) break;
+    balance = Math.max(0, balance * (1 + rate) - payment);
+    made += 1;
+  }
+  return { balance: Math.round(balance * 100) / 100, made };
+}
+
+// ---------- BoligPrioritet interest from the Offset account (finance_core/credit_interest.py) ----------
+
+export const DAY_BASES = [365, 360];
+const round2 = (x) => Math.round(x * 100) / 100;
+const cents = (x) => Math.round(x * 100);
+
+/** The day's closing balance from its rows in any order: the row whose balance no other row started from. */
+function dayClose(rows) {
+  const hasBalance = (r) => typeof r.balance === "number" && Number.isFinite(r.balance);
+  if (rows.length === 1) return hasBalance(rows[0]) ? rows[0].balance : null;
+  if (!rows.every(hasBalance)) return null;
+  const starts = new Set(rows.map((r) => cents(r.balance - r.amount)));
+  const ends = rows.filter((r) => !starts.has(cents(r.balance)));
+  return ends.length === 1 ? ends[0].balance : null;
+}
+
+/** Closing balance on each day the account had transactions: [{ date, net, close }]. */
+export function dailyCloses(transactions, account = "Offset") {
+  const want = account.toLowerCase();
+  const byDay = new Map();
+  for (const r of transactions || []) {
+    if (String(r.account ?? "").trim().toLowerCase() !== want) continue;
+    if (isoToTime(r.date) === null || !Number.isFinite(r.amount)) continue;
+    const day = String(r.date).slice(0, 10);
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day).push(r);
+  }
+  const days = [...byDay.keys()].sort();
+  const nets = days.map((d) => round2(byDay.get(d).reduce((s, r) => s + r.amount, 0)));
+  const closes = days.map((d) => dayClose(byDay.get(d)));
+  const first = closes.findIndex((c) => c !== null);
+  if (first < 0) return [];
+  for (let i = first - 1; i >= 0; i--) closes[i] = round2(closes[i + 1] - nets[i + 1]);
+  for (let i = first + 1; i < closes.length; i++) if (closes[i] === null) closes[i] = round2(closes[i - 1] + nets[i]);
+  return days.map((date, i) => ({ date, net: nets[i], close: closes[i] }));
+}
+
+/** What interest is charged on: the negative part of the balance. */
+export const amountOwed = (balance) => Math.max(0, -Number(balance));
+
+/** The unused part of the credit: limit 700,000 and balance -523,300 give 176,700. */
+export function offsetFromBalance(balance, creditLimit) {
+  const limit = Math.max(0, Number(creditLimit) || 0);
+  return Math.max(0, limit - Math.min(limit, amountOwed(balance)));
+}
+
+/** The account's newest closing balance, or null. */
+export function latestCreditBalance(transactions, account = "Offset") {
+  const closes = dailyCloses(transactions, account);
+  if (!closes.length) return null;
+  const last = closes[closes.length - 1];
+  return { date: last.date, balance: last.close };
+}
+
+/**
+ * Interest and provision fee per month, day by day: each day's closing amount
+ * owed x interestPct / dayBasis, plus creditLimit x feePct / dayBasis. Days
+ * after the newest transaction keep its balance, up to today. Status is
+ * "In progress" (with a full-month estimate), "Partial" (history starts
+ * mid-month) or "Complete".
+ */
+export function monthlyCreditInterest(transactions, creditLimit, interestPct, feePct, dayBasis = 365, today = localToday(), account = "Offset") {
+  const closes = dailyCloses(transactions, account);
+  if (!closes.length) return [];
+  const basis = DAY_BASES.includes(Number(dayBasis)) ? Number(dayBasis) : 365;
+  const rate = Math.max(0, Number(interestPct) || 0) / 100;
+  const feePerDay = (Math.max(0, Number(creditLimit) || 0) * Math.max(0, Number(feePct) || 0)) / 100 / basis;
+  const start = closes[0].date;
+  if (today < start) return [];
+  const months = new Map();
+  let k = 0;
+  let close = closes[0].close;
+  for (let t = isoToTime(start); t <= isoToTime(today); t += DAY_MS) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    while (k < closes.length && closes[k].date <= day) close = closes[k++].close;
+    const key = day.slice(0, 7);
+    if (!months.has(key)) months.set(key, { firstDay: Number(day.slice(8, 10)), owed: [], interest: 0 });
+    const owed = amountOwed(close);
+    const m = months.get(key);
+    m.owed.push(owed);
+    m.interest += (owed * rate) / basis;
+  }
+  const currentMonth = today.slice(0, 7);
+  return [...months.entries()].map(([month, m]) => {
+    const days = m.owed.length;
+    const [y, mo] = month.split("-").map(Number);
+    const monthDays = daysInMonth(y, mo);
+    const fee = feePerDay * days;
+    const status = month === currentMonth && days < monthDays ? "In progress" : m.firstDay !== 1 ? "Partial" : "Complete";
+    let estimate = null;
+    if (status === "In progress") {
+      const remaining = monthDays - Number(today.slice(8, 10));
+      estimate = round2(m.interest + fee + remaining * ((m.owed[days - 1] * rate) / basis + feePerDay));
+    }
+    return {
+      month,
+      days,
+      averageOwed: round2(m.owed.reduce((s, x) => s + x, 0) / days),
+      interest: round2(m.interest),
+      fee: round2(fee),
+      total: round2(m.interest + fee),
+      estimate,
+      status,
+    };
+  });
 }
 
 /** Suggested offset savings: the latest Offset-account balance, else the net Offset flow. */
@@ -391,11 +549,22 @@ export function homeFromSettingsFile(data) {
   const out = {};
   if (num(p.size_sqm)) out.sizeSqm = num(p.size_sqm);
   if (/^\d{4}$/.test(String(p.postcode ?? "").trim())) out.compPostcode = String(p.postcode).trim();
-  if (data.totalkredit) out.tk = { balance: num(tk.balance) ?? 0, ratePct: num(tk.interest_pct) ?? 0, years: num(tk.years) ?? 30 };
+  if (data.totalkredit) {
+    out.tk = {
+      balance: num(tk.balance) ?? 0,
+      ratePct: num(tk.interest_pct) ?? 0,
+      bidragPct: num(tk.bidrag_pct) ?? 0,
+      years: num(tk.years) ?? 30,
+      originalBalance: num(tk.original_balance) ?? 0,
+      firstPayment: isoToTime(tk.first_payment) === null ? "" : String(tk.first_payment).slice(0, 10),
+      paymentsPerYear: num(tk.payments_per_year) ?? 12,
+    };
+  }
   if (data.boligprioritet) {
     out.bp = {
       balance: num(bp.balance) ?? 0,
       ratePct: num(bp.interest_pct) ?? 0,
+      feePct: num(bp.fee_pct) ?? 0,
       years: num(bp.years) ?? 30,
       interestOnlyUntil: isoToTime(bp.interest_only_until) === null ? "" : String(bp.interest_only_until).slice(0, 10),
     };

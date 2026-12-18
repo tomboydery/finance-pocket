@@ -23,7 +23,7 @@ import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 
-const VERSION = "0.9.1";
+const VERSION = "0.10.0";
 
 const state = {
   transactions: [],
@@ -821,8 +821,8 @@ function editBudgets() {
 const DEFAULT_HOME = {
   homeValue: 0,
   sizeSqm: 100,
-  tk: { balance: 2500000, ratePct: 3, years: 30 },
-  bp: { balance: 500000, ratePct: 4.5, years: 30, interestOnlyUntil: "2035-01-01" },
+  tk: { balance: 2500000, ratePct: 3, bidragPct: 0, years: 30, originalBalance: 0, firstPayment: "", paymentsPerYear: 12 },
+  bp: { balance: 500000, ratePct: 4.5, feePct: 0, years: 30, interestOnlyUntil: "2035-01-01", dayBasis: 365 },
   offsetBalance: 0,
   useOffsetFromTx: true,
   projectionYears: 30,
@@ -847,20 +847,31 @@ function homeSettings() {
 function homeModel() {
   const h = homeSettings();
   const today = mortgage.localToday();
-  const offsetEstimate = mortgage.estimateOffsetBalance(state.transactions);
-  const offset = h.useOffsetFromTx && offsetEstimate.available ? offsetEstimate.suggestedBalance : Number(h.offsetBalance) || 0;
+  // Totalkredit today: from the original loan's payment schedule when it is set.
+  const perYear = Math.max(1, Math.trunc(Number(h.tk.paymentsPerYear) || 12));
+  const scheduled = Number(h.tk.originalBalance) > 0 && h.tk.firstPayment
+    ? mortgage.scheduledBalance(h.tk.originalBalance, h.tk.ratePct, h.tk.years, perYear, h.tk.firstPayment, today)
+    : null;
+  const tk = scheduled
+    ? { balance: scheduled.balance, years: Math.max(0.25, Number(h.tk.years) - scheduled.made / perYear), made: scheduled.made, total: Math.round(Number(h.tk.years) * perYear) }
+    : { balance: Number(h.tk.balance) || 0, years: Number(h.tk.years) || 30, made: 0, total: 0 };
+  // The Offset account is the BoligPrioritet credit line: negative by what is owed.
+  const creditLatest = mortgage.latestCreditBalance(state.transactions);
+  const offsetFromTx = Boolean(h.useOffsetFromTx && creditLatest);
+  const offset = offsetFromTx ? mortgage.offsetFromBalance(creditLatest.balance, h.bp.balance) : Number(h.offsetBalance) || 0;
   const projection = mortgage.buildMortgageProjection({
-    tkBalance: h.tk.balance, tkRatePct: h.tk.ratePct, tkYears: h.tk.years,
+    tkBalance: tk.balance, tkRatePct: h.tk.ratePct, tkYears: tk.years, tkBidragPct: h.tk.bidragPct,
     bpBalance: h.bp.balance, bpRatePct: h.bp.ratePct, bpYears: h.bp.years, bpInterestOnlyUntil: h.bp.interestOnlyUntil,
-    offsetBalance: offset, months: Math.round(h.projectionYears * 12), today,
+    bpFeePct: h.bp.feePct, offsetBalance: offset, months: Math.round(h.projectionYears * 12), today,
   });
-  const total = (Number(h.tk.balance) || 0) + (Number(h.bp.balance) || 0);
+  const creditMonths = mortgage.monthlyCreditInterest(state.transactions, h.bp.balance, h.bp.ratePct, h.bp.feePct, h.bp.dayBasis, today);
+  const total = tk.balance + (Number(h.bp.balance) || 0);
   const compSplit = mortgage.filterCompsByPostcode(state.comps, h.compPostcode);
   const valuation = mortgage.estimateValueFromComps(compSplit.kept, h.sizeSqm, total, h.homeValue, today);
   const calibrated = h.valueBasis === "calibrated" && valuation.available;
   const value = calibrated ? valuation.calibratedValue : Number(h.homeValue) || 0;
   const forecast = value > 0 ? mortgage.ltvForecast(projection, value, h.growthPct, valuation) : null;
-  return { h, today, offset, offsetEstimate, projection, total, valuation, calibrated, value, forecast, compSplit };
+  return { h, today, tk, scheduled: Boolean(scheduled), offset, offsetFromTx, creditLatest, creditMonths, projection, total, valuation, calibrated, value, forecast, compSplit };
 }
 
 /** LTV over time as an SVG line with the 80% line; tap or drag to read a month. */
@@ -970,7 +981,32 @@ function renderHome() {
   const in12 = projection.slice(0, 12).reduce((s, r) => s + r.totalInterest, 0);
   const at = (years) => projection[Math.min(projection.length, years * 12) - 1];
   const yearly = forecast ? forecast.points.filter((_, i) => i % 12 === 11 || i === 0) : [];
-  const over = h.overpayment > 0 && h.tk.balance > 0 ? mortgage.overpaymentScenario(h.tk.balance, h.tk.ratePct, Math.max(1, Math.trunc(h.tk.years)), h.overpayment) : null;
+  const over = h.overpayment > 0 && model.tk.balance > 0 ? mortgage.overpaymentScenario(model.tk.balance, h.tk.ratePct, Math.max(1, Math.trunc(model.tk.years)), h.overpayment) : null;
+  const pct2 = (x) => `${(Number(x) || 0).toLocaleString("en-GB", { maximumFractionDigits: 4 })}%`;
+  const months = model.creditMonths;
+  const current = months.find((r) => r.status === "In progress");
+  const lastDone = [...months].reverse().find((r) => r.status === "Complete");
+  const creditCard = `
+    <div class="card">
+      <h2>BoligPrioritet interest by month</h2>
+      ${months.length ? `
+        <p class="sub">Each day: what is owed at the close of the day × ${esc(pct2(h.bp.ratePct))} ÷ ${h.bp.dayBasis} days, plus ${esc(pct2(h.bp.feePct))} of ${money(h.bp.balance)} as the provision fee.</p>
+        <div class="kpis">
+          ${lastDone ? `<div class="kpi"><div class="label">Charge for ${esc(monthLabel(lastDone.month, "short"))}</div><div class="value num">${money2(lastDone.total)}</div><div class="delta">interest ${money2(lastDone.interest)} + fee ${money2(lastDone.fee)}</div></div>` : ""}
+          ${current ? `<div class="kpi"><div class="label">${esc(monthLabel(current.month, "short"))} so far</div><div class="value num">${money2(current.total)}</div><div class="delta">${current.days} days</div></div>
+          <div class="kpi"><div class="label">${esc(monthLabel(current.month, "short"))} full month</div><div class="value num">${money2(current.estimate)}</div><div class="delta">the rest at today's balance</div></div>` : ""}
+        </div>
+        <details><summary>Show every month</summary>
+          <table class="data"><thead><tr><th>Month</th><th>Interest</th><th>Fee</th><th>Total</th></tr></thead><tbody>
+          ${[...months].reverse().map((r) => `<tr><td>${esc(monthLabel(r.month, "short"))}${r.status === "Complete" ? "" : ` <span class="muted small">(${r.status === "Partial" ? `${r.days} day${r.days === 1 ? "" : "s"}` : "so far"})</span>`}</td><td class="num">${money(r.interest)}</td><td class="num">${money(r.fee)}</td><td class="num">${money2(r.total)}</td></tr>`).join("")}
+          </tbody></table>
+        </details>
+        <div class="chips" role="group" aria-label="Days in the year the bank divides by" data-style="margin-top:8px">
+          ${mortgage.DAY_BASES.map((b) => `<button class="chip" data-day-basis="${b}" aria-pressed="${Number(h.bp.dayBasis) === b}">${b}-day year</button>`).join("")}
+        </div>
+        <p class="small muted">Uses booking dates; days after the newest transaction keep its balance. If a month doesn't match your statement, try the other year length.</p>`
+      : `<p class="muted small">Needs Offset account transactions with a balance (sync from the desktop app or import a bank export).</p>`}
+    </div>`;
   const byDate = (a, b) => b.saleDate.localeCompare(a.saleDate);
   const comps = [...model.compSplit.kept].sort(byDate);
   const leftOut = [...model.compSplit.excluded].sort(byDate);
@@ -1010,14 +1046,17 @@ function renderHome() {
     <div class="card">
       <h2>Loans</h2>
       <table class="data"><thead><tr><th></th><th>Totalkredit</th><th>BoligPrioritet</th></tr></thead><tbody>
-        <tr><td>Balance</td><td class="num">${money(h.tk.balance)}</td><td class="num">${money(h.bp.balance)}</td></tr>
-        <tr><td>Rate</td><td class="num">${pct1.format(h.tk.ratePct)}%</td><td class="num">${pct1.format(h.bp.ratePct)}%</td></tr>
+        <tr><td>Balance</td><td class="num">${money(model.tk.balance)}</td><td class="num">${money(h.bp.balance)}</td></tr>
+        <tr><td>Rate</td><td class="num">${esc(pct2(h.tk.ratePct))}</td><td class="num">${esc(pct2(h.bp.ratePct))}</td></tr>
+        <tr><td>Bidrag / provision fee</td><td class="num">${esc(pct2(h.tk.bidragPct))}</td><td class="num">${esc(pct2(h.bp.feePct))}</td></tr>
         <tr><td>Payment ${esc(shortMonth(first.month))}</td><td class="num">${money(first.tkPayment)}</td><td class="num">${money(first.bpPayment)}</td></tr>
-        <tr><td>of which interest</td><td class="num">${money(first.tkInterest)}</td><td class="num">${money(first.bpInterest)}</td></tr>
+        <tr><td>of which interest and fees</td><td class="num">${money(first.tkInterest + first.tkBidrag)}</td><td class="num">${money(first.bpInterest + first.bpFee)}</td></tr>
         <tr><td>In 10 years</td><td class="num">${at(10) ? money(at(10).tkBalance) : "–"}</td><td class="num">${at(10) ? money(at(10).bpBalance) : "–"}</td></tr>
       </tbody></table>
-      <p class="small muted" data-style="margin:10px 0 0">BoligPrioritet interest is charged on the balance minus your offset savings (${money(model.offset)}${h.useOffsetFromTx && model.offsetEstimate.available ? ", from your Offset account" : ""})${h.bp.interestOnlyUntil ? `, interest-only until ${esc(fullDate(h.bp.interestOnlyUntil))}` : ""}. Interest over the next 12 months: <span class="num">${money(in12)}</span></p>
+      ${model.scheduled ? `<p class="small muted" data-style="margin:10px 0 0">Totalkredit: ${money(h.tk.originalBalance)} loan, ${model.tk.made} of ${model.tk.total} payments made, ${esc(pct1.format(model.tk.years))} years left.</p>` : ""}
+      <p class="small muted" data-style="margin:10px 0 0">BoligPrioritet interest is charged on the balance minus your offset savings (${money(model.offset)}${model.offsetFromTx ? `: ${money(h.bp.balance)} credit minus ${money(mortgage.amountOwed(model.creditLatest.balance))} owed on the Offset account on ${esc(fullDate(model.creditLatest.date))}` : ""})${h.bp.interestOnlyUntil ? `, interest-only until ${esc(fullDate(h.bp.interestOnlyUntil))}` : ""}. Interest and fees over the next 12 months: <span class="num">${money(in12)}</span></p>
     </div>
+    ${creditCard}
 
     <div class="card">
       <h2>Pay extra on Totalkredit</h2>
@@ -1061,7 +1100,7 @@ function numField(name, label, value, attrs = "") {
 
 function editHome() {
   const h = homeSettings();
-  const est = mortgage.estimateOffsetBalance(state.transactions);
+  const latest = mortgage.latestCreditBalance(state.transactions);
   openSheet(
     `
     <h2>Loans and home</h2>
@@ -1071,14 +1110,19 @@ function editHome() {
       <h3>Totalkredit</h3>
       ${numField("tkBalance", "Balance (kr.)", h.tk.balance, 'min="0"')}
       ${numField("tkRate", "Interest rate (% a year)", h.tk.ratePct, 'min="0"')}
-      ${numField("tkYears", "Years left", h.tk.years, 'min="1" step="1"')}
+      ${numField("tkBidrag", "Bidrag (% a year, on the balance)", h.tk.bidragPct, 'min="0"')}
+      ${numField("tkYears", "Years left (or the loan's full term with the original loan below)", h.tk.years, 'min="0.25"')}
+      ${numField("tkOriginal", "Original loan (kr.), to work out today's balance; 0 to use the balance above", h.tk.originalBalance, 'min="0"')}
+      <label class="field"><span>First payment date</span><input name="tkFirst" type="date" value="${esc(h.tk.firstPayment)}"></label>
+      <label class="field"><span>Payments a year</span><select name="tkPerYear">${[12, 4, 2, 1].map((n) => `<option value="${n}" ${Number(h.tk.paymentsPerYear) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <h3>BoligPrioritet</h3>
-      ${numField("bpBalance", "Balance (kr.)", h.bp.balance, 'min="0"')}
-      ${numField("bpRate", "Interest rate (% a year)", h.bp.ratePct, 'min="0"')}
+      ${numField("bpBalance", "Credit balance (kr.)", h.bp.balance, 'min="0"')}
+      ${numField("bpRate", "Interest rate on the amount owed (% a year)", h.bp.ratePct, 'min="0"')}
+      ${numField("bpFee", "Provision fee on the whole credit (% a year)", h.bp.feePct, 'min="0"')}
       ${numField("bpYears", "Years left", h.bp.years, 'min="0.1"')}
       <label class="field"><span>Interest-only until (blank if it already amortizes)</span><input name="bpUntil" type="date" value="${esc(h.bp.interestOnlyUntil)}"></label>
       <h3>Offset savings</h3>
-      <label class="field check"><input type="checkbox" name="useOffsetFromTx" ${h.useOffsetFromTx ? "checked" : ""} ${est.available ? "" : "disabled"}><span>Use the Offset account balance from your transactions${est.available ? ` (${money(est.suggestedBalance)})` : " (no Offset transactions yet)"}</span></label>
+      <label class="field check"><input type="checkbox" name="useOffsetFromTx" ${h.useOffsetFromTx ? "checked" : ""} ${latest ? "" : "disabled"}><span>Use the Offset account's latest balance${latest ? ` (${money(latest.balance)} on ${esc(fullDate(latest.date))}: credit minus what is owed)` : " (no Offset transactions with a balance yet)"}</span></label>
       ${numField("offsetBalance", "Otherwise, offset savings (kr.)", h.offsetBalance, 'min="0"')}
       ${numField("projectionYears", "Years to project", h.projectionYears, 'min="1" max="40" step="1"')}
       <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="home-cancel">Cancel</button></div>
@@ -1095,8 +1139,14 @@ function editHome() {
             ...h,
             homeValue: n("homeValue"),
             sizeSqm: n("sizeSqm") || DEFAULT_HOME.sizeSqm,
-            tk: { balance: n("tkBalance"), ratePct: n("tkRate"), years: Math.max(1, Math.round(n("tkYears"))) },
-            bp: { balance: n("bpBalance"), ratePct: n("bpRate"), years: Math.max(0.1, n("bpYears")), interestOnlyUntil: String(f.get("bpUntil") || "") },
+            tk: {
+              balance: n("tkBalance"), ratePct: n("tkRate"), bidragPct: n("tkBidrag"), years: Math.max(0.25, n("tkYears")),
+              originalBalance: n("tkOriginal"), firstPayment: String(f.get("tkFirst") || ""), paymentsPerYear: Number(f.get("tkPerYear")) || 12,
+            },
+            bp: {
+              ...h.bp, balance: n("bpBalance"), ratePct: n("bpRate"), feePct: n("bpFee"),
+              years: Math.max(0.1, n("bpYears")), interestOnlyUntil: String(f.get("bpUntil") || ""),
+            },
             useOffsetFromTx: f.get("useOffsetFromTx") === "on",
             offsetBalance: n("offsetBalance"),
             projectionYears: Math.min(40, Math.max(1, Math.round(n("projectionYears")) || 30)),
@@ -1690,6 +1740,11 @@ document.addEventListener("click", async (event) => {
   }
   if (d.basis) {
     await saveSettings({ home: { ...homeSettings(), valueBasis: d.basis } });
+    return renderHome();
+  }
+  if (d.dayBasis) {
+    const h = homeSettings();
+    await saveSettings({ home: { ...h, bp: { ...h.bp, dayBasis: Number(d.dayBasis) } } });
     return renderHome();
   }
   if (d.themeChoice) {

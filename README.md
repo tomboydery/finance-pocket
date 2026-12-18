@@ -119,7 +119,8 @@ and a changed file is rejected. The password cannot be recovered.
    sold-homes list to estimate the value
    and the chance your LTV is already 80% or less, P(LTV ≤ 80%). Loan details
    can be imported from Finance-App's `personal_settings.json`; the BoligPrioritet
-   interest uses your Offset account balance from your transactions.
+   interest uses your Offset account balance from your transactions, and a
+   monthly table works out what the bank should charge from its daily balances.
 6. **Settings** holds accounts, fixed bills (or import them from Finance-App's
    `personal_settings.json`; only the bills are read), theme, backup and delete.
 
@@ -151,9 +152,16 @@ Known differences from the Python app, all in input handling:
 
 Loans and LTV:
 
-- Totalkredit is an annuity loan. BoligPrioritet charges interest on its balance
-  minus your offset savings and is interest-only until the date you enter, then
-  an annuity over the years left.
+- Totalkredit is an annuity loan, with bidrag (a yearly % of the balance) paid on
+  top. Given the original loan, first payment date and payments a year, today's
+  balance is worked out from the payment schedule.
+- BoligPrioritet charges interest on its balance minus your offset savings, plus
+  a provision fee on the whole credit, and is interest-only until the date you
+  enter, then an annuity over the years left.
+- The Offset account is the BoligPrioritet credit line: its balance is negative
+  by what is owed, so the offset is the credit minus that. Interest by month:
+  each day's closing amount owed × rate ÷ 365 (or 360), plus credit × fee ÷ the
+  same days. Same-day transactions are put in order from their balances.
 - Value from comparable sales: a weighted average kr/m² times your living area.
   Each sale's weight is e^(−months ago/24) × e^(−km away/5) × (0.2 + 0.8 × how
   similar it is), lowered when its price is far from its public assessment
