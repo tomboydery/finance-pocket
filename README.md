@@ -19,6 +19,11 @@ a small web app you can add to your home screen.
 - **Backups are yours to keep.** Settings → Export backup saves a
   password-encrypted file with everything. Clearing the browser's site data
   deletes the app's data, so export a backup now and then.
+- **Optional app lock.** Settings → App lock asks for Face ID / fingerprint (a
+  passkey kept on the phone) before the app opens, and again after 5 minutes
+  away. A backup PIN, stored only as a salted hash, works if Face ID /
+  fingerprint doesn't. It locks opening the app; it does not encrypt the data,
+  and it is never put in sync files.
 - **Privacy policy:** [privacy.html](https://tomboydery.github.io/finance-pocket/privacy.html)
   covers both apps, including the optional Google Drive sync and bank connection.
 - **Terms of use:** [terms.html](https://tomboydery.github.io/finance-pocket/terms.html)

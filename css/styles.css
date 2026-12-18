@@ -277,3 +277,10 @@ details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; marg
 .field.check input { width: 22px; min-height: 22px; }
 .chip:disabled { opacity: 0.45; }
 #paste-boliga-size { margin-bottom: 12px; }
+
+/* App lock */
+.lock-screen { position: fixed; inset: 0; z-index: 50; background: var(--page); display: flex; align-items: center; justify-content: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
+.lock-inner { width: 100%; max-width: 360px; text-align: center; }
+.lock-inner .field { text-align: left; }
+.lock-icon { width: 48px; height: 48px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 8px; }
+body.locked .topbar, body.locked main, body.locked .tabbar { visibility: hidden; }

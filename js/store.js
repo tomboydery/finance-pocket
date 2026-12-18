@@ -86,6 +86,18 @@ export function saveComps(comps) {
   });
 }
 
+/** The app lock (Face ID / fingerprint passkey id and hashed backup PIN), or null. Never synced. */
+export function loadLock() {
+  return run(["settings"], "readonly", (tx) => asPromise(tx.objectStore("settings").get("lock"))).then((v) => v || null);
+}
+
+export function saveLock(config) {
+  return run(["settings"], "readwrite", (tx) => {
+    if (config) tx.objectStore("settings").put(config, "lock");
+    else tx.objectStore("settings").delete("lock");
+  });
+}
+
 /** Replace everything (used by backup restore and delete-all). */
 export function replaceAll(transactions, settings, comps = []) {
   return run(["transactions", "settings"], "readwrite", (tx) => {

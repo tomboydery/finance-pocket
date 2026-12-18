@@ -22,8 +22,9 @@ import * as store from "./store.js";
 import * as mortgage from "./mortgage.js";
 import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
+import * as lock from "./lock.js";
 
-const VERSION = "0.10.1";
+const VERSION = "0.10.2";
 
 const state = {
   transactions: [],
@@ -1390,6 +1391,8 @@ function renderSettings() {
       </div>
     </div>
 
+    ${lockCard()}
+
     ${driveCard()}
 
     <div class="card">
@@ -1838,6 +1841,14 @@ document.addEventListener("click", async (event) => {
       return importBills();
     case "export":
       return exportBackup();
+    case "lock-on":
+      return turnOnLock();
+    case "lock-now":
+      return lockApp();
+    case "lock-off":
+      return turnOffLock();
+    case "lock-change-pin":
+      return changeLockPin();
     case "drive-connect":
       return connectDrive();
     case "drive-sync":
@@ -1904,6 +1915,209 @@ sheet().addEventListener("click", (e) => {
   if (e.target === sheet()) closeSheet(); // tap on the backdrop
 });
 
+
+// ---------- app lock ----------
+
+// Face ID / fingerprint (a passkey made on this phone) or a backup PIN before the app shows
+// anything. The lock is kept apart from the synced settings, so it never travels in a sync file
+// and a restore does not remove it. It locks opening the app; it does not encrypt the data.
+const appLock = { config: null, locked: false, hiddenAt: null, pinFailures: 0, lastPinFailure: 0, checkedPasskey: null };
+const lockSite = () => ({ rpId: location.hostname, origin: location.origin });
+
+function lockCard() {
+  const on = Boolean(appLock.config);
+  const can = appLock.checkedPasskey;
+  return `
+    <div class="card">
+      <h2>App lock</h2>
+      ${
+        on
+          ? `<p class="sub">On: Face ID / fingerprint (or your backup PIN) is needed to open the app, and again after ${lock.RELOCK_MINUTES} minutes away.</p>
+             <div class="btn-row">
+               <button class="btn" data-action="lock-now">Lock now</button>
+               <button class="btn" data-action="lock-change-pin">Change backup PIN</button>
+             </div>
+             <button class="btn danger block" data-action="lock-off" data-style="margin-top:8px">Turn off app lock</button>`
+          : `<p class="sub">Ask for Face ID / fingerprint before the app opens. Your phone checks it; nothing leaves the phone. You also choose a backup PIN, in case Face ID / fingerprint stops working.</p>
+             ${can === false ? `<p class="small muted">This browser can't use Face ID / fingerprint here. On iPhone, open the app from the Home Screen in iOS 16 or later, or in Safari; on Android, in Chrome with a screen lock set.</p>` : ""}
+             <button class="btn primary block" data-action="lock-on" ${can === false ? "disabled" : ""}>Turn on Face ID / fingerprint lock</button>`
+      }
+      <p class="small muted" data-style="margin-top:8px">This keeps the app closed to someone holding your unlocked phone. Your sync files stay protected by the sync password, and Google Drive by your Google sign-in.</p>
+    </div>`;
+}
+
+/** Ask for a new backup PIN twice; resolves to the PIN, or null if cancelled. */
+function askNewPin(title) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      closeSheet();
+      resolve(value);
+    };
+    openSheet(
+      `
+      <h2>${esc(title)}</h2>
+      <p class="muted small">Used only if Face ID / fingerprint doesn't work. At least ${lock.MIN_PIN_LENGTH} digits; don't use your phone's own code.</p>
+      <form id="pin-form">
+        <label class="field"><span>Backup PIN</span><input type="password" id="pin1" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" required minlength="${lock.MIN_PIN_LENGTH}"></label>
+        <label class="field"><span>Repeat PIN</span><input type="password" id="pin2" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" required></label>
+        <p class="small neg" id="pin-error" hidden></p>
+        <div class="btn-row"><button class="btn primary" type="submit">Continue</button><button class="btn" type="button" id="pin-cancel">Cancel</button></div>
+      </form>`,
+      (dlg) => {
+        $("#pin1", dlg).focus();
+        $("#pin-cancel", dlg).addEventListener("click", () => finish(null));
+        dlg.addEventListener("close", () => finish(null), { once: true });
+        $("#pin-form", dlg).addEventListener("submit", (e) => {
+          e.preventDefault();
+          const pin = $("#pin1", dlg).value.trim();
+          const error = $("#pin-error", dlg);
+          if (!/^\d+$/.test(pin) || pin.length < lock.MIN_PIN_LENGTH) {
+            error.textContent = `Use at least ${lock.MIN_PIN_LENGTH} digits.`;
+            error.hidden = false;
+          } else if (pin !== $("#pin2", dlg).value.trim()) {
+            error.textContent = "The PINs do not match.";
+            error.hidden = false;
+          } else {
+            finish(pin);
+          }
+        });
+      },
+    );
+  });
+}
+
+/**
+ * Fill `box` with the unlock controls (Face ID / fingerprint, or the backup PIN).
+ * Calls onUnlock() once the person is confirmed.
+ */
+function unlockControls(box, { title, onUnlock, onCancel }) {
+  box.innerHTML = `
+    <h2>${esc(title)}</h2>
+    <button class="btn primary block" type="button" id="lock-passkey">Unlock with Face ID / fingerprint</button>
+    <form id="lock-pin-form" data-style="margin-top:12px">
+      <label class="field"><span>Or your backup PIN</span><input type="password" id="lock-pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label>
+      <button class="btn block" type="submit">Unlock with PIN</button>
+    </form>
+    <p class="small neg" id="lock-error" role="alert" hidden></p>
+    ${onCancel ? `<button class="btn block" type="button" id="lock-cancel" data-style="margin-top:8px">Cancel</button>` : ""}`;
+  const error = $("#lock-error", box);
+  const say = (text) => {
+    error.textContent = text;
+    error.hidden = !text;
+  };
+  $("#lock-passkey", box).addEventListener("click", async () => {
+    say("");
+    try {
+      if (await lock.unlockWithPasskey(navigator.credentials, appLock.config.credentialId, lockSite())) return onUnlock();
+      say("That didn't work. Try again, or use your backup PIN.");
+    } catch (err) {
+      say(err?.name === "NotAllowedError" ? "Cancelled or not recognised. Try again, or use your backup PIN." : `Face ID / fingerprint is unavailable: ${err.message}`);
+    }
+  });
+  $("#lock-pin-form", box).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const wait = lock.pinWaitSeconds(appLock.pinFailures, appLock.lastPinFailure, Date.now());
+    if (wait) return say(`Too many wrong PINs. Try again in ${wait} seconds.`);
+    const input = $("#lock-pin", box);
+    if (await lock.checkPin(input.value.trim(), appLock.config.pin)) {
+      appLock.pinFailures = 0;
+      return onUnlock();
+    }
+    appLock.pinFailures += 1;
+    appLock.lastPinFailure = Date.now();
+    input.value = "";
+    say(appLock.pinFailures >= lock.MAX_PIN_TRIES ? `Wrong PIN. Wait ${lock.PIN_WAIT_SECONDS} seconds before the next try.` : "Wrong PIN.");
+  });
+  $("#lock-cancel", box)?.addEventListener("click", onCancel);
+}
+
+/** Hide everything and show the lock screen. */
+function lockApp() {
+  if (!appLock.config) return;
+  appLock.locked = true;
+  closeSheet();
+  for (const view of document.querySelectorAll("main .view")) view.innerHTML = "";
+  $("#month-picker").innerHTML = "";
+  document.body.classList.add("locked");
+  const screen = $("#lock-screen");
+  screen.hidden = false;
+  unlockControls($(".lock-box", screen), {
+    title: "Finance Pocket is locked",
+    onUnlock: () => {
+      appLock.locked = false;
+      appLock.hiddenAt = null;
+      screen.hidden = true;
+      $(".lock-box", screen).innerHTML = "";
+      document.body.classList.remove("locked");
+      render();
+    },
+  });
+}
+
+/** Confirm it's the owner (for turning the lock off or changing the PIN); resolves true or false. */
+function confirmOwner(title) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      closeSheet();
+      resolve(ok);
+    };
+    openSheet(`<div class="lock-confirm"></div>`, (dlg) => {
+      dlg.addEventListener("close", () => finish(false), { once: true });
+      unlockControls($(".lock-confirm", dlg), { title, onUnlock: () => finish(true), onCancel: () => finish(false) });
+    });
+  });
+}
+
+async function turnOnLock() {
+  if (!(await lock.passkeyAvailable(window))) {
+    appLock.checkedPasskey = false;
+    toast("Face ID / fingerprint isn't available in this browser.");
+    return renderSettings();
+  }
+  const pin = await askNewPin("Choose a backup PIN");
+  if (!pin) return;
+  try {
+    const credentialId = await lock.createPasskey(navigator.credentials, { rpId: location.hostname });
+    appLock.config = { credentialId, pin: await lock.makePinRecord(pin), createdAt: new Date().toISOString() };
+    await store.saveLock(appLock.config);
+    toast("App lock is on.");
+  } catch (err) {
+    appLock.config = null;
+    toast(err?.name === "NotAllowedError" ? "Cancelled: the app lock is still off." : `Couldn't turn on the app lock: ${err.message}`);
+  }
+  renderSettings();
+}
+
+async function turnOffLock() {
+  if (!(await confirmOwner("Turn off app lock"))) return;
+  appLock.config = null;
+  await store.saveLock(null);
+  toast("App lock is off. You can remove the Finance Pocket passkey in your phone's password settings.");
+  renderSettings();
+}
+
+async function changeLockPin() {
+  if (!(await confirmOwner("Confirm it's you"))) return;
+  const pin = await askNewPin("Choose a new backup PIN");
+  if (!pin) return;
+  appLock.config = { ...appLock.config, pin: await lock.makePinRecord(pin) };
+  await store.saveLock(appLock.config);
+  toast("Backup PIN changed.");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!appLock.config || appLock.locked) return;
+  if (document.visibilityState === "hidden") appLock.hiddenAt = Date.now();
+  else if (lock.shouldRelock(appLock.hiddenAt, Date.now())) lockApp();
+  else appLock.hiddenAt = null;
+});
+
 // ---------- start ----------
 
 // Apply data-style to everything rendered from here on (main views and sheets).
@@ -1920,12 +2134,22 @@ async function start() {
   }
   applyTheme();
   state.month = months()[0] || currentMonth();
-  render();
+  try {
+    appLock.config = await store.loadLock();
+  } catch {
+    appLock.config = null;
+  }
+  if (appLock.config) lockApp();
+  else render();
+  lock.passkeyAvailable(window).then((ok) => {
+    appLock.checkedPasskey = ok;
+    if (state.view === "settings" && !appLock.locked) renderSettings();
+  });
   // Load Google's sign-in early only if Drive is connected, so the Sync tap can open it at once.
   if (state.settings.drive?.clientId) drive.loadGoogleSignIn().catch(() => {});
   store.requestPersistence().then((ok) => {
     state.persisted = ok;
-    if (state.view === "settings") renderSettings();
+    if (state.view === "settings" && !appLock.locked) renderSettings();
   });
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     // When an update takes over, reload once so the new version shows straight away.
