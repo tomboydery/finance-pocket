@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Back to the Finance desktop app</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/bank-return.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Back to the Finance app</h1>
+    <section class="card" id="waiting">
+      <p>Your bank login is done. Taking you back to the Finance desktop app on this computer…</p>
+      <p><a id="continue" href="http://localhost:8501/">Continue to the app</a></p>
+      <p class="small muted">If the app does not open, start it and copy this address into
+        Transactions → Bank connection → "Address the bank sent you back to":</p>
+      <p class="small"><code id="address"></code></p>
+    </section>
+    <section class="card" id="nothing" hidden>
+      <p>This page passes your bank's answer to the Finance desktop app, but there is no answer here.
+        Start the bank login again from the desktop app.</p>
+    </section>
+    <p class="small"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+  </main>
+</body>
+</html>
