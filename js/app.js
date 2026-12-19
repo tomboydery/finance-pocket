@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.15.1";
+const VERSION = "0.16.0";
 
 const state = {
   transactions: [],
@@ -406,8 +406,11 @@ function renderOverview() {
  * in the period; tap it for the two balances. With withGoal, also against the desktop's
  * monthly savings goal, scaled to the period like the budgets. "" without Offset balances.
  */
+/** The BoligPrioritet credit limit the user set under Home (0 when not set: no example figure). */
+const creditLimit = () => Number(state.settings.home?.bp?.balance) || 0;
+
 function offsetSavingsTile(key, withGoal = false) {
-  const saved = period.periodBalanceChange(state.transactions, key, "Offset");
+  const saved = period.periodBalanceChange(state.transactions, key, "Offset", creditLimit());
   if (!saved) return "";
   const sign = (n) => `${n > 0 ? "+" : ""}${money(n)}`;
   const soFar = key === period.periodOf(todayText(), period.kindOf(key)) ? " so far" : "";
@@ -504,18 +507,21 @@ function showKpi(kind) {
       </ul>
       ${prevLine("net", "net")}`;
   } else if (kind === "saved") {
-    const saved = period.periodBalanceChange(state.transactions, key, "Offset");
+    const saved = period.periodBalanceChange(state.transactions, key, "Offset", creditLimit());
     if (!saved) return;
+    const goal = (Number(state.settings.savingsGoal) || 0) * period.budgetFactor(key);
     const prevLabel = pLabel(prevKey);
     html = `
       <h2>Savings · ${esc(label)}</h2>
       <p class="kpi-total num ${saved.change < 0 ? "neg" : ""}">${saved.change > 0 ? "+" : ""}${money(saved.change)}</p>
       <p class="muted small">How much the Offset balance changed: the balance after the latest transaction, minus the balance at the end of ${esc(prevLabel)}. A day with several transactions counts its closing balance.</p>
       <ul class="list-plain calc">
-        ${line(saved.openingDate ? `Balance at the end of ${esc(prevLabel)} <span class="muted small">(last change ${esc(dayLabel(saved.openingDate))})</span>` : "Balance before the first transaction", money(saved.opening))}
+        ${line(saved.fromLimit ? `Credit line drawn in full <span class="muted small">(the BoligPrioritet limit; the account opened at 0)</span>` : saved.openingDate ? `Balance at the end of ${esc(prevLabel)} <span class="muted small">(last change ${esc(dayLabel(saved.openingDate))})</span>` : "Balance before the first transaction", money(saved.opening))}
         ${line(`Balance after the latest transaction <span class="muted small">(${esc(dayLabel(saved.closingDate))})</span>`, money(saved.closing))}
         ${line("<strong>Savings (the change)</strong>", `<strong>${saved.change > 0 ? "+" : ""}${money(saved.change)}</strong>`, saved.change < 0 ? "neg" : "")}
-      </ul>`;
+        ${goal > 0 ? line(`Savings goal <span class="muted small">(${money(state.settings.savingsGoal)} a month)</span>`, money(goal)) : ""}
+      </ul>
+      <button class="btn block" type="button" id="saved-goal" data-style="margin-top:10px">${goal > 0 ? "Change" : "Set"} the savings goal</button>`;
   } else {
     html = `
       <h2>Savings rate · ${esc(label)}</h2>
@@ -534,6 +540,7 @@ function showKpi(kind) {
   }
   openSheet(`${html}<button class="btn block" type="button" id="kpi-close" data-style="margin-top:14px">Close</button>`, (dlg) => {
     $("#kpi-close", dlg).addEventListener("click", closeSheet);
+    $("#saved-goal", dlg)?.addEventListener("click", editSavingsGoal);
   });
 }
 
@@ -867,7 +874,10 @@ function renderBudget() {
     : "";
 
   // Offset savings against the savings goal, for all accounts or the Offset account.
-  const savingsTile = scope === "All" || scope === "Offset" ? offsetSavingsTile(key, true) : "";
+  const goalSet = (Number(state.settings.savingsGoal) || 0) > 0;
+  const savingsTile = scope === "All" || scope === "Offset"
+    ? offsetSavingsTile(key, true) + `<button class="set-budget kpi-wide" type="button" data-action="edit-savings-goal">${goalSet ? `Savings goal ${money(state.settings.savingsGoal)} a month · Edit` : "Set a monthly savings goal"}</button>`
+    : "";
   root.innerHTML = scopeChips + (savingsTile ? `<div class="kpis">${savingsTile}</div>` : "") + summaryCard + budgetCard + unbudgetedCard + accountCard + billsCard;
 }
 
@@ -924,6 +934,36 @@ function editBudgets() {
         closeSheet();
         render();
         toast(scope === "All" ? "Budgets saved" : `Budgets for ${scope} saved`);
+      });
+    },
+  );
+}
+
+/** Set the monthly savings goal; it syncs to the desktop's Income & Savings tab with the budgets. */
+function editSavingsGoal() {
+  const current = Number(state.settings.savingsGoal) || 0;
+  openSheet(
+    `
+    <h2>Savings goal</h2>
+    <p class="muted small">How much you want to save each month, in kr. The Offset savings tile compares with it, scaled to a week or a year like the budgets. Leave empty for no goal.</p>
+    <form id="goal-form">
+      <label class="inline-input"><span>Per month</span>
+        <input type="number" inputmode="decimal" min="0" step="any" name="goal" value="${current > 0 ? current : ""}" placeholder="–">
+      </label>
+      <div class="btn-row" data-style="margin-top:14px">
+        <button class="btn primary" type="submit">Save goal</button>
+        <button class="btn" type="button" id="goal-cancel">Cancel</button>
+      </div>
+    </form>`,
+    (dlg) => {
+      $("#goal-cancel", dlg).addEventListener("click", closeSheet);
+      $("#goal-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const value = Number(e.target.goal.value);
+        await saveBudgets({ savingsGoal: value > 0 ? value : 0 });
+        closeSheet();
+        render();
+        toast(value > 0 ? "Savings goal saved" : "Savings goal removed");
       });
     },
   );
@@ -1992,6 +2032,8 @@ document.addEventListener("click", async (event) => {
       return acceptAll();
     case "edit-budgets":
       return editBudgets();
+    case "edit-savings-goal":
+      return editSavingsGoal();
     case "add-account": {
       const name = (prompt("Account name (for example Personal or Common)") || "").trim();
       if (name && !state.settings.accounts.includes(name)) {

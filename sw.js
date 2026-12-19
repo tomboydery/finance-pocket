@@ -2,7 +2,7 @@
 // cache afterwards. Only this site's own files are handled; requests to Google
 // (sign-in and Drive, only when connected) go straight to the network.
 // Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v24";
+const VERSION = "finance-pocket-v25";
 const FILES = [
   "./",
   "index.html",

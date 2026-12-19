@@ -110,11 +110,11 @@ const offsetRows = [
 
 test("an account's balance change over a period", () => {
   // November: -10500 at the end of October to -7600 after 20 Nov: +2900 (= 2000 - 100 + 1000).
-  assert.deepEqual(periodBalanceChange(offsetRows, "2026-11"), { opening: -10500, openingDate: "2026-10-30", closing: -7600, closingDate: "2026-11-20", change: 2900 });
+  assert.deepEqual(periodBalanceChange(offsetRows, "2026-11"), { opening: -10500, openingDate: "2026-10-30", closing: -7600, closingDate: "2026-11-20", change: 2900, fromLimit: false });
   // December so far: -7600 to -7100.
   assert.equal(periodBalanceChange(offsetRows, "2026-12").change, 500);
   // October has no earlier balance: from -10000, the balance before its first transaction.
-  assert.deepEqual(periodBalanceChange(offsetRows, "2026-10"), { opening: -10000, openingDate: "", closing: -10500, closingDate: "2026-10-30", change: -500 });
+  assert.deepEqual(periodBalanceChange(offsetRows, "2026-10"), { opening: -10000, openingDate: "", closing: -10500, closingDate: "2026-10-30", change: -500, fromLimit: false });
   // Week 45 (2-8 Nov): -10500 to the 3 Nov close of -8600.
   assert.equal(periodBalanceChange(offsetRows, "2026-W45").change, 1900);
   // The year: -10000 to -7100.
@@ -124,4 +124,23 @@ test("an account's balance change over a period", () => {
   // Before any history, or another account.
   assert.equal(periodBalanceChange(offsetRows, "2026-09"), null);
   assert.equal(periodBalanceChange(offsetRows, "2026-11", "Common"), null);
+});
+
+test("a credit line opened in the history counts from fully drawn", () => {
+  const opened = [
+    // Opened at 0, 600,000 drawn for the purchase, then paid into.
+    { account: "Offset", date: "2026-07-01", amount: -600000, balance: -600000 },
+    { account: "Offset", date: "2026-08-15", amount: 20000, balance: -580000 },
+    { account: "Offset", date: "2026-12-10", amount: 30000, balance: -550000 },
+  ];
+  // Limit 650,000: 2026 so far is -550,000 - (-650,000) = +100,000.
+  assert.deepEqual(periodBalanceChange(opened, "2026", "Offset", 650000), { opening: -650000, openingDate: "", closing: -550000, closingDate: "2026-12-10", change: 100000, fromLimit: true });
+  // July, the month it opened: -600,000 - (-650,000) = +50,000.
+  assert.equal(periodBalanceChange(opened, "2026-07", "Offset", 650000).change, 50000);
+  // Later months are the plain balance change.
+  assert.equal(periodBalanceChange(opened, "2026-08", "Offset", 650000).change, 20000);
+  // Without the limit, the draw-down counts: 0 to -550,000.
+  assert.equal(periodBalanceChange(opened, "2026").change, -550000);
+  // History that starts mid-life (not at 0) keeps its own opening balance.
+  assert.equal(periodBalanceChange(offsetRows, "2026-10", "Offset", 650000).change, -500);
 });

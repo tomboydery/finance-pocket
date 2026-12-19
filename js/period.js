@@ -237,11 +237,15 @@ export function comparedWithLabel(key, today = new Date()) {
  * with several transactions use the day's closing balance, whatever their order.
  * With no history before the period, it starts from the balance before the
  * first transaction. Returns { opening, openingDate, closing, closingDate,
- * change } or null when the account has no balances up to the period's end.
- * openingDate is the day of the opening balance ("" when it is the balance
- * before the first transaction).
+ * change, fromLimit } or null when the account has no balances up to the
+ * period's end. openingDate is the day of the opening balance ("" when it is
+ * the balance before the first transaction).
+ *
+ * A credit line opened within the history starts at 0 and is then drawn; with
+ * its creditLimit given, it counts from fully drawn (-creditLimit) instead, so
+ * the draw-down is not counted as negative saving (fromLimit true).
  */
-export function periodBalanceChange(rows, key, account = "Offset") {
+export function periodBalanceChange(rows, key, account = "Offset", creditLimit = 0) {
   const closes = dailyCloses(rows, account);
   const { start, end } = periodRange(key);
   const upToEnd = closes.filter((c) => c.date <= end);
@@ -259,5 +263,8 @@ export function periodBalanceChange(rows, key, account = "Offset") {
     opening = round2(first.close - first.net);
     openingDate = "";
   }
-  return { opening, openingDate, closing: last.close, closingDate: last.date, change: round2(last.close - opening) };
+  const limit = Number(creditLimit) || 0;
+  const fromLimit = !openingDate && limit > 0 && Math.abs(opening) < 0.005;
+  if (fromLimit) opening = -limit;
+  return { opening, openingDate, closing: last.close, closingDate: last.date, change: round2(last.close - opening), fromLimit };
 }
