@@ -125,8 +125,11 @@ and a changed file is rejected. The password cannot be recovered.
    the balance after the latest transaction minus the balance at the end of the
    period before (a rolling figure for the current period).
 4. **Budget** compares each category's spending with its monthly budget and
-   forecasts fixed bills. Each account can have budgets of its own: choose the
-   account (for example Common) and tap Edit budgets. All accounts then shows
+   forecasts fixed bills. Under All accounts and Offset, an **Offset savings**
+   tile shows the Offset balance change (as on the Overview) against the
+   desktop's monthly savings goal, scaled to a week or a year like the budgets.
+   Each account can have budgets of its own: choose the account (for example
+   Common) and tap Edit budgets. All accounts then shows
    the total of the accounts' budgets per category. Tap **Set budget** or
    **Edit** next to a category to set just that one.
    Budgets are monthly: a week gets 12 ÷ 52 of them, a past year 12, and the

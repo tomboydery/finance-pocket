@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.15.0";
+const VERSION = "0.15.1";
 
 const state = {
   transactions: [],
@@ -257,10 +257,7 @@ function renderOverview() {
   const yearNote = kind === "year" ? `<div class="delta">${esc(pLabel(key, "picker"))}</div>` : "";
 
   // The Offset account's money moves are transfers, so its saving is how much its balance changed.
-  const saved = scope === "Offset" ? period.periodBalanceChange(state.transactions, key, "Offset") : null;
-  const savedTile = saved
-    ? `<button class="kpi kpi-btn kpi-wide" data-kpi="saved" aria-label="Savings: see how it is worked out"><div class="label">Savings <span class="chev" aria-hidden="true">›</span></div><div class="value ${saved.change < 0 ? "neg" : "pos"}">${saved.change > 0 ? "+" : ""}${money(saved.change)}</div><div class="delta">Balance ${money(saved.opening)} → ${money(saved.closing)}${key === period.periodOf(todayText(), kind) ? " so far" : ""}</div></button>`
-    : "";
+  const savedTile = scope === "Offset" ? offsetSavingsTile(key) : "";
   const kpis = `
     <div class="kpis">
       ${savedTile}
@@ -402,6 +399,23 @@ function renderOverview() {
     : "";
 
   root.innerHTML = reviewNote + accountChips(true) + kpis + where + byCategory + trendCard + history;
+}
+
+/**
+ * The Offset savings tile (full width, inside .kpis): how much the Offset balance changed
+ * in the period; tap it for the two balances. With withGoal, also against the desktop's
+ * monthly savings goal, scaled to the period like the budgets. "" without Offset balances.
+ */
+function offsetSavingsTile(key, withGoal = false) {
+  const saved = period.periodBalanceChange(state.transactions, key, "Offset");
+  if (!saved) return "";
+  const sign = (n) => `${n > 0 ? "+" : ""}${money(n)}`;
+  const soFar = key === period.periodOf(todayText(), period.kindOf(key)) ? " so far" : "";
+  const goal = withGoal ? (Number(state.settings.savingsGoal) || 0) * period.budgetFactor(key) : 0;
+  const goalLine = goal > 0
+    ? `<div class="delta"><span class="${saved.change >= goal ? "pos" : "neg"}">${saved.change >= goal ? "▲" : "▼"} ${money(Math.abs(saved.change - goal))}</span> ${saved.change >= goal ? "above" : "below"} the ${money(goal)} savings goal</div>`
+    : "";
+  return `<button class="kpi kpi-btn kpi-wide" data-kpi="saved" aria-label="${withGoal ? "Offset savings" : "Savings"}: see how it is worked out"><div class="label">${withGoal ? "Offset savings" : "Savings"} <span class="chev" aria-hidden="true">›</span></div><div class="value ${saved.change < 0 ? "neg" : "pos"}">${sign(saved.change)}</div><div class="delta">Balance ${money(saved.opening)} → ${money(saved.closing)}${soFar}</div>${goalLine}</button>`;
 }
 
 // ---------- transactions ----------
@@ -852,7 +866,9 @@ function renderBudget() {
     </div>`
     : "";
 
-  root.innerHTML = scopeChips + summaryCard + budgetCard + unbudgetedCard + accountCard + billsCard;
+  // Offset savings against the savings goal, for all accounts or the Offset account.
+  const savingsTile = scope === "All" || scope === "Offset" ? offsetSavingsTile(key, true) : "";
+  root.innerHTML = scopeChips + (savingsTile ? `<div class="kpis">${savingsTile}</div>` : "") + summaryCard + budgetCard + unbudgetedCard + accountCard + billsCard;
 }
 
 /** Accounts to offer on the Budget tab: those in Settings and any with transactions. */
