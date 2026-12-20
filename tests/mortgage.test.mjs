@@ -159,7 +159,9 @@ test("offset estimate and personal_settings import", () => {
   assert.deepEqual(loans.tk, { balance: 1, ratePct: 2.5, bidragPct: 0.85, years: 30, originalBalance: 2000000,
                                firstPayment: "2026-03-31", paymentsPerYear: 4 });
   assert.equal(loans.bp.feePct, 0.5);
-  const valued = m.homeFromSettingsFile({ property: { size_sqm: 80, offentlig_vurdering: 2400000, vurderingsaar: 2024 } });
+  const valued = m.homeFromSettingsFile({ property: { size_sqm: 80, offentlig_vurdering: 2400000, vurderingsaar: 2024,
+                                                      address: "Eksempelvej 1, 2. th", city: "2100 København Ø" } });
+  assert.equal(valued.address, "Eksempelvej 1, 2. th, 2100 København Ø");
   assert.equal(valued.assessment, 2400000);
   assert.equal(valued.assessmentYear, 2024);
   assert.throws(() => m.homeFromSettingsFile({ fixed_bills: [] }));

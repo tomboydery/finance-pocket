@@ -226,6 +226,9 @@ Loans and LTV:
   desktop's `finance_core/vur_lookup.py`. The key travels in the encrypted sync
   file, so saving it on either device sets up both; forgetting it on one device
   leaves the other's.
+- Loans and home has your address and "Look up my offentlig vurdering": the same
+  lookup for your own home (the newest valuation), so the sales are then looked
+  up for the same vurderingsår.
 - "Only use sales in postcode" leaves out sales whose address has another
   postcode (the last four-digit number), or none. They stay saved and come
   back when you clear it.

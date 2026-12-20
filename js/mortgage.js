@@ -660,6 +660,8 @@ export function homeFromSettingsFile(data) {
   if (/^\d{4}$/.test(String(p.postcode ?? "").trim())) out.compPostcode = String(p.postcode).trim();
   if (num(p.offentlig_vurdering) > 0) out.assessment = num(p.offentlig_vurdering);
   if (yearOrNull(p.vurderingsaar)) out.assessmentYear = yearOrNull(p.vurderingsaar);
+  const address = [p.address, p.city].map((x) => String(x ?? "").trim()).filter(Boolean).join(", ");
+  if (address) out.address = address;
   if (data.totalkredit) {
     out.tk = {
       balance: num(tk.balance) ?? 0,

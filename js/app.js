@@ -23,7 +23,7 @@ import * as lock from "./lock.js";
 import * as period from "./period.js";
 import * as vurlookup from "./vurlookup.js";
 
-const VERSION = "0.20.0";
+const VERSION = "0.21.0";
 
 const state = {
   transactions: [],
@@ -1025,6 +1025,7 @@ function editCategoryBudget(category) {
 const DEFAULT_HOME = {
   homeValue: 0,
   sizeSqm: 100,
+  address: "",
   assessment: 0,
   assessmentYear: 0,
   tk: { balance: 2500000, ratePct: 3, bidragPct: 0, years: 30, originalBalance: 0, firstPayment: "", paymentsPerYear: 12 },
@@ -1358,8 +1359,11 @@ function editHome() {
     <form id="home-form">
       ${numField("homeValue", "Your estimate of the home's value (kr.)", h.homeValue || "", 'min="0" required')}
       ${numField("sizeSqm", "Living area (m²)", h.sizeSqm, 'min="1" required')}
+      <label class="field"><span>Your address, with floor and door for a flat (for the vurdering lookup; saved on this phone)</span><input name="address" type="text" autocomplete="off" value="${esc(h.address)}" placeholder="Eksempelvej 1, 2. th, 2100 København Ø"></label>
       ${numField("assessment", "Your offentlig vurdering (kr., optional): with 3 or more sales that have one, the value is also worked out from them", h.assessment || "", 'min="0"')}
       ${numField("assessmentYear", "Its valuation year (vurderingsår; only sales valued the same year count, blank for all)", h.assessmentYear || "", 'min="1900" max="2200" step="1"')}
+      <button class="btn block" type="button" id="home-vur">Look up my offentlig vurdering (Datafordeler)</button>
+      <p class="small" id="home-vur-result" hidden></p>
       <h3>Totalkredit</h3>
       ${numField("tkBalance", "Balance (kr.)", h.tk.balance, 'min="0"')}
       ${numField("tkRate", "Interest rate (% a year)", h.tk.ratePct, 'min="0"')}
@@ -1383,6 +1387,28 @@ function editHome() {
     </form>`,
     (dlg) => {
       $("#home-cancel", dlg).addEventListener("click", closeSheet);
+      $("#home-vur", dlg).addEventListener("click", async () => {
+        const button = $("#home-vur", dlg);
+        const form = $("#home-form", dlg);
+        const result = $("#home-vur-result", dlg);
+        const show = (message, cls = "small") => {
+          result.textContent = message;
+          result.className = cls;
+          result.hidden = false;
+        };
+        const address = form.elements.address.value.trim();
+        if (!address) return show("Enter your address first.", "small neg");
+        const { key } = await store.loadDatafordelerKey();
+        if (!key) return show("Save a Datafordeler key first: Home → Comparable sales → Look up offentlig vurderinger (or sync it from the computer).", "small neg");
+        button.disabled = true;
+        show("Looking up…");
+        const out = await vurlookup.lookupVurdering(vurlookup.createClient(key), address);
+        button.disabled = false;
+        if (!out.ok) return show(`Couldn't look it up: ${out.error}`, "small neg");
+        form.elements.assessment.value = out.value;
+        form.elements.assessmentYear.value = out.year;
+        show(`${money(out.value)} for ${out.year} (${out.matchedAddress}). Save to keep it; sales are then looked up for the same year.`);
+      });
       $("#home-form", dlg).addEventListener("submit", async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -1392,6 +1418,7 @@ function editHome() {
             ...h,
             homeValue: n("homeValue"),
             sizeSqm: n("sizeSqm") || DEFAULT_HOME.sizeSqm,
+            address: String(f.get("address") || "").trim(),
             assessment: n("assessment"),
             assessmentYear: Math.trunc(n("assessmentYear")),
             tk: {
