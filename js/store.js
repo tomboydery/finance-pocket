@@ -98,6 +98,18 @@ export function saveLock(config) {
   });
 }
 
+/** The Datafordeler API key for the offentlig vurdering lookup, or "". Never synced or backed up. */
+export function loadDatafordelerKey() {
+  return run(["settings"], "readonly", (tx) => asPromise(tx.objectStore("settings").get("datafordelerKey"))).then((v) => v || "");
+}
+
+export function saveDatafordelerKey(key) {
+  return run(["settings"], "readwrite", (tx) => {
+    if (key) tx.objectStore("settings").put(key, "datafordelerKey");
+    else tx.objectStore("settings").delete("datafordelerKey");
+  });
+}
+
 /** Replace everything (used by backup restore and delete-all). */
 export function replaceAll(transactions, settings, comps = []) {
   return run(["transactions", "settings"], "readwrite", (tx) => {

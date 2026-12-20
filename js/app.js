@@ -21,8 +21,9 @@ import * as drive from "./drive.js";
 import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
+import * as vurlookup from "./vurlookup.js";
 
-const VERSION = "0.18.0";
+const VERSION = "0.19.0";
 
 const state = {
   transactions: [],
@@ -1338,6 +1339,7 @@ function renderHome() {
       <div class="btn-row" data-style="margin-top:10px">
         <button class="btn" data-action="add-comp">Add a sale</button>
         <button class="btn" data-action="paste-boliga">Paste a list of sales</button>
+        <button class="btn" data-action="vur-lookup">Look up offentlig vurderinger</button>
       </div>
     </div>`;
   wireLtvChart(root, model);
@@ -1558,6 +1560,63 @@ function pasteBoliga() {
         if (text.trim()) parts.push(`Added ${added} sale${added === 1 ? "" : "s"}`);
         if (valued) parts.push(`${text.trim() ? "o" : "O"}ffentlig vurdering set on ${valued.updated} sale${valued.updated === 1 ? "" : "s"}`);
         toast(`${parts.join(", ")}${notes.length ? ` (${notes.join(", ")})` : ""}`);
+      });
+    },
+  );
+}
+
+async function lookupVurderinger() {
+  const savedKey = await store.loadDatafordelerKey();
+  const missing = state.comps.filter((c) => !(Number(c.assessment) > 0) && String(c.address || "").trim()).length;
+  const h = homeSettings();
+  openSheet(
+    `
+    <h2>Look up offentlig vurderinger</h2>
+    <p class="muted small">Looks up the offentlig vurdering of each saved sale that has none, by its address, in Datafordeler (the Danish public data service). Flats need their floor and door in the address. ${h.assessmentYear ? `Valuations from ${esc(h.assessmentYear)}, your vurderingsår, are taken when there is one; otherwise the newest.` : "The newest valuation is taken; set your vurderingsår under Loans and home to prefer that year."}</p>
+    <p class="small">${missing} sale${missing === 1 ? "" : "s"} without one.</p>
+    <form id="vur-form">
+      <label class="field"><span>Datafordeler API key ${savedKey ? "(saved on this phone)" : "(free at portal.datafordeler.dk)"}</span><input name="key" type="password" autocomplete="off" placeholder="${savedKey ? "Leave empty to keep the saved key" : "Paste the key"}"></label>
+      <p class="muted small">The key stays on this phone: it is not in backups or the sync file. Only the addresses are sent, to graphql.datafordeler.dk.</p>
+      <p class="small" id="vur-result" hidden></p>
+      <div class="btn-row"><button class="btn primary" type="submit" ${missing ? "" : "disabled"}>Look up</button>${savedKey ? '<button class="btn" type="button" id="vur-forget">Forget key</button>' : ""}<button class="btn" type="button" id="vur-cancel">Close</button></div>
+    </form>`,
+    (dlg) => {
+      $("#vur-cancel", dlg).addEventListener("click", closeSheet);
+      const forget = $("#vur-forget", dlg);
+      if (forget) forget.addEventListener("click", async () => {
+        await store.saveDatafordelerKey("");
+        closeSheet();
+        toast("Datafordeler key forgotten");
+      });
+      $("#vur-form", dlg).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const typed = String(new FormData(e.currentTarget).get("key") || "").trim();
+        const key = typed || savedKey;
+        const result = $("#vur-result", dlg);
+        const show = (message, cls = "small") => {
+          result.textContent = message;
+          result.className = cls;
+          result.hidden = false;
+        };
+        if (!key) return show("Paste a Datafordeler API key first.", "small neg");
+        const button = $("button[type=submit]", dlg);
+        button.disabled = true;
+        const out = await vurlookup.fillMissing(vurlookup.createClient(key), state.comps, h.assessmentYear || null,
+          (i, n) => show(i < n ? `Looking up ${i + 1} of ${n}…` : "Done."));
+        if (typed && !out.stopped) await store.saveDatafordelerKey(typed);
+        if (out.updated) {
+          await saveComps(out.comps);
+          render();
+        }
+        button.disabled = false;
+        if (out.stopped) {
+          return show(/DAF-AUTH/.test(out.stopped)
+            ? `Datafordeler refused the key (${out.stopped}). New keys can take a few minutes to start working.`
+            : "Couldn't reach Datafordeler with this key. Check the key (new keys can take a few minutes to start working) and the connection.", "small neg");
+        }
+        const reasons = out.failed.slice(0, 5).map((f) => `${f.address}: ${f.error}`).join("\n");
+        show(`Offentlig vurdering found for ${out.updated} sale${out.updated === 1 ? "" : "s"}.${out.failed.length ? ` Not found for ${out.failed.length}:\n${reasons}${out.failed.length > 5 ? "\n…" : ""}` : ""}`,
+          out.failed.length ? "small pre-line" : "small");
       });
     },
   );
@@ -2092,6 +2151,8 @@ document.addEventListener("click", async (event) => {
       return importHome();
     case "add-comp":
       return editComp("");
+    case "vur-lookup":
+      return lookupVurderinger();
     case "paste-boliga":
       return pasteBoliga();
     case "import-bills":
@@ -2126,6 +2187,7 @@ document.addEventListener("click", async (event) => {
     case "delete-all":
       if (!confirm("Delete every transaction, budget, setting, loan detail and comparable sale on this device? This cannot be undone without a backup.")) return;
       await store.replaceAll([], { ...store.DEFAULT_SETTINGS }, []);
+      await store.saveDatafordelerKey("");
       state.transactions = [];
       state.comps = [];
       state.settings = { ...store.DEFAULT_SETTINGS };

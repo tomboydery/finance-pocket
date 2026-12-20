@@ -1,8 +1,9 @@
 // Offline support: the app files are cached on first visit and served from the
 // cache afterwards. Only this site's own files are handled; requests to Google
-// (sign-in and Drive, only when connected) go straight to the network.
+// (sign-in and Drive, only when connected) and Datafordeler (the offentlig
+// vurdering lookup, only when asked) go straight to the network.
 // Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v27";
+const VERSION = "finance-pocket-v28";
 const FILES = [
   "./",
   "index.html",
@@ -18,6 +19,7 @@ const FILES = [
   "js/drive.js",
   "js/lock.js",
   "js/period.js",
+  "js/vurlookup.js",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-180.png",
