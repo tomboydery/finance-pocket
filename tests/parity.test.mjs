@@ -78,7 +78,7 @@ test("parity: comps scoring, valuation, P(LTV<=80%) and keys", () => {
   for (const v of m.valuations) {
     const scored = mortgage.assessmentAdjustedScoring(v.comps);
     close(scored.map((s) => ({ premiumRatio: s.premiumRatio, matchAdjusted: s.matchAdjusted })), v.scoring, `scoring ${v.today}`);
-    close(mortgage.estimateValueFromComps(v.comps, v.size, v.totalMortgage, v.stated, v.today), v.expected, `valuation ${v.today}`);
+    close(mortgage.estimateValueFromComps(v.comps, v.size, v.totalMortgage, v.stated, v.today, v.assessment, v.assessmentYear), v.expected, `valuation ${v.today}`);
     assert.deepEqual(v.comps.map((c) => mortgage.compKey(c.address, c.saleDate, c.salePrice)), v.keys);
   }
 });

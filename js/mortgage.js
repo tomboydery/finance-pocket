@@ -399,12 +399,68 @@ export function erf(x) {
 
 const normalCdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
 
+export const ASSESSMENT_MIN_SALES = 3;
+
 /**
- * Market value from comparable sales (weighted kr/m² × your size) and the
- * probability that the loan-to-value is 80% or less.
- * Weights favour recent (24-month scale), nearby (5 km scale) and well-matched sales.
+ * The value where the weights reach half on both sides; when a value's cumulative
+ * weight is exactly half, the middle of it and the next value (the plain median
+ * for equal weights). As Finance-App mortgage._weighted_median.
  */
-export function estimateValueFromComps(comps, subjectSizeSqm, totalMortgage, statedHomeValue, today = localToday()) {
+export function weightedMedian(values, weights) {
+  const pairs = values.map((v, i) => [v, weights[i]]).sort((a, b) => a[0] - b[0]);
+  const total = pairs.reduce((s, p) => s + p[1], 0);
+  const half = total / 2;
+  const tol = total * 1e-9;
+  let cumulative = 0;
+  for (let i = 0; i < pairs.length; i++) {
+    cumulative += pairs[i][1];
+    if (cumulative >= half - tol) {
+      if (Math.abs(cumulative - half) <= tol && i + 1 < pairs.length) return (pairs[i][0] + pairs[i + 1][0]) / 2;
+      return pairs[i][0];
+    }
+  }
+  return pairs[pairs.length - 1][0];
+}
+
+/**
+ * Value from public assessments: your offentlig vurdering × the weighted median of
+ * the sales' sale price / offentlig vurdering. Only sales from your valuation year
+ * count (a sale without a year counts). Needs ASSESSMENT_MIN_SALES such sales.
+ */
+function assessmentEstimate(work, subjectAssessment, subjectYear) {
+  if (!(subjectAssessment > 0)) return { used: false, count: 0, reason: "Add your own offentlig vurdering to use the sales' valuations." };
+  const year = Math.trunc(num(subjectYear) || 0);
+  const rows = work.filter((r) => {
+    const a = num(r.assessment);
+    const y = num(r.assessmentYear);
+    return a !== null && a > 0 && (!year || y === null || y === year);
+  });
+  if (rows.length < ASSESSMENT_MIN_SALES) {
+    return {
+      used: false,
+      count: rows.length,
+      reason: `${rows.length} of the sales have an offentlig vurdering${year ? ` from ${year}` : ""}; at least ${ASSESSMENT_MIN_SALES} are needed.`,
+    };
+  }
+  const ratios = rows.map((r) => num(r.salePrice) / num(r.assessment));
+  const weights = rows.map((r) => r.weight);
+  const ratio = weightedMedian(ratios, weights);
+  const total = weights.reduce((s, w) => s + w, 0);
+  const spread = Math.sqrt(ratios.reduce((s, r, i) => s + weights[i] * (r - ratio) ** 2, 0) / total);
+  const value = ratio * subjectAssessment;
+  return { used: true, count: rows.length, ratio, value, std: Math.max(value * 0.05, spread * subjectAssessment), reason: "" };
+}
+
+/**
+ * Market value from comparable sales and the probability that the loan-to-value
+ * is 80% or less. Weights favour recent (24-month scale), nearby (5 km scale) and
+ * well-matched sales. Two methods with the same weights: kr/m² × your size, and
+ * (with `subjectAssessment`, your offentlig vurdering) your valuation × the sales'
+ * weighted median sale price / valuation. With both, the estimate and its spread
+ * mix them by inverse variance (the tighter method counts more); the spread is the
+ * same mix of the two spreads. As Finance-App estimate_value_from_comparable_sales.
+ */
+export function estimateValueFromComps(comps, subjectSizeSqm, totalMortgage, statedHomeValue, today = localToday(), subjectAssessment = 0, subjectAssessmentYear = null) {
   if (!comps || !comps.length || !(subjectSizeSqm > 0)) {
     return { available: false, reason: "Add comparable sales and your home's size to estimate its value." };
   }
@@ -426,9 +482,20 @@ export function estimateValueFromComps(comps, subjectSizeSqm, totalMortgage, sta
   if (!(totalWeight > 0)) return { available: false, reason: "Comparable sales weights could not be calculated." };
 
   const ppm2 = work.reduce((s, r) => s + r.ppm2 * r.weight, 0) / totalWeight;
-  const value = ppm2 * subjectSizeSqm;
+  const ppm2Value = ppm2 * subjectSizeSqm;
   const variance = work.reduce((s, r) => s + (r.ppm2 - ppm2) ** 2 * r.weight, 0) / totalWeight;
-  const stdValue = Math.max(value * 0.05, Math.sqrt(Math.max(0, variance)) * subjectSizeSqm);
+  const ppm2Std = Math.max(ppm2Value * 0.05, Math.sqrt(Math.max(0, variance)) * subjectSizeSqm);
+  const assessment = assessmentEstimate(work, Number(subjectAssessment) || 0, subjectAssessmentYear);
+  let value = ppm2Value;
+  let stdValue = ppm2Std;
+  let assessmentShare = 0;
+  if (assessment.used) {
+    const wA = 1 / assessment.std ** 2;
+    const wP = 1 / ppm2Std ** 2;
+    assessmentShare = wA / (wA + wP);
+    value = assessmentShare * assessment.value + (1 - assessmentShare) * ppm2Value;
+    stdValue = assessmentShare * assessment.std + (1 - assessmentShare) * ppm2Std;
+  }
   const confidence = Math.min(0.75, work.length / 10);
   const calibrated = statedHomeValue > 0 ? (1 - confidence) * statedHomeValue + confidence * value : value;
   const valueFor80 = totalMortgage > 0 ? totalMortgage / 0.8 : 0;
@@ -441,6 +508,15 @@ export function estimateValueFromComps(comps, subjectSizeSqm, totalMortgage, sta
     subjectSizeSqm,
     estimatedValue: value,
     stdValue,
+    ppm2Value,
+    ppm2Std,
+    assessmentUsed: assessment.used,
+    assessmentCount: assessment.count,
+    assessmentRatio: assessment.used ? assessment.ratio : null,
+    assessmentValue: assessment.used ? assessment.value : null,
+    assessmentStd: assessment.used ? assessment.std : null,
+    assessmentShare,
+    assessmentReason: assessment.reason,
     lowValue: Math.max(0, value - stdValue),
     highValue: value + stdValue,
     calibratedValue: calibrated,
@@ -481,6 +557,12 @@ export function compKey(address, saleDate, salePrice) {
   return `${String(address ?? "").trim().toLowerCase()}|${saleDate}|${price === null ? "" : price.toFixed(0)}`;
 }
 
+/** A valuation year (e.g. 2024) as a whole number, or null. */
+function yearOrNull(value) {
+  const n = num(value);
+  return n !== null && n >= 1900 && n <= 2200 ? Math.trunc(n) : null;
+}
+
 /** A comp with the fields the app uses, or null when it lacks a date, price or size. */
 export function normalizeComp(c) {
   const saleDate = isoToTime(c?.saleDate) === null ? "" : String(c.saleDate).trim().slice(0, 10);
@@ -498,6 +580,7 @@ export function normalizeComp(c) {
     distanceKm: num(c.distanceKm) ?? 2,
     matchScore: num(c.matchScore) ?? 0.8,
     assessment: num(c.assessment),
+    assessmentYear: yearOrNull(c.assessmentYear),
     source: String(c.source ?? ""),
   };
 }
@@ -575,6 +658,8 @@ export function homeFromSettingsFile(data) {
   const out = {};
   if (num(p.size_sqm)) out.sizeSqm = num(p.size_sqm);
   if (/^\d{4}$/.test(String(p.postcode ?? "").trim())) out.compPostcode = String(p.postcode).trim();
+  if (num(p.offentlig_vurdering) > 0) out.assessment = num(p.offentlig_vurdering);
+  if (yearOrNull(p.vurderingsaar)) out.assessmentYear = yearOrNull(p.vurderingsaar);
   if (data.totalkredit) {
     out.tk = {
       balance: num(tk.balance) ?? 0,
@@ -608,6 +693,7 @@ const COMP_COLUMNS = {
   salePrice: ["pricedkk", "price", "saleprice", "pris", "kobesum", "kontantpris", "salgspris"],
   tradeType: ["tradetype", "salestype", "saletype", "salgstype", "handelstype", "type"],
   assessment: ["assessment", "offentligvurdering", "offentligvurderinglatest", "ejendomsvaerdi"],
+  assessmentYear: ["assessmentyear", "vurderingsar", "vurderingsaar", "valuationyear"],
   distanceKm: ["distancekm", "distance", "afstand", "afstandkm"],
 };
 
@@ -676,6 +762,7 @@ export function parseCompsTable(text, { includeFamilySales = false, defaultMatch
       distanceKm: number(row, "distanceKm") ?? defaultDistanceKm,
       matchScore: defaultMatchScore,
       assessment: number(row, "assessment"),
+      assessmentYear: number(row, "assessmentYear"),
       source: "pasted table",
     });
     if (comp) comps.push(comp);

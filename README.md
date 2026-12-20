@@ -202,11 +202,18 @@ Loans and LTV:
   Each sale's weight is e^(−months ago/24) × e^(−km away/5) × (0.2 + 0.8 × how
   similar it is), lowered when its price is far from its public assessment
   compared with the other sales.
+- With your own offentlig vurdering (Home → Edit loans and home) and at least 3
+  sales that have one, the value is also worked out as your valuation × the
+  weighted median of the sales' sale price ÷ offentlig vurdering (same weights).
+  With a valuation year, only sales valued that year count (sales without a
+  year count too), since valuation rounds differ. The two values are mixed by
+  how tightly each method's sales agree (inverse variance), and so is the spread.
 - "Only use sales in postcode" leaves out sales whose address has another
   postcode (the last four-digit number), or none. They stay saved and come
   back when you clear it.
 - P(LTV ≤ 80%) treats the value as normally distributed around that estimate,
-  with a spread of the weighted spread of the sales' kr/m² (at least 5%).
+  with a spread of the weighted spread of the sales' kr/m² (at least 5%), or the
+  mixed spread when both methods are used.
 - The calibrated value blends your own estimate with the sales value, giving the
   sales 10% weight per sale up to 75%.
 - The LTV forecast divides each month's projected loan balance by the home value

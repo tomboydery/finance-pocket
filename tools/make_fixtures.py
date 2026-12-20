@@ -70,6 +70,8 @@ def synthetic_comps(seed: int, n: int) -> list[dict]:
             "distanceKm": round(rng.uniform(0.1, 6.0), 2) if rng.random() > 0.1 else None,
             "matchScore": round(rng.uniform(0.3, 1.0), 2) if rng.random() > 0.1 else None,
             "assessment": round(price / rng.uniform(0.8, 1.6), -3) if rng.random() > 0.4 else None,
+            # Not drawn from rng, so the other fields stay as they were.
+            "assessmentYear": (2024, 2024, None, 2020)[i % 4],
         })
     # Rows the valuation must skip: no date, no price, zero area.
     comps.append({"address": "Mangler dato", "saleDate": "", "salePrice": 3000000.0, "areaSqm": 80.0,
@@ -165,9 +167,11 @@ def mortgage_cases(pd) -> dict:
                              "interestSaved": out["interest_saved"], "newPayoffMonths": out["new_payoff_months"]})
 
     valuations = []
-    for seed, n, size, total, stated, today in [(11, 6, 90.0, 3000000.0, 3800000.0, "2026-12-10"),
-                                                (12, 14, 104.0, 2500000.0, 0.0, "2026-06-01"),
-                                                (13, 3, 68.0, 2600000.0, 2900000.0, "2027-01-31")]:
+    for seed, n, size, total, stated, today, assessment, year in [
+            (11, 6, 90.0, 3000000.0, 3800000.0, "2026-12-10", 0.0, None),
+            (12, 14, 104.0, 2500000.0, 0.0, "2026-06-01", 3100000.0, None),
+            (13, 3, 68.0, 2600000.0, 2900000.0, "2027-01-31", 2200000.0, 2024),
+            (14, 16, 90.0, 3000000.0, 3800000.0, "2026-12-10", 2800000.0, 2024)]:
         comps = synthetic_comps(seed, n)
         df = pd.DataFrame({
             "Address": [c["address"] for c in comps],
@@ -177,17 +181,24 @@ def mortgage_cases(pd) -> dict:
             "Distance km": [c["distanceKm"] for c in comps],
             "Match Score": [c["matchScore"] for c in comps],
             "Offentlig vurdering (latest)": [c["assessment"] for c in comps],
+            "Vurderingsår": [c.get("assessmentYear") for c in comps],
         })
         scored = mortgage.calculate_assessment_adjusted_scoring(df)
-        v = mortgage.estimate_value_from_comparable_sales(df, size, total, stated, today=today)
+        v = mortgage.estimate_value_from_comparable_sales(df, size, total, stated, today=today,
+                                                          subject_assessment=assessment, subject_assessment_year=year)
         valuations.append({
             "comps": comps, "size": size, "totalMortgage": total, "stated": stated, "today": today,
+            "assessment": assessment, "assessmentYear": year,
             "scoring": [{"premiumRatio": num(r["Premium Ratio"]), "matchAdjusted": num(r["Match Score (Adjusted)"])}
                         for _, r in scored.iterrows()],
             "expected": {"compCount": v["comp_count"], "estimatedPpm2": v["estimated_ppm2"], "estimatedValue": v["estimated_value"],
                          "lowValue": v["low_value"], "highValue": v["high_value"], "calibratedValue": v["calibrated_value"],
                          "ltvOnCalibrated": v["ltv_on_calibrated"], "valueNeededFor80": v["value_needed_for_80_ltv"],
-                         "probabilityLtv80": v["probability_ltv_80_or_less"]},
+                         "probabilityLtv80": v["probability_ltv_80_or_less"], "stdValue": v["std_value"],
+                         "ppm2Value": v["ppm2_value"], "ppm2Std": v["ppm2_std"], "assessmentUsed": v["assessment_used"],
+                         "assessmentCount": v["assessment_count"], "assessmentRatio": v["assessment_ratio"],
+                         "assessmentValue": v["assessment_value"], "assessmentStd": v["assessment_std"],
+                         "assessmentShare": v["assessment_share"]},
             "keys": [sync.comp_key(c["address"], c["saleDate"], c["salePrice"]) for c in comps],
         })
 

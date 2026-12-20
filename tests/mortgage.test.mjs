@@ -52,6 +52,39 @@ test("valuation: two comps at 50k and 60k kr/m² give 5.5M and P(LTV≤80%) = 50
   assert.equal(m.estimateValueFromComps([], 100, 1, 1).available, false);
 });
 
+test("valuation: your offentlig vurdering × the sales' sale price / valuation, mixed with kr/m²", () => {
+  // Three sales today at 1.25 × their valuation; ours is valued at 4,000,000 → 5,000,000.
+  const sale = (address, salePrice, assessment, assessmentYear) =>
+    ({ address, saleDate: "2026-06-01", salePrice, areaSqm: 100, distanceKm: 0, matchScore: 1, assessment, assessmentYear });
+  const comps = [sale("A", 5000000, 4000000, 2024), sale("B", 6000000, 4800000, 2024), sale("C", 5500000, 4400000, null)];
+  const v = m.estimateValueFromComps(comps, 100, 4400000, 0, "2026-06-01", 4000000, 2024);
+  assert.equal(v.assessmentUsed, true);
+  assert.equal(v.assessmentCount, 3);
+  near(v.assessmentRatio, 1.25, 1e-12);
+  near(v.assessmentValue, 5000000);
+  near(v.assessmentStd, 250000); // all ratios agree: the 5% floor
+  // kr/m²: 50,000 / 60,000 / 55,000 → 5,500,000, spread √((5000² + 5000²) / 3) × 100 = 408,248.
+  const ppm2Std = Math.sqrt((2 * 5000 ** 2) / 3) * 100;
+  near(v.ppm2Value, 5500000);
+  near(v.ppm2Std, ppm2Std);
+  // Inverse-variance mix: 72.7% on the valuation method.
+  const share = 1 / 250000 ** 2 / (1 / 250000 ** 2 + 1 / ppm2Std ** 2);
+  near(share, 0.72727, 1e-5);
+  near(v.assessmentShare, share, 1e-12);
+  near(v.estimatedValue, share * 5000000 + (1 - share) * 5500000); // 5,136,364
+  near(v.stdValue, share * 250000 + (1 - share) * ppm2Std);
+  // A valuation from another round leaves too few sales; without our year, all count.
+  comps[1].assessmentYear = 2020;
+  const fewer = m.estimateValueFromComps(comps, 100, 0, 0, "2026-06-01", 4000000, 2024);
+  assert.equal(fewer.assessmentUsed, false);
+  assert.match(fewer.assessmentReason, /2 of the sales/);
+  near(fewer.estimatedValue, 5500000);
+  assert.equal(m.estimateValueFromComps(comps, 100, 0, 0, "2026-06-01", 4000000).assessmentUsed, true);
+  // Weighted median: the middle of the two middle values with equal weights.
+  near(m.weightedMedian([1.4, 1.0, 1.2, 1.3], [1, 1, 1, 1]), 1.25, 1e-12);
+  near(m.weightedMedian([1.0, 2.0], [3, 1]), 1.0, 1e-12);
+});
+
 test("LTV forecast: month the loan reaches 80%, flat and with 12% growth", () => {
   const projection = m.buildMortgageProjection({
     tkBalance: 900000, tkRatePct: 0, tkYears: 10, bpBalance: 0, bpRatePct: 0, bpYears: 10,
@@ -126,6 +159,9 @@ test("offset estimate and personal_settings import", () => {
   assert.deepEqual(loans.tk, { balance: 1, ratePct: 2.5, bidragPct: 0.85, years: 30, originalBalance: 2000000,
                                firstPayment: "2026-03-31", paymentsPerYear: 4 });
   assert.equal(loans.bp.feePct, 0.5);
+  const valued = m.homeFromSettingsFile({ property: { size_sqm: 80, offentlig_vurdering: 2400000, vurderingsaar: 2024 } });
+  assert.equal(valued.assessment, 2400000);
+  assert.equal(valued.assessmentYear, 2024);
   assert.throws(() => m.homeFromSettingsFile({ fixed_bills: [] }));
 });
 

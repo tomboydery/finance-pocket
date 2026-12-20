@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.16.0";
+const VERSION = "0.17.0";
 
 const state = {
   transactions: [],
@@ -1024,6 +1024,8 @@ function editCategoryBudget(category) {
 const DEFAULT_HOME = {
   homeValue: 0,
   sizeSqm: 100,
+  assessment: 0,
+  assessmentYear: 0,
   tk: { balance: 2500000, ratePct: 3, bidragPct: 0, years: 30, originalBalance: 0, firstPayment: "", paymentsPerYear: 12 },
   bp: { balance: 500000, ratePct: 4.5, feePct: 0, years: 30, interestOnlyUntil: "2035-01-01", dayBasis: 365 },
   offsetBalance: 0,
@@ -1089,7 +1091,7 @@ function homeModel() {
   const creditMonths = mortgage.monthlyCreditInterest(state.transactions, h.bp.balance, h.bp.ratePct, h.bp.feePct, h.bp.dayBasis, today);
   const total = tk.balance + (Number(h.bp.balance) || 0);
   const compSplit = mortgage.filterCompsByPostcode(state.comps, h.compPostcode);
-  const valuation = mortgage.estimateValueFromComps(compSplit.kept, h.sizeSqm, total, h.homeValue, today);
+  const valuation = mortgage.estimateValueFromComps(compSplit.kept, h.sizeSqm, total, h.homeValue, today, h.assessment, h.assessmentYear || null);
   const calibrated = h.valueBasis === "calibrated" && valuation.available;
   const value = calibrated ? valuation.calibratedValue : Number(h.homeValue) || 0;
   const forecast = value > 0 ? mortgage.ltvForecast(projection, value, h.growthPct, valuation) : null;
@@ -1312,12 +1314,19 @@ function renderHome() {
       ${valuation.available ? `
         <table class="data"><tbody>
           <tr><td>Weighted price</td><td class="num">${money(valuation.estimatedPpm2)}/m²</td></tr>
-          <tr><td>Value at ${esc(pct0.format(h.sizeSqm))} m²</td><td class="num">${money(valuation.estimatedValue)}</td></tr>
+          ${valuation.assessmentUsed ? `
+          <tr><td>From price per m² <span class="muted small">(${pct0.format((1 - valuation.assessmentShare) * 100)}%)</span></td><td class="num">${money(valuation.ppm2Value)} ± ${money(valuation.ppm2Std)}</td></tr>
+          <tr><td>From offentlig vurdering <span class="muted small">(yours × ${esc(valuation.assessmentRatio.toFixed(3))}, ${valuation.assessmentCount} sales; ${pct0.format(valuation.assessmentShare * 100)}%)</span></td><td class="num">${money(valuation.assessmentValue)} ± ${money(valuation.assessmentStd)}</td></tr>
+          <tr><td>Estimated value <span class="muted small">(the two mixed)</span></td><td class="num">${money(valuation.estimatedValue)}</td></tr>`
+          : `<tr><td>Value at ${esc(pct0.format(h.sizeSqm))} m²</td><td class="num">${money(valuation.estimatedValue)}</td></tr>`}
           <tr><td>Likely range</td><td class="num">${money(valuation.lowValue)} – ${money(valuation.highValue)}</td></tr>
           <tr><td>Calibrated value</td><td class="num">${money(valuation.calibratedValue)}</td></tr>
           <tr><td>LTV on calibrated</td><td class="num">${valuation.ltvOnCalibrated === null ? "–" : asPct(valuation.ltvOnCalibrated)}</td></tr>
           <tr><td>Value needed for 80%</td><td class="num">${money(valuation.valueNeededFor80)}</td></tr>
-        </tbody></table>` : `<p class="muted small">${esc(valuation.reason)}</p>`}
+        </tbody></table>
+        <p class="muted small">${valuation.assessmentUsed
+          ? `${esc(valuation.assessmentRatio.toFixed(3))} is the weighted median of sale price ÷ offentlig vurdering over the sales with one. Each method counts by how tightly its sales agree; the range is the same mix.`
+          : `Offentlig vurdering method not used: ${esc(valuation.assessmentReason)}`}</p>` : `<p class="muted small">${esc(valuation.reason)}</p>`}
       <div class="tx-list" data-style="margin-top:10px">
         ${comps.map(compButton).join("") || `<p class="muted small" data-style="padding:12px">${leftOut.length ? `No sales in ${esc(h.compPostcode)} yet.` : "No sales yet."}</p>`}
       </div>
@@ -1347,6 +1356,8 @@ function editHome() {
     <form id="home-form">
       ${numField("homeValue", "Your estimate of the home's value (kr.)", h.homeValue || "", 'min="0" required')}
       ${numField("sizeSqm", "Living area (m²)", h.sizeSqm, 'min="1" required')}
+      ${numField("assessment", "Your offentlig vurdering (kr., optional): with 3 or more sales that have one, the value is also worked out from them", h.assessment || "", 'min="0"')}
+      ${numField("assessmentYear", "Its valuation year (vurderingsår; only sales valued the same year count, blank for all)", h.assessmentYear || "", 'min="1900" max="2200" step="1"')}
       <h3>Totalkredit</h3>
       ${numField("tkBalance", "Balance (kr.)", h.tk.balance, 'min="0"')}
       ${numField("tkRate", "Interest rate (% a year)", h.tk.ratePct, 'min="0"')}
@@ -1379,6 +1390,8 @@ function editHome() {
             ...h,
             homeValue: n("homeValue"),
             sizeSqm: n("sizeSqm") || DEFAULT_HOME.sizeSqm,
+            assessment: n("assessment"),
+            assessmentYear: Math.trunc(n("assessmentYear")),
             tk: {
               balance: n("tkBalance"), ratePct: n("tkRate"), bidragPct: n("tkBidrag"), years: Math.max(0.25, n("tkYears")),
               originalBalance: n("tkOriginal"), firstPayment: String(f.get("tkFirst") || ""), paymentsPerYear: Number(f.get("tkPerYear")) || 12,
@@ -1436,6 +1449,7 @@ function editComp(id) {
         ${[[1, "Very similar"], [0.8, "Similar"], [0.6, "Somewhat"], [0.4, "Not very"], [0.2, "Hardly"]].map(([v, l]) => `<option value="${v}"${Math.abs(c.matchScore - v) < 0.1 ? " selected" : ""}>${l}</option>`).join("")}
       </select></label>
       ${numField("assessment", "Public assessment, offentlig vurdering (optional, kr.)", c.assessment ?? "", 'min="0"')}
+      ${numField("assessmentYear", "Its valuation year (vurderingsår, optional)", c.assessmentYear ?? "", 'min="1900" max="2200" step="1"')}
       <p class="small neg" id="comp-error" hidden></p>
       <div class="btn-row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="comp-cancel">Cancel</button></div>
       ${isNew ? "" : `<button class="btn danger block" type="button" id="comp-delete" data-style="margin-top:10px">Delete sale</button>`}
@@ -1454,6 +1468,7 @@ function editComp(id) {
         const next = mortgage.normalizeComp({
           address: f.get("address"), saleDate: f.get("saleDate"), salePrice: f.get("salePrice"), areaSqm: f.get("areaSqm"),
           distanceKm: f.get("distanceKm"), matchScore: f.get("matchScore"), assessment: assessment ? assessment : null,
+          assessmentYear: String(f.get("assessmentYear") || "").trim() || null,
           source: isNew ? "manual" : c.source,
         });
         const error = $("#comp-error", dlg);

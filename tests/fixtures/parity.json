@@ -145,7 +145,7 @@
   "backup": {
    "format": "finance-pocket-backup",
    "version": 1,
-   "exportedAt": "2026-12-18T13:09:31.531Z",
+   "exportedAt": "2026-12-20T16:01:03.025Z",
    "settings": {},
    "transactions": [
     {
@@ -269,13 +269,13 @@
     "name": "PBKDF2",
     "hash": "SHA-256",
     "iterations": 100000,
-    "salt": "sV1fk59eXjDeoLUCWhN2cA=="
+    "salt": "vO/Jl+hztsRepSDssHTCQg=="
    },
    "cipher": {
     "name": "AES-GCM",
-    "iv": "jwxcBAGy17rwxwMT"
+    "iv": "kBmNmxNMa4OWguog"
    },
-   "data": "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"
+   "data": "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"
   }
  },
  "generatedBy": "tools/make_fixtures.py from Finance-App finance_core/budget.py and utils/categorizer.py",
@@ -26206,7 +26206,8 @@
       "areaSqm": 120.0,
       "distanceKm": 1.22,
       "matchScore": 0.63,
-      "assessment": 6168000.0
+      "assessment": 6168000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 2",
@@ -26215,7 +26216,8 @@
       "areaSqm": 120.0,
       "distanceKm": 3.84,
       "matchScore": 0.58,
-      "assessment": 3044000.0
+      "assessment": 3044000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 3",
@@ -26224,7 +26226,8 @@
       "areaSqm": 74.0,
       "distanceKm": 1.53,
       "matchScore": null,
-      "assessment": 2759000.0
+      "assessment": 2759000.0,
+      "assessmentYear": null
      },
      {
       "address": "Eksempelvej 4",
@@ -26233,7 +26236,8 @@
       "areaSqm": 81.0,
       "distanceKm": 2.8,
       "matchScore": 1.0,
-      "assessment": 2226000.0
+      "assessment": 2226000.0,
+      "assessmentYear": 2020
      },
      {
       "address": "Eksempelvej 5",
@@ -26242,7 +26246,8 @@
       "areaSqm": 90.0,
       "distanceKm": null,
       "matchScore": 0.38,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 6",
@@ -26251,7 +26256,8 @@
       "areaSqm": 90.0,
       "distanceKm": 5.57,
       "matchScore": null,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Mangler dato",
@@ -26285,6 +26291,8 @@
     "totalMortgage": 3000000.0,
     "stated": 3800000.0,
     "today": "2026-12-10",
+    "assessment": 0.0,
+    "assessmentYear": null,
     "scoring": [
      {
       "premiumRatio": 0.9489299610894941,
@@ -26332,7 +26340,16 @@
      "calibratedValue": 3851645.72953432,
      "ltvOnCalibrated": 0.7788878341006489,
      "valueNeededFor80": 3750000.0,
-     "probabilityLtv80": 0.6144943094980446
+     "probabilityLtv80": 0.6144943094980446,
+     "stdValue": 467531.96223967744,
+     "ppm2Value": 3886076.2158905338,
+     "ppm2Std": 467531.96223967744,
+     "assessmentUsed": false,
+     "assessmentCount": 0,
+     "assessmentRatio": null,
+     "assessmentValue": null,
+     "assessmentStd": null,
+     "assessmentShare": 0.0
     },
     "keys": [
      "eksempelvej 1|2026-08-17|5853000",
@@ -26355,7 +26372,8 @@
       "areaSqm": 120.0,
       "distanceKm": null,
       "matchScore": 0.49,
-      "assessment": 3057000.0
+      "assessment": 3057000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 2",
@@ -26364,7 +26382,8 @@
       "areaSqm": 81.0,
       "distanceKm": 5.45,
       "matchScore": null,
-      "assessment": 3900000.0
+      "assessment": 3900000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 3",
@@ -26373,7 +26392,8 @@
       "areaSqm": 96.0,
       "distanceKm": 4.01,
       "matchScore": 0.99,
-      "assessment": 3687000.0
+      "assessment": 3687000.0,
+      "assessmentYear": null
      },
      {
       "address": "Eksempelvej 4",
@@ -26382,7 +26402,8 @@
       "areaSqm": 104.0,
       "distanceKm": 4.21,
       "matchScore": null,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2020
      },
      {
       "address": "Eksempelvej 5",
@@ -26391,7 +26412,8 @@
       "areaSqm": 68.0,
       "distanceKm": 3.69,
       "matchScore": 0.75,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 6",
@@ -26400,7 +26422,8 @@
       "areaSqm": 81.0,
       "distanceKm": 2.38,
       "matchScore": 0.48,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 7",
@@ -26409,7 +26432,8 @@
       "areaSqm": 96.0,
       "distanceKm": 2.64,
       "matchScore": 0.46,
-      "assessment": 3481000.0
+      "assessment": 3481000.0,
+      "assessmentYear": null
      },
      {
       "address": "Eksempelvej 8",
@@ -26418,7 +26442,8 @@
       "areaSqm": 68.0,
       "distanceKm": 0.32,
       "matchScore": 0.54,
-      "assessment": 3722000.0
+      "assessment": 3722000.0,
+      "assessmentYear": 2020
      },
      {
       "address": "Eksempelvej 9",
@@ -26427,7 +26452,8 @@
       "areaSqm": 120.0,
       "distanceKm": 5.76,
       "matchScore": 0.97,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 10",
@@ -26436,7 +26462,8 @@
       "areaSqm": 96.0,
       "distanceKm": 5.5,
       "matchScore": 0.43,
-      "assessment": 2587000.0
+      "assessment": 2587000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 11",
@@ -26445,7 +26472,8 @@
       "areaSqm": 81.0,
       "distanceKm": 5.57,
       "matchScore": 0.77,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": null
      },
      {
       "address": "Eksempelvej 12",
@@ -26454,7 +26482,8 @@
       "areaSqm": 68.0,
       "distanceKm": 4.14,
       "matchScore": 0.82,
-      "assessment": 1762000.0
+      "assessment": 1762000.0,
+      "assessmentYear": 2020
      },
      {
       "address": "Eksempelvej 13",
@@ -26463,7 +26492,8 @@
       "areaSqm": 55.0,
       "distanceKm": 1.78,
       "matchScore": 0.78,
-      "assessment": 2106000.0
+      "assessment": 2106000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 14",
@@ -26472,7 +26502,8 @@
       "areaSqm": 90.0,
       "distanceKm": 0.45,
       "matchScore": 0.8,
-      "assessment": 3406000.0
+      "assessment": 3406000.0,
+      "assessmentYear": 2024
      },
      {
       "address": "Mangler dato",
@@ -26506,6 +26537,8 @@
     "totalMortgage": 2500000.0,
     "stated": 0.0,
     "today": "2026-06-01",
+    "assessment": 3100000.0,
+    "assessmentYear": null,
     "scoring": [
      {
       "premiumRatio": 1.3526333006215243,
@@ -26579,13 +26612,22 @@
     "expected": {
      "compCount": 14,
      "estimatedPpm2": 39709.39226309739,
-     "estimatedValue": 4129776.7953621284,
-     "lowValue": 3492065.2092600097,
-     "highValue": 4767488.381464247,
-     "calibratedValue": 4129776.7953621284,
-     "ltvOnCalibrated": 0.6053595929948514,
+     "estimatedValue": 3584022.993606369,
+     "lowValue": 2973174.257956088,
+     "highValue": 4194871.72925665,
+     "calibratedValue": 3584022.993606369,
+     "ltvOnCalibrated": 0.6975401676997649,
      "valueNeededFor80": 3125000.0,
-     "probabilityLtv80": 0.9424407063067901
+     "probabilityLtv80": 0.7738094096330379,
+     "stdValue": 610848.735650281,
+     "ppm2Value": 4129776.7953621284,
+     "ppm2Std": 637711.5861021187,
+     "assessmentUsed": true,
+     "assessmentCount": 9,
+     "assessmentRatio": 1.0064591896652966,
+     "assessmentValue": 3120023.487962419,
+     "assessmentStd": 588009.9587333988,
+     "assessmentShare": 0.540482311626362
     },
     "keys": [
      "eksempelvej 1|2025-03-13|4135000",
@@ -26616,7 +26658,8 @@
       "areaSqm": 90.0,
       "distanceKm": 5.23,
       "matchScore": 0.43,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 2",
@@ -26625,7 +26668,8 @@
       "areaSqm": 81.0,
       "distanceKm": 3.69,
       "matchScore": null,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": 2024
      },
      {
       "address": "Eksempelvej 3",
@@ -26634,7 +26678,8 @@
       "areaSqm": 74.0,
       "distanceKm": 0.92,
       "matchScore": 0.55,
-      "assessment": null
+      "assessment": null,
+      "assessmentYear": null
      },
      {
       "address": "Mangler dato",
@@ -26668,6 +26713,8 @@
     "totalMortgage": 2600000.0,
     "stated": 2900000.0,
     "today": "2027-01-31",
+    "assessment": 2200000.0,
+    "assessmentYear": 2024,
     "scoring": [
      {
       "premiumRatio": null,
@@ -26703,12 +26750,337 @@
      "calibratedValue": 2710599.952252267,
      "ltvOnCalibrated": 0.9591972426029269,
      "valueNeededFor80": 3250000.0,
-     "probabilityLtv80": 0.005846388565720617
+     "probabilityLtv80": 0.005846388565720617,
+     "stdValue": 389219.89065624314,
+     "ppm2Value": 2268666.5075075566,
+     "ppm2Std": 389219.89065624314,
+     "assessmentUsed": false,
+     "assessmentCount": 0,
+     "assessmentRatio": null,
+     "assessmentValue": null,
+     "assessmentStd": null,
+     "assessmentShare": 0.0
     },
     "keys": [
      "eksempelvej 1|2024-11-08|3148000",
      "eksempelvej 2|2023-07-05|3716000",
      "eksempelvej 3|2025-08-24|2223000",
+     "mangler dato||3000000",
+     "ingen pris|2026-02-01|",
+     "nul areal|2026-02-01|2000000"
+    ]
+   },
+   {
+    "comps": [
+     {
+      "address": "Eksempelvej 1",
+      "saleDate": "2024-05-24",
+      "salePrice": 2909000.0,
+      "areaSqm": 68.0,
+      "distanceKm": 4.43,
+      "matchScore": 0.51,
+      "assessment": 2604000.0,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 2",
+      "saleDate": "2025-06-26",
+      "salePrice": 2334000.0,
+      "areaSqm": 68.0,
+      "distanceKm": 4.85,
+      "matchScore": 0.4,
+      "assessment": 1753000.0,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 3",
+      "saleDate": "2023-02-20",
+      "salePrice": 2091000.0,
+      "areaSqm": 74.0,
+      "distanceKm": 0.59,
+      "matchScore": 0.98,
+      "assessment": 1313000.0,
+      "assessmentYear": null
+     },
+     {
+      "address": "Eksempelvej 4",
+      "saleDate": "2023-11-22",
+      "salePrice": 5942000.0,
+      "areaSqm": 120.0,
+      "distanceKm": 3.51,
+      "matchScore": 0.55,
+      "assessment": 4252000.0,
+      "assessmentYear": 2020
+     },
+     {
+      "address": "Eksempelvej 5",
+      "saleDate": "2024-05-15",
+      "salePrice": 4840000.0,
+      "areaSqm": 120.0,
+      "distanceKm": 2.96,
+      "matchScore": 0.48,
+      "assessment": null,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 6",
+      "saleDate": "2023-01-06",
+      "salePrice": 2359000.0,
+      "areaSqm": 68.0,
+      "distanceKm": 0.77,
+      "matchScore": 0.37,
+      "assessment": 1750000.0,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 7",
+      "saleDate": "2026-08-14",
+      "salePrice": 4048000.0,
+      "areaSqm": 104.0,
+      "distanceKm": 4.98,
+      "matchScore": 0.58,
+      "assessment": 3132000.0,
+      "assessmentYear": null
+     },
+     {
+      "address": "Eksempelvej 8",
+      "saleDate": "2024-08-23",
+      "salePrice": 3551000.0,
+      "areaSqm": 120.0,
+      "distanceKm": 2.7,
+      "matchScore": 0.58,
+      "assessment": 4348000.0,
+      "assessmentYear": 2020
+     },
+     {
+      "address": "Eksempelvej 9",
+      "saleDate": "2025-06-10",
+      "salePrice": 4852000.0,
+      "areaSqm": 96.0,
+      "distanceKm": 0.35,
+      "matchScore": 0.86,
+      "assessment": null,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 10",
+      "saleDate": "2025-01-01",
+      "salePrice": 1961000.0,
+      "areaSqm": 68.0,
+      "distanceKm": 1.77,
+      "matchScore": 0.55,
+      "assessment": null,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 11",
+      "saleDate": "2024-01-08",
+      "salePrice": 2803000.0,
+      "areaSqm": 55.0,
+      "distanceKm": 3.05,
+      "matchScore": 0.45,
+      "assessment": 2630000.0,
+      "assessmentYear": null
+     },
+     {
+      "address": "Eksempelvej 12",
+      "saleDate": "2024-09-21",
+      "salePrice": 2761000.0,
+      "areaSqm": 96.0,
+      "distanceKm": 2.26,
+      "matchScore": 0.97,
+      "assessment": 1946000.0,
+      "assessmentYear": 2020
+     },
+     {
+      "address": "Eksempelvej 13",
+      "saleDate": "2023-04-21",
+      "salePrice": 3812000.0,
+      "areaSqm": 96.0,
+      "distanceKm": 2.87,
+      "matchScore": 0.48,
+      "assessment": null,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 14",
+      "saleDate": "2024-04-09",
+      "salePrice": 2374000.0,
+      "areaSqm": 81.0,
+      "distanceKm": 0.84,
+      "matchScore": 0.34,
+      "assessment": null,
+      "assessmentYear": 2024
+     },
+     {
+      "address": "Eksempelvej 15",
+      "saleDate": "2026-03-15",
+      "salePrice": 3935000.0,
+      "areaSqm": 96.0,
+      "distanceKm": 0.96,
+      "matchScore": 0.4,
+      "assessment": 4025000.0,
+      "assessmentYear": null
+     },
+     {
+      "address": "Eksempelvej 16",
+      "saleDate": "2023-10-14",
+      "salePrice": 4980000.0,
+      "areaSqm": 96.0,
+      "distanceKm": 5.76,
+      "matchScore": 0.35,
+      "assessment": null,
+      "assessmentYear": 2020
+     },
+     {
+      "address": "Mangler dato",
+      "saleDate": "",
+      "salePrice": 3000000.0,
+      "areaSqm": 80.0,
+      "distanceKm": 1.0,
+      "matchScore": 0.8,
+      "assessment": null
+     },
+     {
+      "address": "Ingen pris",
+      "saleDate": "2026-02-01",
+      "salePrice": null,
+      "areaSqm": 80.0,
+      "distanceKm": 1.0,
+      "matchScore": 0.8,
+      "assessment": 2500000.0
+     },
+     {
+      "address": "Nul areal",
+      "saleDate": "2026-02-01",
+      "salePrice": 2000000.0,
+      "areaSqm": 0.0,
+      "distanceKm": 1.0,
+      "matchScore": 0.8,
+      "assessment": null
+     }
+    ],
+    "size": 90.0,
+    "totalMortgage": 3000000.0,
+    "stated": 3800000.0,
+    "today": "2026-12-10",
+    "assessment": 2800000.0,
+    "assessmentYear": 2024,
+    "scoring": [
+     {
+      "premiumRatio": 1.1171274961597542,
+      "matchAdjusted": 0.43426634966961797
+     },
+     {
+      "premiumRatio": 1.3314318311466058,
+      "matchAdjusted": 0.3940596819487567
+     },
+     {
+      "premiumRatio": 1.5925361766945925,
+      "matchAdjusted": 0.7704063339682857
+     },
+     {
+      "premiumRatio": 1.3974600188146755,
+      "matchAdjusted": 0.514151473667367
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.48
+     },
+     {
+      "premiumRatio": 1.348,
+      "matchAdjusted": 0.3598325962041983
+     },
+     {
+      "premiumRatio": 1.2924648786717752,
+      "matchAdjusted": 0.571386538825697
+     },
+     {
+      "premiumRatio": 0.8166973321067157,
+      "matchAdjusted": 0.36105419153841783
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.86
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.55
+     },
+     {
+      "premiumRatio": 1.0657794676806083,
+      "matchAdjusted": 0.365563750022363
+     },
+     {
+      "premiumRatio": 1.4188078108941418,
+      "matchAdjusted": 0.8909925665766186
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.48
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.34
+     },
+     {
+      "premiumRatio": 0.977639751552795,
+      "matchAdjusted": 0.29807263308637316
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.35
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.8
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.8
+     },
+     {
+      "premiumRatio": null,
+      "matchAdjusted": 0.8
+     }
+    ],
+    "expected": {
+     "compCount": 16,
+     "estimatedPpm2": 38906.245891817074,
+     "estimatedValue": 3573299.372805359,
+     "lowValue": 2903216.353294029,
+     "highValue": 4243382.392316689,
+     "calibratedValue": 3629974.529604019,
+     "ltvOnCalibrated": 0.8264520799068139,
+     "valueNeededFor80": 3750000.0,
+     "probabilityLtv80": 0.3960057001753653,
+     "stdValue": 670083.0195113299,
+     "ppm2Value": 3501562.1302635367,
+     "ppm2Std": 764869.0353387949,
+     "assessmentUsed": true,
+     "assessmentCount": 7,
+     "assessmentRatio": 1.2924648786717752,
+     "assessmentValue": 3618901.6602809704,
+     "assessmentStd": 609828.9730875072,
+     "assessmentShare": 0.6113646656941906
+    },
+    "keys": [
+     "eksempelvej 1|2024-05-24|2909000",
+     "eksempelvej 2|2025-06-26|2334000",
+     "eksempelvej 3|2023-02-20|2091000",
+     "eksempelvej 4|2023-11-22|5942000",
+     "eksempelvej 5|2024-05-15|4840000",
+     "eksempelvej 6|2023-01-06|2359000",
+     "eksempelvej 7|2026-08-14|4048000",
+     "eksempelvej 8|2024-08-23|3551000",
+     "eksempelvej 9|2025-06-10|4852000",
+     "eksempelvej 10|2025-01-01|1961000",
+     "eksempelvej 11|2024-01-08|2803000",
+     "eksempelvej 12|2024-09-21|2761000",
+     "eksempelvej 13|2023-04-21|3812000",
+     "eksempelvej 14|2024-04-09|2374000",
+     "eksempelvej 15|2026-03-15|3935000",
+     "eksempelvej 16|2023-10-14|4980000",
      "mangler dato||3000000",
      "ingen pris|2026-02-01|",
      "nul areal|2026-02-01|2000000"
