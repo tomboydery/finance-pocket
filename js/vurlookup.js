@@ -55,6 +55,41 @@ export function createClient(apiKey, fetchImpl = (...args) => fetch(...args), no
   return { query, at: () => `virkningstid: "${moment}", registreringstid: "${moment}"` };
 }
 
+const stampTime = (stamp) => {
+  if (typeof stamp !== "string" || !stamp) return null;
+  const t = Date.parse(stamp);
+  return Number.isFinite(t) && /(Z|[+-]\d{2}:?\d{2})$/.test(stamp) ? t : null;
+};
+
+/**
+ * The key's block in the encrypted sync file ({key, updatedAt}); null when no key is saved,
+ * so forgetting the key on one device never removes it from the other.
+ * Same as the desktop's finance_core/vur_lookup.py key_sync_block.
+ */
+export function keySyncBlock(key, savedAt) {
+  const k = String(key ?? "").trim();
+  return k ? { key: k, updatedAt: savedAt || "" } : null;
+}
+
+/**
+ * The {key, updatedAt} from a decrypted sync file that should replace this device's key, or null:
+ * taken when this device has none, or when it differs and was saved later (a key with a time
+ * beats one without). Same as the desktop's incoming_key.
+ */
+export function incomingKey(localKey, localSavedAt, data) {
+  const block = data && typeof data === "object" ? data.datafordeler : null;
+  if (!block || typeof block !== "object" || typeof block.key !== "string" || !block.key.trim()) return null;
+  const key = block.key.trim();
+  const stamp = typeof block.updatedAt === "string" ? block.updatedAt : "";
+  const local = String(localKey ?? "").trim();
+  if (key === local) return null;
+  if (!local) return { key, updatedAt: stamp };
+  const incomingTime = stampTime(stamp);
+  const localTime = stampTime(localSavedAt);
+  if (incomingTime !== null && (localTime === null || incomingTime > localTime)) return { key, updatedAt: stamp };
+  return null;
+}
+
 /** The street and house number an address starts with ("Elstarvej 20, 1. 104" -> "Elstarvej 20"). */
 export function streetAndNumber(address) {
   const first = String(address ?? "").split(",")[0].trim();

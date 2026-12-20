@@ -65,11 +65,12 @@ export function withCategory(row, category, updatedAt = new Date().toISOString()
 const BACKUP_FORMAT = "finance-pocket-backup";
 
 /** A backup or sync file. Comparable sales travel at the top level, as the desktop app reads them. */
-export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null, budgets = null, bills = null) {
+export function makeBackup(transactions, settings, exportedAt = new Date().toISOString(), comps = null, budgets = null, bills = null, datafordeler = null) {
   const backup = { format: BACKUP_FORMAT, version: 1, exportedAt, settings, transactions };
   if (comps) backup.comps = comps;
   if (budgets) backup.budgets = budgets;
   if (bills) backup.bills = bills;
+  if (datafordeler) backup.datafordeler = datafordeler; // vurlookup.keySyncBlock; the file is encrypted
   return backup;
 }
 

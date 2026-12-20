@@ -138,3 +138,20 @@ test("fill missing: only sales without a vurdering, and a key error stops at onc
   assert.equal(out2.stopped, "Datafordeler request failed: Failed to fetch");
   assert.equal(out2.updated, 0);
 });
+
+test("the key travels in the sync file, and the one saved last wins", () => {
+  assert.equal(v.keySyncBlock("", "2026-12-01T10:00:00.000Z"), null);
+  const block = v.keySyncBlock(" key-a ", "2026-12-01T10:00:00.000Z");
+  assert.deepEqual(block, { key: "key-a", updatedAt: "2026-12-01T10:00:00.000Z" });
+  const data = { datafordeler: block };
+  assert.deepEqual(v.incomingKey("", "", data), block);
+  assert.deepEqual(v.incomingKey("", "", { datafordeler: { key: "key-a" } }), { key: "key-a", updatedAt: "" });
+  assert.equal(v.incomingKey("key-a", "2026-11-01T00:00:00.000Z", data), null);
+  assert.deepEqual(v.incomingKey("key-b", "2026-11-30T23:59:59.000Z", data), block);
+  assert.equal(v.incomingKey("key-b", "2026-12-01T10:00:01.000Z", data), null);
+  assert.deepEqual(v.incomingKey("key-b", "", data), block);
+  assert.equal(v.incomingKey("key-b", "2026-11-01T00:00:00.000Z", { datafordeler: { key: "key-a" } }), null);
+  for (const empty of [{}, { datafordeler: null }, { datafordeler: { key: "  " } }, { datafordeler: { key: 5 } }, null]) {
+    assert.equal(v.incomingKey("key-b", "", empty), null);
+  }
+});

@@ -64,3 +64,9 @@ test("billsFromSettingsFile reads only the bills", () => {
   ]);
   assert.throws(() => billsFromSettingsFile({}), /No fixed_bills/);
 });
+
+test("the sync file carries the Datafordeler key block only when there is one", () => {
+  const mb = makeBackup;
+  assert.equal("datafordeler" in mb([], {}, "2026-12-01T00:00:00.000Z"), false);
+  assert.deepEqual(mb([], {}, "2026-12-01T00:00:00.000Z", null, null, null, { key: "key-a", updatedAt: "" }).datafordeler, { key: "key-a", updatedAt: "" });
+});

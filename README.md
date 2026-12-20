@@ -16,8 +16,9 @@ a small web app you can add to your home screen.
   GraphQL service, used only when you tap "Look up offentlig vurderinger", and
   then it is sent only the saved sales' addresses.
 - **No API keys in the code.** Categories are suggested from keywords, offline.
-  A Datafordeler key you enter for the vurdering lookup is kept on the phone
-  only, never in backups or sync files.
+  A Datafordeler key you enter for the vurdering lookup is saved on the phone
+  and travels only inside the password-encrypted sync and backup files, so the
+  desktop and phone share it (the one saved last wins).
 - **No personal details in the code.** Accounts, budgets and bills are entered in
   the app and saved on the device. The examples and test data are fictional.
 - **Backups are yours to keep.** Settings → Export backup saves a
@@ -222,7 +223,9 @@ Loans and LTV:
   (street, number, floor, door and postcode), its property (BFE) in EBR, and its
   valuations in VUR; your vurderingsår when the property has one, otherwise the
   newest, and within a year the latest update. `js/vurlookup.js` ports the
-  desktop's `finance_core/vur_lookup.py`.
+  desktop's `finance_core/vur_lookup.py`. The key travels in the encrypted sync
+  file, so saving it on either device sets up both; forgetting it on one device
+  leaves the other's.
 - "Only use sales in postcode" leaves out sales whose address has another
   postcode (the last four-digit number), or none. They stay saved and come
   back when you clear it.

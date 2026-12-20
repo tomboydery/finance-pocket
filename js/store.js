@@ -98,14 +98,18 @@ export function saveLock(config) {
   });
 }
 
-/** The Datafordeler API key for the offentlig vurdering lookup, or "". Never synced or backed up. */
+/**
+ * The Datafordeler API key for the offentlig vurdering lookup and when it was saved:
+ * {key, updatedAt}, key "" when none. It travels in the encrypted sync and backup files.
+ */
 export function loadDatafordelerKey() {
-  return run(["settings"], "readonly", (tx) => asPromise(tx.objectStore("settings").get("datafordelerKey"))).then((v) => v || "");
+  return run(["settings"], "readonly", (tx) => asPromise(tx.objectStore("settings").get("datafordelerKey"))).then((v) =>
+    typeof v === "string" ? { key: v, updatedAt: "" } : { key: (v && v.key) || "", updatedAt: (v && v.updatedAt) || "" });
 }
 
-export function saveDatafordelerKey(key) {
+export function saveDatafordelerKey(key, updatedAt = new Date().toISOString()) {
   return run(["settings"], "readwrite", (tx) => {
-    if (key) tx.objectStore("settings").put(key, "datafordelerKey");
+    if (key) tx.objectStore("settings").put({ key, updatedAt }, "datafordelerKey");
     else tx.objectStore("settings").delete("datafordelerKey");
   });
 }

@@ -23,7 +23,7 @@ import * as lock from "./lock.js";
 import * as period from "./period.js";
 import * as vurlookup from "./vurlookup.js";
 
-const VERSION = "0.19.0";
+const VERSION = "0.20.0";
 
 const state = {
   transactions: [],
@@ -1566,7 +1566,7 @@ function pasteBoliga() {
 }
 
 async function lookupVurderinger() {
-  const savedKey = await store.loadDatafordelerKey();
+  const savedKey = (await store.loadDatafordelerKey()).key;
   const missing = state.comps.filter((c) => !(Number(c.assessment) > 0) && String(c.address || "").trim()).length;
   const h = homeSettings();
   openSheet(
@@ -1576,7 +1576,7 @@ async function lookupVurderinger() {
     <p class="small">${missing} sale${missing === 1 ? "" : "s"} without one.</p>
     <form id="vur-form">
       <label class="field"><span>Datafordeler API key ${savedKey ? "(saved on this phone)" : "(free at portal.datafordeler.dk)"}</span><input name="key" type="password" autocomplete="off" placeholder="${savedKey ? "Leave empty to keep the saved key" : "Paste the key"}"></label>
-      <p class="muted small">The key stays on this phone: it is not in backups or the sync file. Only the addresses are sent, to graphql.datafordeler.dk.</p>
+      <p class="muted small">The key is saved on this phone and travels in the encrypted sync and backup files, so saving it here or on the computer sets up both (the one saved last wins). Only the addresses are sent, to graphql.datafordeler.dk.</p>
       <p class="small" id="vur-result" hidden></p>
       <div class="btn-row"><button class="btn primary" type="submit" ${missing ? "" : "disabled"}>Look up</button>${savedKey ? '<button class="btn" type="button" id="vur-forget">Forget key</button>' : ""}<button class="btn" type="button" id="vur-cancel">Close</button></div>
     </form>`,
@@ -1811,13 +1811,22 @@ async function applySyncData(data) {
   }
   const takeBills = incomingBillsWin(billsBlock(state.settings), bills);
   if (takeBills) await saveSettings({ bills: bills.items, billsUpdatedAt: bills.updatedAt });
+  const takeKey = await takeIncomingKey(data);
   await store.putTransactions(changed);
   const byId = new Map(changed.map((r) => [r.id, r]));
   const known = new Set(state.transactions.map((r) => r.id));
   state.transactions = state.transactions.map((r) => byId.get(r.id) || r).concat(changed.filter((r) => !known.has(r.id)));
   if (added) state.period = newestPeriod();
   render();
-  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}${takeBudgets ? "; budgets updated" : ""}${takeBills ? "; bills updated" : ""}`;
+  return `${added} added, ${updated} recategorized, ${unchanged} already up to date${compMerge.added ? `; ${compMerge.added} comparable sale${compMerge.added === 1 ? "" : "s"} added` : ""}${takeBudgets ? "; budgets updated" : ""}${takeBills ? "; bills updated" : ""}${takeKey ? "; Datafordeler key updated" : ""}`;
+}
+
+/** Saves the Datafordeler key from a sync or backup file when it should replace this phone's. */
+async function takeIncomingKey(data) {
+  const local = await store.loadDatafordelerKey();
+  const taken = vurlookup.incomingKey(local.key, local.updatedAt, data);
+  if (taken) await store.saveDatafordelerKey(taken.key, taken.updatedAt);
+  return Boolean(taken);
 }
 
 async function importSync() {
@@ -1831,9 +1840,11 @@ async function importSync() {
 }
 
 /** Everything on the device, encrypted; this device's Google Drive connection is left out. */
-function encryptedBackup(password) {
+async function encryptedBackup(password) {
   const { drive: _drive, ...shared } = state.settings;
-  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps, budgetsBlock(state.settings), billsBlock(state.settings)), password);
+  const saved = await store.loadDatafordelerKey();
+  return encryptBackup(makeBackup(state.transactions, shared, undefined, state.comps, budgetsBlock(state.settings), billsBlock(state.settings),
+    vurlookup.keySyncBlock(saved.key, saved.updatedAt)), password);
 }
 
 async function exportBackup() {
@@ -1880,6 +1891,7 @@ async function restoreBackup() {
     const merged = { ...store.DEFAULT_SETTINGS, ...restored, ...(state.settings.drive ? { drive: state.settings.drive } : {}) };
     const comps = mortgage.mergeComps([], backupComps).comps;
     await store.replaceAll(transactions, merged, comps);
+    await takeIncomingKey(data);
     state.transactions = transactions;
     state.comps = comps;
     state.settings = merged;
