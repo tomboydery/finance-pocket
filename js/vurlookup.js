@@ -99,6 +99,24 @@ export function streetAndNumber(address) {
 
 const nodesOf = (data, name) => ((data[name] || {}).nodes || []);
 
+// Floor and door words: an address part made of these is a flat's floor or door, not a town.
+const FLOOR_DOOR_WORDS = new Set(["st", "kl", "tv", "th", "mf", "sal"]);
+
+/**
+ * How well a DAR address matches the one asked for: the length of its key, when the asked-for
+ * address is that address plus at most a town and postcode, in any order; null when it doesn't.
+ * Same as the desktop's _match_length.
+ */
+function matchLength(wantKey, wantPostcode, label) {
+  if (wantPostcode && compPostcode(label) !== wantPostcode) return null;
+  const key = addressKey(label);
+  if (wantKey === key) return key.length;
+  if (!wantKey.startsWith(`${key} `)) return null;
+  const rest = wantKey.slice(key.length + 1).split(" ").filter((t) => t && t !== wantPostcode);
+  if (rest.some((t) => /\d/.test(t) || FLOOR_DOOR_WORDS.has(t))) return null;
+  return key.length;
+}
+
 export async function findAddress(client, address) {
   const prefix = streetAndNumber(address);
   if (!prefix || !/\d/.test(prefix)) return { ok: false, error: "No street and house number in the address." };
@@ -109,14 +127,18 @@ export async function findAddress(client, address) {
   const wantKey = addressKey(address);
   const wantPostcode = compPostcode(address);
   const hits = nodes
-    .filter((n) => addressKey(n.adressebetegnelse) === wantKey && (!wantPostcode || compPostcode(n.adressebetegnelse) === wantPostcode))
-    .sort((a, b) => (String(a.status) !== DAR_CURRENT_STATUS) - (String(b.status) !== DAR_CURRENT_STATUS));
+    .map((n) => [matchLength(wantKey, wantPostcode, n.adressebetegnelse), n])
+    .filter(([length]) => length !== null)
+    .sort((a, b) => b[0] - a[0] || (String(a[1].status) !== DAR_CURRENT_STATUS) - (String(b[1].status) !== DAR_CURRENT_STATUS));
   if (!hits.length) {
-    const flats = nodes.filter((n) => addressKey(n.adressebetegnelse).startsWith(`${wantKey} `)).length;
-    if (flats) return { ok: false, error: `${flats} flats at ${prefix}: the address needs its floor and door.` };
+    const base = addressKey(prefix);
+    const flats = nodes.filter((n) => addressKey(n.adressebetegnelse).startsWith(`${base} `)
+      && (!wantPostcode || compPostcode(n.adressebetegnelse) === wantPostcode)).length;
+    if (flats) return { ok: false, error: `No address at ${prefix} with that floor and door; there are ${flats} flats there, so check the floor and door.` };
     return { ok: false, error: "Address not found in DAR." };
   }
-  return { ok: true, id: hits[0].id_lokalId, address: hits[0].adressebetegnelse };
+  const best = hits[0][1];
+  return { ok: true, id: best.id_lokalId, address: best.adressebetegnelse };
 }
 
 export async function bfeForAddress(client, addressId) {

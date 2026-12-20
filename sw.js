@@ -3,7 +3,7 @@
 // (sign-in and Drive, only when connected) and Datafordeler (the offentlig
 // vurdering lookup, only when asked) go straight to the network.
 // Bump VERSION when any file below changes.
-const VERSION = "finance-pocket-v30";
+const VERSION = "finance-pocket-v31";
 const FILES = [
   "./",
   "index.html",

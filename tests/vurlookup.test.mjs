@@ -80,11 +80,19 @@ test("a flat matches floor and door, and a year can be asked for", async () => {
   assert.deepEqual([out.bfe, out.value, out.year], [500002, 2600000, 2024]);
   out = await v.lookupVurdering(client(), "Prøvegade 10, 1.TV", 2022);
   assert.deepEqual([out.value, out.year], [2400000, 2022]);
+  // The town and postcode in either order, and without the floor's dot.
+  out = await v.lookupVurdering(client(), "Prøvegade 10, 1.tv, København Ø, 2100");
+  assert.deepEqual([out.bfe, out.matchedAddress], [500002, "Prøvegade 10, 1. tv, 2100 København Ø"]);
+  assert.equal((await v.lookupVurdering(client(), "Eksempelvej 3, København Ø, 2100")).bfe, 500001);
+  assert.match((await v.lookupVurdering(client(), "Eksempelvej 3, Aarhus C, 8000")).error, /^No property/);
+  // A floor and door that don't exist never fall back to the building's other addresses.
+  assert.match((await v.lookupVurdering(client(), "Prøvegade 10, 3. tv, 2100 København Ø")).error, /check the floor and door/);
+  assert.match((await v.lookupVurdering(client(), "Prøvegade 10, st. tv, København Ø, 2100")).error, /check the floor and door/);
   assert.equal((await v.lookupVurdering(client(), "Prøvegade 10, 1. tv", 2010)).year, 2024);
 });
 
 test("lookup failures say why", async () => {
-  assert.match((await v.lookupVurdering(client(), "Prøvegade 10, 2100 København Ø")).error, /floor and door/);
+  assert.match((await v.lookupVurdering(client(), "Prøvegade 10, 2100 København Ø")).error, /check the floor and door/);
   assert.equal((await v.lookupVurdering(client(), "Ukendtvej 9, 2100 København Ø")).error, "Address not found in DAR.");
   assert.equal((await v.lookupVurdering(client(), "Eksempelvej 3, 2200 København N")).error, "Address not found in DAR.");
   const out = await v.lookupVurdering(client(), "Prøvegade 10, 1. th");

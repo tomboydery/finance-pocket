@@ -23,7 +23,7 @@ import * as lock from "./lock.js";
 import * as period from "./period.js";
 import * as vurlookup from "./vurlookup.js";
 
-const VERSION = "0.21.0";
+const VERSION = "0.21.1";
 
 const state = {
   transactions: [],
