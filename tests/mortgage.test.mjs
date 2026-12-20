@@ -244,3 +244,41 @@ test("BoligPrioritet interest from daily Offset balances (hand-checked)", () => 
   assert.deepEqual([oct.status, oct.interest, oct.fee, oct.total], ["Complete", 1563.01, 169.86, 1732.88]);
   assert.deepEqual([nov.status, nov.days, nov.total, nov.estimate], ["In progress", 15, 811.64, 1623.29]);
 });
+
+const VURDERING_TEXT = `Adresse;Offentlig vurdering;År
+Eksempelvej 3, 2. tv; 2.400.000 kr; 2024
+Prøvegade 10\t1.950.000
+not a valuation
+Testallé 7, 1. mf | 3.100.000 kr. | vurdering 2022
+Eksempelvej 3, 2. th; 2.500.000; 2024
+Ukendtvej 9; 1.000.000; 2024
+Prøvegade 10; 2.000.000 kr; 2024
+`;
+
+test("offentlig vurdering paste: address keys, lines and matching (as Finance-App)", () => {
+  assert.equal(m.addressKey("Eksempelvej 3, 2. tv, 2100 København Ø"), "eksempelvej 3 2 tv");
+  assert.equal(m.addressKey("EKSEMPELVEJ 3, 2.TV."), "eksempelvej 3 2 tv");
+  assert.equal(m.addressKey("Søgade 12 st, 8000 Aarhus C"), "soegade 12 st");
+  assert.equal(m.addressKey("Prøvegade 10 2100 København Ø"), "proevegade 10");
+  assert.equal(m.addressKey("Testallé 7, 1. mf"), "testalle 7 1 mf");
+  assert.equal(m.addressKey("Strandvejen 1234"), "strandvejen 1234");
+
+  const parsed = m.parseVurderingLines(VURDERING_TEXT);
+  assert.equal(parsed.skipped, 2);
+  assert.deepEqual(parsed.rows.map((r) => [r.key, r.assessment, r.year]), [
+    ["eksempelvej 3 2 tv", 2400000, 2024], ["proevegade 10", 1950000, null], ["testalle 7 1 mf", 3100000, 2022],
+    ["eksempelvej 3 2 th", 2500000, 2024], ["ukendtvej 9", 1000000, 2024], ["proevegade 10", 2000000, 2024],
+  ]);
+
+  const sales = [
+    { address: "Eksempelvej 3, 2. tv, 2100 København Ø", salePrice: 3000000, assessment: null },
+    { address: "Eksempelvej 3, 1. tv, 2100 København Ø", salePrice: 2900000, assessment: 1 },
+    { address: "Prøvegade 10, 2100 København Ø", salePrice: 2500000, assessment: null },
+    { address: "Testallé 7, 1. mf, 2100 København Ø", salePrice: 3800000, assessment: null },
+  ];
+  const out = m.applyVurderinger(sales, parsed.rows);
+  assert.equal(out.updated, 3);
+  assert.deepEqual(out.comps.map((c) => [c.assessment, c.assessmentYear ?? null]), [[2400000, 2024], [1, null], [2000000, 2024], [3100000, 2022]]);
+  assert.deepEqual(out.unmatched, ["Eksempelvej 3, 2. th", "Ukendtvej 9"]);
+  assert.equal(sales[0].assessment, null); // the input is not changed
+});

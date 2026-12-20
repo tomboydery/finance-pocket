@@ -22,7 +22,7 @@ import { demoExports, DEMO_BUDGETS } from "./demo.js";
 import * as lock from "./lock.js";
 import * as period from "./period.js";
 
-const VERSION = "0.17.0";
+const VERSION = "0.18.0";
 
 const state = {
   transactions: [],
@@ -1497,12 +1497,16 @@ function pasteBoliga() {
     <h2>Paste sales</h2>
     <p class="muted small">Paste either a table of sales with a header row (comma, semicolon or tab separated, with columns for the sale date, living area in m² and price; address and trade type are read too), or the results list copied from Boliga's sold homes (Salg → Solgte boliger).</p>
     <form id="paste-form">
-      <label class="field"><span>Copied text</span><textarea name="text" rows="6" required></textarea></label>
+      <label class="field"><span>Copied text</span><textarea name="text" rows="6"></textarea></label>
       <label class="field check"><input type="checkbox" name="family"><span>Include family sales (Fam. Salg). They are often below market price, so they are left out unless ticked.</span></label>
       <details id="paste-boliga-size"><summary class="small">Size for a Boliga list</summary>
         <p class="muted small">Boliga's lists don't show each home's size, so it comes from the page address's size filter, or the number below. Tables use their own size column.</p>
         <label class="field"><span>Page address (optional, for the size filter)</span><input name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.boliga.dk/salg/resultater?…"></label>
         ${numField("area", "Otherwise, living area for these sales (m²)", homeSettings().sizeSqm, 'min="1"')}
+      </details>
+      <details id="paste-vurdering"><summary class="small">Offentlig vurderinger (optional)</summary>
+        <p class="muted small">Boliga's lists don't show them. Paste one sale per line: address; offentlig vurdering; vurderingsår (year optional; semicolons, tabs or | between). They are matched to these sales and the ones already saved by street, number, floor and door; the postcode and town don't matter. You can paste only this box to add valuations to saved sales.</p>
+        <label class="field"><span>Address; vurdering; year</span><textarea name="vurdering" rows="4" placeholder="Eksempelvej 3, 2. tv; 2.400.000; 2024"></textarea></label>
       </details>
       <p class="small" id="paste-result" hidden></p>
       <div class="btn-row"><button class="btn primary" type="submit">Add sales</button><button class="btn" type="button" id="paste-cancel">Cancel</button></div>
@@ -1512,27 +1516,48 @@ function pasteBoliga() {
       $("#paste-form", dlg).addEventListener("submit", async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const text = String(f.get("text"));
-        const table = mortgage.parseCompsTable(text, { includeFamilySales: f.get("family") === "on" });
-        const out = table.columns ? table : mortgage.parseBoligaText(text, String(f.get("url") || ""), 0.8, Number(f.get("area")) || 0);
+        const text = String(f.get("text") || "");
+        const vurderingText = String(f.get("vurdering") || "");
         const result = $("#paste-result", dlg);
-        if (!out.ok) {
-          result.textContent = table.columns && table.skippedFamily
-            ? `All ${table.skippedFamily} sales are family sales. Tick “Include family sales” to add them.`
-            : out.error;
+        const fail = (message) => {
+          result.textContent = message;
           result.className = "small neg";
           result.hidden = false;
-          return;
+        };
+        const vurdering = mortgage.parseVurderingLines(vurderingText);
+        if (!text.trim() && !vurderingText.trim()) return fail("Paste a list of sales, offentlig vurderinger, or both.");
+        if (vurderingText.trim() && !vurdering.rows.length) {
+          $("#paste-vurdering", dlg).open = true;
+          return fail("Couldn't read any offentlig vurdering: each line needs an address, then a semicolon, tab or |, then the amount.");
         }
-        const { comps, added } = mortgage.mergeComps(state.comps, out.comps);
+        let comps = state.comps;
+        let added = 0;
+        const notes = [];
+        let table = {};
+        if (text.trim()) {
+          table = mortgage.parseCompsTable(text, { includeFamilySales: f.get("family") === "on" });
+          const out = table.columns ? table : mortgage.parseBoligaText(text, String(f.get("url") || ""), 0.8, Number(f.get("area")) || 0);
+          if (!out.ok) {
+            return fail(table.columns && table.skippedFamily ? `All ${table.skippedFamily} sales are family sales. Tick “Include family sales” to add them.` : out.error);
+          }
+          ({ comps, added } = mortgage.mergeComps(state.comps, out.comps));
+          if (out.comps.length > added) notes.push(`${out.comps.length - added} already listed`);
+          if (table.columns && table.skippedFamily) notes.push(`${table.skippedFamily} family sale${table.skippedFamily === 1 ? "" : "s"} left out`);
+          if (table.columns && table.skippedInvalid) notes.push(`${table.skippedInvalid} without a date, size or price`);
+        }
+        let valued = null;
+        if (vurdering.rows.length) {
+          valued = mortgage.applyVurderinger(comps, vurdering.rows);
+          comps = valued.comps;
+          if (valued.unmatched.length) notes.push(`no sale found for ${valued.unmatched.length} vurdering${valued.unmatched.length === 1 ? "" : "er"}: ${valued.unmatched.slice(0, 3).join("; ")}${valued.unmatched.length > 3 ? " …" : ""}`);
+        }
         await saveComps(comps);
         closeSheet();
         render();
-        const notes = [];
-        if (out.comps.length > added) notes.push(`${out.comps.length - added} already listed`);
-        if (table.columns && table.skippedFamily) notes.push(`${table.skippedFamily} family sale${table.skippedFamily === 1 ? "" : "s"} left out`);
-        if (table.columns && table.skippedInvalid) notes.push(`${table.skippedInvalid} without a date, size or price`);
-        toast(`Added ${added} sale${added === 1 ? "" : "s"}${notes.length ? ` (${notes.join(", ")})` : ""}`);
+        const parts = [];
+        if (text.trim()) parts.push(`Added ${added} sale${added === 1 ? "" : "s"}`);
+        if (valued) parts.push(`${text.trim() ? "o" : "O"}ffentlig vurdering set on ${valued.updated} sale${valued.updated === 1 ? "" : "s"}`);
+        toast(`${parts.join(", ")}${notes.length ? ` (${notes.join(", ")})` : ""}`);
       });
     },
   );

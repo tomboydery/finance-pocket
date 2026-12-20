@@ -83,6 +83,17 @@ test("parity: comps scoring, valuation, P(LTV<=80%) and keys", () => {
   }
 });
 
+test("parity: offentlig vurdering paste (address keys, lines, matching)", () => {
+  const v = m.vurdering;
+  assert.deepEqual(v.addresses.map(mortgage.addressKey), v.keys);
+  assert.deepEqual(mortgage.parseVurderingLines(v.text), v.parsed);
+  const out = mortgage.applyVurderinger(v.addresses.map((address) => ({ address, salePrice: 1000000, assessment: null })), v.parsed.rows);
+  assert.deepEqual(out.comps.map((c) => c.assessment), v.applied.assessments);
+  assert.deepEqual(out.comps.map((c) => c.assessmentYear ?? null), v.applied.years);
+  assert.equal(out.updated, v.applied.updated);
+  assert.deepEqual(out.unmatched, v.applied.unmatched);
+});
+
 test("parity: Boliga paste", () => {
   for (const c of m.boliga.cases) {
     const out = mortgage.parseBoligaText(m.boliga.text, c.url, 0.8, c.defaultArea);

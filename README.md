@@ -208,6 +208,11 @@ Loans and LTV:
   With a valuation year, only sales valued that year count (sales without a
   year count too), since valuation rounds differ. The two values are mixed by
   how tightly each method's sales agree (inverse variance), and so is the spread.
+- Boliga's lists don't show offentlig vurderinger, so "Paste a list of sales"
+  has a separate box for them: one per line, `address; vurdering; year`
+  (semicolons, tabs or `|`; year optional). Each is matched to the new and saved
+  sales by street, number, floor and door (postcode, town, case and punctuation
+  don't matter), and the box can be used on its own.
 - "Only use sales in postcode" leaves out sales whose address has another
   postcode (the last four-digit number), or none. They stay saved and come
   back when you clear it.

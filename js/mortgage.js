@@ -778,6 +778,84 @@ export function parseCompsTable(text, { includeFamilySales = false, defaultMatch
   };
 }
 
+// ---------- offentlig vurdering pasted per address (Finance-App mortgage.address_key / parse_vurdering_lines / apply_vurderinger) ----------
+
+const TRAILING_TOWN = /(?:,\s*|\s+)\d{4}\s+[a-zæøåéü][^\d,]*$/;
+
+/**
+ * An address for matching: postcode and town left out, lower case, æ/ø/å folded,
+ * punctuation dropped. "Eksempelvej 3, 2. tv, 2100 København Ø" → "eksempelvej 3 2 tv",
+ * so the floor and door must agree (flats in one building are valued apart).
+ */
+export function addressKey(address) {
+  return String(address ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(TRAILING_TOWN, "")
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "oe")
+    .replace(/å/g, "aa")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** A Danish-format krone amount ("3.450.000", "1.234,50") or null; as Finance-App _danish_kr. */
+function danishKr(text) {
+  let t = String(text ?? "").replace(/\s/g, "");
+  t = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/\./g, "");
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Offentlig vurderinger pasted one per line: address; amount; year (year optional),
+ * separated by semicolons, tabs or |. Amounts are Danish style ("2.400.000 kr").
+ * Returns { rows: [{ address, key, assessment, year }], skipped: lines that are not one }.
+ */
+export function parseVurderingLines(text) {
+  const rows = [];
+  let skipped = 0;
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const parts = line.split(/[;\t|]/).map((p) => p.trim());
+    const address = parts[0] || "";
+    const amount = parts.length > 1 ? danishKr(parts[1].replace(/[^0-9.,]/g, "")) : null;
+    const yearMatch = parts.length > 2 ? parts[2].match(/(?<!\d)(19\d{2}|2[01]\d{2})(?!\d)/) : null;
+    const key = addressKey(address);
+    if (amount === null || amount < 10000 || !/[a-z]/.test(key) || !/\d/.test(key)) {
+      skipped++;
+      continue;
+    }
+    rows.push({ address, key, assessment: amount, year: yearMatch ? Number(yearMatch[1]) : null });
+  }
+  return { rows, skipped };
+}
+
+/**
+ * Set the offentlig vurdering (and year) of each sale whose addressKey matches a
+ * pasted row; a later row for the same address wins. Returns { comps (new objects
+ * for the changed ones), updated: sales changed, unmatched: pasted addresses that
+ * matched no sale }.
+ */
+export function applyVurderinger(comps, rows) {
+  const byKey = new Map((rows || []).map((r) => [r.key, r]));
+  const used = new Set();
+  let updated = 0;
+  const out = (comps || []).map((c) => {
+    const key = addressKey(c.address);
+    const row = key ? byKey.get(key) : undefined;
+    if (!row) return c;
+    updated++;
+    used.add(key);
+    return { ...c, assessment: row.assessment, assessmentYear: row.year };
+  });
+  const unmatched = [...byKey.entries()].filter(([k]) => !used.has(k)).map(([, r]) => r.address);
+  return { comps: out, updated, unmatched };
+}
+
 // ---------- postcode filter (Finance-App mortgage.postcode_of / filter_comps_by_postcode) ----------
 
 /** The Danish postcode in an address: the last stand-alone four-digit number, "" if none. */

@@ -235,9 +235,35 @@ def mortgage_cases(pd) -> dict:
         out = mortgage.estimate_offset_balance_from_transactions(df)
         offsets.append({"rows": rows, "suggestedBalance": out["suggested_balance"], "source": out["source"]})
 
+    vurdering_addresses = [
+        "Eksempelvej 3, 2. tv, 2100 København Ø", "EKSEMPELVEJ 3, 2.TV.", "Søgade 12 st, 8000 Aarhus C",
+        "Prøvegade 10 2100 København Ø", "Testallé 7, 1. mf", "Strandvejen 1234", "Åvej 1A, 1., 9000 Aalborg",
+        "Mølle Allé 22, st. th.,  5000 Odense C", "  Østergade 5-7, 4. 1, 1100 København K ", "Ny Østergade 3, kl.",
+        "Vej 1, 1234", "", "Gade 2, 3000 Helsingør, Danmark"]
+    vurdering_text = "\n".join([
+        "Adresse;Offentlig vurdering;År", "Eksempelvej 3, 2. tv; 2.400.000 kr; 2024", "Prøvegade 10\t1.950.000",
+        "Testallé 7, 1. mf | 3.100.000 kr. | vurdering 2022", "Åvej 1A, 1.; 1.234.567,50; 2024",
+        "Mølle Allé 22, st. th.; 999; 2024", "Mølle Allé 22, st. th.; DKK 2.050.000; år 2020",
+        "Østergade 5-7, 4. 1;  3.300.000  ;", "Ingen tal;1.000.000;2024", "12;1.000.000;2024", ";;", "Ny Østergade 3, kl.;850.000;1899",
+    ])
+    vurdering_parsed = mortgage.parse_vurdering_lines(vurdering_text)
+    vurdering_sales = pd.DataFrame({"Address": vurdering_addresses, "Sale Price": [1_000_000.0] * len(vurdering_addresses)})
+    vurdering_applied = mortgage.apply_vurderinger(vurdering_sales, vurdering_parsed["rows"])
+    vurdering = {
+        "addresses": vurdering_addresses,
+        "keys": [mortgage.address_key(a) for a in vurdering_addresses],
+        "text": vurdering_text,
+        "parsed": vurdering_parsed,
+        "applied": {
+            "assessments": [num(v) for v in vurdering_applied["rows"]["Offentlig vurdering (latest)"]],
+            "years": [None if v is None or pd.isna(v) else int(v) for v in vurdering_applied["rows"]["Vurderingsår"]],
+            "updated": vurdering_applied["updated"], "unmatched": vurdering_applied["unmatched"],
+        },
+    }
+
     return {"projections": projections, "overpayments": overpayments, "valuations": valuations,
             "boliga": {"text": boliga_text, "cases": boliga}, "offsets": offsets,
-            "schedules": schedules, "credit": credit}
+            "schedules": schedules, "credit": credit, "vurdering": vurdering}
 
 
 def main(finance_app: Path) -> None:

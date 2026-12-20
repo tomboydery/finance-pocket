@@ -145,7 +145,7 @@
   "backup": {
    "format": "finance-pocket-backup",
    "version": 1,
-   "exportedAt": "2026-12-20T16:01:03.025Z",
+   "exportedAt": "2026-12-20T16:10:08.890Z",
    "settings": {},
    "transactions": [
     {
@@ -269,13 +269,13 @@
     "name": "PBKDF2",
     "hash": "SHA-256",
     "iterations": 100000,
-    "salt": "vO/Jl+hztsRepSDssHTCQg=="
+    "salt": "dA5wxEG3xnln9BnMXsMwmg=="
    },
    "cipher": {
     "name": "AES-GCM",
-    "iv": "kBmNmxNMa4OWguog"
+    "iv": "67oEOvdj8TrhpUCC"
    },
-   "data": "R9+rirNCk67PpfKAUPR4jMQ8mKXNau3P9iTyZGNVMyGZ4jLhTAu4JRN/GcdtWncjmFGDezjOxIpkwqeG8EuJcSfxhO0QI4TnCB3o9V28cbCEuXnHLUDPxC98h51+RcZlA0uu7/trdm0b9JsBt2Ui06EQkSR6p9HpkNGfzksU5FlNnV4S3m8oonChk2yW8riheYFq1bvlP2ffbIv9+SeOev5G60V2sh6BwyDHuQjnpl2YLQBv7aSYIq0f3R/qgT2KxMkw3xTqhLbZyGBb0r536Qp0SwRprwSiSUMi3wRJQqJagvyKf76CNsgQfoCBk59nzNTxfisSbcEnFPlHygwvHVmHk0WK2CetZILv+dCzJaD3ZdzEnglqCnnLm3WntT4f/PZuNAO0wNjN8nL+Y+bYIFwTCznw7CQ7EMQlIohnTmKbQeRVMe5HH5r+1lKdpd4JO7rtw8MEUmcC5Yw7gR3G4RfSgTHJ/kTfCanNCIVGLqThBefWtBo/g3Iwk4gJKd1/qWEYKvdJi5xHSVVX0O2hcc3e4uaPvKS9BaSE8hGVexAE4A96fHHjglyzNhmrBisRepIYI7Jq4hb47k2nVFfASV0VG8Rf+obzu8/ZjbkHnNM7106XE1b4gG/wf7khO74wxxtu64iQqcPZQaDyXEV7m9LVkVnsUuuc39P3m92vX2bo7dQSU4iC4RmbPa4WF+kK9AsSmZ+88OGxeBBqdNjOE4F3v4tbq1FZixQfdVyzDQMn/dUB0Qeud1kMVh/XOhdDvcUrzR/irYU+AwRhikipqvLOsJ68wpr+RBGIZHonLLoU4NoHw4D/tfwhrKH7arN9yc2YzZLwfRZ6R789CIO0sw5mzdheg3Y0AUWjNQifRjuaiuh02vBQoRAu3zK0DALxfWxu23cpVc3HteEOs5vwrxcsQEAGDpi2pJqJOMGqVxEyrItpI9gYfgSfy8GFHo824sS8qvkMsqgIrdWrLDjOH5HGr3CdJWLZGoK+R4sxUfRmnN5UN4H978ngOo59XODDiq+gPICi6+T23sPDzToxjnzYwqAJN9cSZ4m9Wsnv4+PjDCL/7PCyXu9x2Gq+QpuzRThssprQt+KZ5YtJrV18valOqKUJMicV/84CLd7DsLMgEVkDzXEs6LGT6gUay3jxChQSU4nNeEsi2NZLfJO68Nxb21MxurIAVyiCYXZMyyWgDDW/IE8LhzcTFvG4IIuAATDg3SQFPHW+YpnrsuGGySwQ/pKXvcH/CNWQItYFXNnZzYvyecBOAUepmenuuMgrpr0VVH49XOBYcOB+AJY0nNqgFnOS3Q6Mn615xxHGMeFriBw90kWyYAMMMkNs3e/tfHvTza9cgh4dZNcjYPSJnHmAyHtSwg8/Fiuu8gK3xzO38f0i1sI43Jtj+jyra0SmxTjJod5VZcfJ1Xm5kH5YlQ8r+HQcCAEE5PwZ2nPS9xKJryYtG7knTFcTlnWLNAh3AB5l3Uceit7Cv4e2SMyLnoLk8h48bQVkn+OisITHYRfdzK9FeFLQrROeCbytq8YHkuohDsUpET83B30B+IFx07imTxNcRU40C61NitzuXM7SqUugansYGn6ZGZkleNN84/rBevl+JueAtAVg9uV2wDiCADS3NribjHV8LD3/l90AISLvBFEWNDzNEtsKhZzNckoY2gwhArUd/liFXthc3es10tmUjCOk21bKNSVFU0zyGHEOLLeytlaTIylGYV4B8gFGfk+DX443ZlefvmyZ/D9lJ9eKUiW80B5Q8LW1j7LF2uwsEBaJRR3UJKR9Bq6wJfXYI3zu3Pk70yjm98ye4d7EAKbqAGmN05cd6iqrSiiiFRPBq0fCxCtOZOqlvxghDHK3U25TtRrozNTQt/VGVWSYOsaIHh8ZR1K7dIwIQsCQMj1vDZ4tMQFKmxHZiljApa4K+iPh4+yciA09I21f4RJEinxsT+Gn6TIdFI8FY2fNR+SXeUlitlsS5Jmx6019ZYl38mI2As+xShY7kKCkzV1BsjzNcJ0BXTJDBDEbVNKQ/S3wrWxGVXm0mMmmt8Aarwsj+Tcs+NmuE1OQnCXkK8m/bxgTHgPryny9WnH7evm4nJpI7SSzh49UdMXNxLeGP16WMr4mNQt6DFvD3QK1QHCArVRPBECvDT7U3eQOg5/Tei73xm1zG709FBmMT7lUbsLgeJN47xgRiI0AXwrR+WRzaYur9qrEhQfJ9wGPaSbadEdG/M8zAMQQLn2FlZADZwocHCnj8YNR9iLdaLlL5g5sCBgnIh/uXiJAnklgA2mPodSAkR8XpqZeOM1vnzgp5JuLgNBjIteM02wzw36wgLgvwDQZ6T1LRnuePXN/MtCVTtUCQ5KBXPlw5F/7lp/UfhaR6vc7mgCHKePqdpWGy8drFrK8z4xX7cKVmVmEzcf1qSmfOUShStIImbQyLmX64wK8vEy/D+cV2buarKgoYkWDtTyk/Sv1BkyB5OtGKIvKm0BbvvRvKryJjXJFPEq6b1JGP0I92mUA3fuiXXskSfyxUMgCWAxMUw4d2CHBywN/e8/B4p7eXKBH68IvsqIgZw/2ifq8JlMNPnkf014pM9kZkW7hsGdfRRc+ib6dMX3upjTlismwEiLt5dOVlzpRiHW9E9WllQ5pASvR6KhAeQtlL8KU+Yhb5nX6D4QB9ICYdcLbHxV6qWbo4oiGtsZww+7LkbPKG6g2BJie/5O2RM1MHbSY15IAXXnT6mjD6lpXfurmgNeX+uIK602dm5U7IJd1NYFmjkkcoetcY4aINsOpLSbnG5rtPtUGwVNqLl2GKBZvAhVHkXbdiGM+iyBdgpD8E0tMJww8+D82K4TUPLawRHCselw6SFZ1GQckP1bDoPlvrxznQzCGN18wG/LvsCQ+QwawYH/wE0bYUI6IpuufcQY8AcXEA8REgoFLxMaHtJxj03nUNZswJ3YWlcDnEJ2CuCzTj1pHtj8z6ZOwvdDIqVSSKD8bolhfglQHX4QfhmoW1szYKsKgeiFSswLZPYAVKlzCHym43SGTBKdxv7b9fF7tYk4AshbZhANP992FYohRa70DbJRD0h/dXkccdK/mMMvNOLEVaQiL8zBvz8ZdwcrRfa94QjMmoJd3eoBVZszbvIOitXjDqKh1hhIJEhR7yLd1h4WzjtdVG/YhTOI/MNpmnXG7Ia2zcxlPTnV1K8x8g4sOLJI/NMQNkXRkjNy5viGjyXPiv7LuAXeOuBxpcrt/Fw4CldoB/S3QyRzWwuV+hojnoXV8qynBrO9Dn/RAl/2cBRKTORNcAmjbjMGp1SoCv5ER/iQuTNib2NpyEVo1buWRCQGZERBjtRWOnxwRE9uuCK9Ll+8ccbPecSgubV9V84A4pnrJo67hxldC8z0hUxRpdT6Aii3+lkmFACCM8+EA/ucOLiBgzgh+rJkBFqdaOASxG6VXahwx20/o1fY1k68W8Cp/lTKO7//TQ1FcUYb/RYlv8DQHSXd+"
+   "data": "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"
   }
  },
  "generatedBy": "tools/make_fixtures.py from Finance-App finance_core/budget.py and utils/categorizer.py",
@@ -27556,6 +27556,120 @@
      ]
     }
    ]
+  },
+  "vurdering": {
+   "addresses": [
+    "Eksempelvej 3, 2. tv, 2100 København Ø",
+    "EKSEMPELVEJ 3, 2.TV.",
+    "Søgade 12 st, 8000 Aarhus C",
+    "Prøvegade 10 2100 København Ø",
+    "Testallé 7, 1. mf",
+    "Strandvejen 1234",
+    "Åvej 1A, 1., 9000 Aalborg",
+    "Mølle Allé 22, st. th.,  5000 Odense C",
+    "  Østergade 5-7, 4. 1, 1100 København K ",
+    "Ny Østergade 3, kl.",
+    "Vej 1, 1234",
+    "",
+    "Gade 2, 3000 Helsingør, Danmark"
+   ],
+   "keys": [
+    "eksempelvej 3 2 tv",
+    "eksempelvej 3 2 tv",
+    "soegade 12 st",
+    "proevegade 10",
+    "testalle 7 1 mf",
+    "strandvejen 1234",
+    "aavej 1a 1",
+    "moelle alle 22 st th",
+    "oestergade 5 7 4 1",
+    "ny oestergade 3 kl",
+    "vej 1 1234",
+    "",
+    "gade 2 3000 helsingoer danmark"
+   ],
+   "text": "Adresse;Offentlig vurdering;År\nEksempelvej 3, 2. tv; 2.400.000 kr; 2024\nPrøvegade 10\t1.950.000\nTestallé 7, 1. mf | 3.100.000 kr. | vurdering 2022\nÅvej 1A, 1.; 1.234.567,50; 2024\nMølle Allé 22, st. th.; 999; 2024\nMølle Allé 22, st. th.; DKK 2.050.000; år 2020\nØstergade 5-7, 4. 1;  3.300.000  ;\nIngen tal;1.000.000;2024\n12;1.000.000;2024\n;;\nNy Østergade 3, kl.;850.000;1899",
+   "parsed": {
+    "rows": [
+     {
+      "address": "Eksempelvej 3, 2. tv",
+      "key": "eksempelvej 3 2 tv",
+      "assessment": 2400000.0,
+      "year": 2024
+     },
+     {
+      "address": "Prøvegade 10",
+      "key": "proevegade 10",
+      "assessment": 1950000.0,
+      "year": null
+     },
+     {
+      "address": "Testallé 7, 1. mf",
+      "key": "testalle 7 1 mf",
+      "assessment": 3100000.0,
+      "year": 2022
+     },
+     {
+      "address": "Åvej 1A, 1.",
+      "key": "aavej 1a 1",
+      "assessment": 1234567.5,
+      "year": 2024
+     },
+     {
+      "address": "Mølle Allé 22, st. th.",
+      "key": "moelle alle 22 st th",
+      "assessment": 2050000.0,
+      "year": 2020
+     },
+     {
+      "address": "Østergade 5-7, 4. 1",
+      "key": "oestergade 5 7 4 1",
+      "assessment": 3300000.0,
+      "year": null
+     },
+     {
+      "address": "Ny Østergade 3, kl.",
+      "key": "ny oestergade 3 kl",
+      "assessment": 850000.0,
+      "year": null
+     }
+    ],
+    "skipped": 5
+   },
+   "applied": {
+    "assessments": [
+     2400000.0,
+     2400000.0,
+     null,
+     1950000.0,
+     3100000.0,
+     null,
+     1234567.5,
+     2050000.0,
+     3300000.0,
+     850000.0,
+     null,
+     null,
+     null
+    ],
+    "years": [
+     2024,
+     2024,
+     null,
+     null,
+     2022,
+     null,
+     2024,
+     2020,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "updated": 8,
+    "unmatched": []
+   }
   }
  }
 }
